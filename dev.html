@@ -1110,7 +1110,7 @@ let armed = false, unlockN = 0; function armSound() { armed = true; }
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, unlock, true);
   document.addEventListener('visibilitychange', () => { if (armed) awake(); if (!snd.ctx) return; const th = themes[themeNow]; if (document.hidden) { if (th) th.pause(); if (song) song.pause(); return; } snd.ctx.resume().catch(() => {}); if (th && th.paused) th.play().catch(() => {}); songSync(); });      // back from another app or a locked screen
 }
-$('#mute').addEventListener('click', () => { if (BOT === 'g') try { parent.frames[0].document.getElementById('mute').click(); } catch (e) {} snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05); });
+$('#mute').addEventListener('click', () => { if (BOT === 'g') { try { const o = parent.frames[0].document.getElementById('mute'); o.click(); $('#mute').classList.toggle('off', o.classList.contains('off')); } catch (e) {} return; } snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05); });
 
 // ---------- state, input, camera
 const pair = { x: 0, z: Z_START, h: Math.PI, th: Math.PI, y: 0, vy: 0 };
@@ -1202,12 +1202,12 @@ async function resumeGate() {      // the host has the save and decides; both st
   if (net.fake || BOT) return { s: 0 };
   if (!isHost()) { const c = mount(h(`<div class="card glass"><div class="q" style="margin:0"></div></div>`)); c.querySelector('.q').textContent = `${A.from} عم يجهّز المشوار…`; const v = await gate('resume', null); await unmount(c); try { return JSON.parse(v) || {}; } catch (e) { return {}; } }
   const sv = loadSave(); let pick = { s: 0 };
-  if (sv && sv.s) {
+  if (sv && (sv.s || sv.n)) {
     const c = h(`<div class="card glass"><div class="q" style="margin-top:0">عندكم مشوار محفوظ</div><p style="margin:.4em 0 1em;line-height:1.8"></p><div class="row"><button class="btn">كمّلوا من وين وقفتوا</button><button class="btn ghost">من الأول</button></div></div>`);
-    c.querySelector('p').textContent = ['', 'وقفتوا بعد الكافيه', 'وقفتوا بعد محل الورد', 'وقفتوا بعد التقاطع', 'وقفتوا عند بوابة البرج', 'وقفتوا عند مصعد البرج', 'وقفتوا عند منصّات البرج', 'وقفتوا عند القفص'][sv.s] || '';
+    c.querySelector('p').textContent = ['وقفتوا قبل الكافيه', 'وقفتوا بعد الكافيه', 'وقفتوا بعد محل الورد', 'وقفتوا بعد التقاطع', 'وقفتوا عند بوابة البرج', 'وقفتوا عند مصعد البرج', 'وقفتوا عند منصّات البرج', 'وقفتوا عند القفص'][sv.s] || '';
     const [go, re] = c.querySelectorAll('button'); mount(c);
     pick = await Promise.race([clicked(go).then(() => sv), clicked(re).then(() => ({ s: 0 }))]); await unmount(c);
-    if (!pick.s) saveGame(null);
+    if (!pick.s && !pick.n) saveGame(null);
   }
   send({ t: 'adm', d: DIFF, v: VOL }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
 }
@@ -2417,12 +2417,15 @@ async function relayLink(code, me) {
   const top = 'tt/' + [...new Uint8Array(await sha('room|' + code))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''), key = await crypto.subtle.importKey('raw', await sha('key|' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
   let cl = null, up; const ready = new Promise(res => up = res), L = { on: null, stop: () => cl.end(true) };
   let out = Promise.resolve(), inn = Promise.resolve();      // one after the other, so nothing overtakes anything
-  L.tx = o => { out = out.then(async () => { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(o)))), b = new Uint8Array(12 + ct.length); b.set(iv); b.set(ct, 12); cl.publish(top + '/' + me, b); }).catch(() => {}); };
-  const got = (_, m) => { const b = new Uint8Array(m); inn = inn.then(async () => { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); if (L.on) L.on(o); }).catch(() => {}); };
+  // the relay forgets whatever it could not deliver (a phone that looked away for a moment): number what matters, notice a gap, and ask for it again
+  let sn = 0, rn = 0, ep = '', askT = 0; const me_ = Math.random().toString(36).slice(2, 8), sent = new Map(), LOOSE = new Set(['p', 'hi', 'here', 'pick', 'gone', 'hello', 'tq', 'ta', 're']), mine = () => net.tx === L.tx, ask = () => { if (Date.now() - askT < 700) return; askT = Date.now(); raw({ t: 're', n: rn + 1, _e: me_, _s: sn }); };
+  L.tx = o => { if (LOOSE.has(o.t)) return raw({ ...o, _e: me_, _s: sn }); const m = { ...o, _e: me_, _n: ++sn }; sent.set(sn, m); sent.delete(sn - 4000); raw(m); };
+  const raw = o => { out = out.then(async () => { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(o)))), b = new Uint8Array(12 + ct.length); b.set(iv); b.set(ct, 12); cl.publish(top + '/' + me, b); }).catch(() => {}); };
+  const got = (_, m) => { const b = new Uint8Array(m); inn = inn.then(async () => { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); if (mine() && o._e) { if (o._e !== ep) { ep = o._e; rn = 0; } if (o.t === 're') { for (let i = o.n; i <= sn; i++) if (sent.has(i)) raw(sent.get(i)); return; } if (o._n) { if (o._n <= rn) return; if (o._n > rn + 1) return ask(); rn = o._n; } else if (o._s > rn) ask(); } if (L.on) L.on(o); }).catch(() => {}); };
   L.wake = () => {      // a line that slept is not to be trusted: always a new one
     if (cl) { cl.off('message', got); cl.end(true); }
     const c = cl = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 1500, connectTimeout: 8000, keepalive: 20 });
-    c.on('message', got); c.on('error', () => {}); c.on('connect', () => c.subscribe(top + '/' + (me === 'h' ? 'g' : 'h'), () => up()));
+    c.on('message', got); c.on('error', () => {}); c.on('connect', () => c.subscribe(top + '/' + (me === 'h' ? 'g' : 'h'), () => { up(); if (net.on && mine()) { askT = 0; ask(); } }));
   };
   L.wake(); await ready; return L;
 }
@@ -2458,7 +2461,7 @@ async function lobby() {
       if (!useBC) { try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} if (!fixed) { q.set('room', code); history.replaceState(null, '', location.pathname + '?' + q); } }
       let chosen = null, joined, seen = false; const herHere = () => { if (seen || !extra.isConnected) return; seen = true; st.textContent = `وصلت ${A.to}! عم نوصلكم ببعض…`; }, inRoom = new Promise(res => joined = res), hello = tx => tx({ t: 'hello', now: Date.now() });
       const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOL }); joined(); };
-      if (useBC) { const bc = new BroadcastChannel('trip-' + code), tx = o => bc.postMessage(o); bc.onmessage = e => onData(e.data); net.tx = tx; net.onHi = () => { net.onHi = null; hello(tx); take(bc, tx); }; }
+      if (useBC) { const bc = new BroadcastChannel('trip-' + (BOT ? parent.__id : code)), tx = o => bc.postMessage(o); bc.onmessage = e => onData(e.data); net.tx = tx; net.onHi = () => { net.onHi = null; hello(tx); take(bc, tx); }; }
       else {
         const viaPeer = lib.then(async () => {
           while (!peer) try { peer = await openPeer(code); } catch (e) { await wait(2500); }
@@ -2483,7 +2486,7 @@ async function lobby() {
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
       const hello = new Promise(res => net.onHello = res);
-      if (useBC) { const bc = new BroadcastChannel('trip-' + join); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
+      if (useBC) { const bc = new BroadcastChannel('trip-' + (BOT ? parent.__id : join)); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
       else {      // she decides which way they talk: straight to his phone if that opens, and through the relay when he is there but it does not. She keeps knocking for as long as the page is open
         let got = false, viaRelay = false, here = 0, first = 0, none = false; const t0 = Date.now(), him2 = h('<div class="row"><button class="btn ghost"></button></div>'); hello.then(() => got = true);
         him2.firstChild.textContent = `أنا ${A.from}، افتحها من عندي`; him2.firstChild.addEventListener('click', () => location.replace(location.pathname + (q.has('malak') ? '?malek=' : '?room=') + join));      // he tapped the link he had sent to her
@@ -2800,7 +2803,7 @@ async function run() {
   }
   if (q.has('try')) { q.delete('try'); if (location.pathname.endsWith('dev.html')) q.set('p', 'dev.html'); location.replace('bot.html?' + q); return; }      // ?try : the whole game alone, with the bot
   await lobby();
-  if (BOT) { const s = document.createElement('script'); s.src = 'bot.js?v=3'; document.body.append(s); }
+  if (BOT) { const s = document.createElement('script'); s.src = 'bot.js?v=4'; document.body.append(s); }
   if (net.on) {      // two players online: every leg has a challenge they solve together
     if (!isHost()) { const j = $('#jump'); j.innerHTML = j.innerHTML.replace('نط', 'نطّي'); }
     if (isHost()) $('#adm').hidden = false;
@@ -2812,23 +2815,23 @@ async function run() {
       objective('خلصت!'); $('#objective').style.visibility = 'visible'; return;
     }
     const sv = await resumeGate(); skyWorld(false);
-    if (!sv.s) { await intro(); await travel(); }
+    if (!sv.s && !sv.n) { await intro(); await travel(); }
     else { document.body.classList.remove('blur'); backToWalk([0, Z_CAFE, Z_FLOWER, -87, -96, -96.5, -96.5, -96.5][sv.s]); kept = Math.min(3, sv.s); resumeCp = sv.cp || 0; drinkName = sv.dn || drinkName; armSound(); }
     $('#hud').hidden = false; $('#tagA').hidden = $('#tagB').hidden = false; setKeeps();
     $('#hint').textContent = mf('اسحب الدائرة لتمشي', 'اسحبي الدائرة لتمشي'); $('#hint').hidden = false; setTimeout(() => $('#hint').style.opacity = 0, 6000);
     // inside a part, every finished game is remembered too: a dropped line never costs more than the game being played
     let sn = 0, sat = 0, cur = 0; const sec = s => { cur = s; sat = 0; sn = sv.s === s ? sv.n || 0 : 0; }, part = async f => { if (sat++ < sn) return; await f(); saveGame({ s: cur, n: sat }); };
     if (!sv.s) splash(C.part, 'مشوار بطوكيو');
-    if (sv.s < 1) { await challenge('thread'); await walkTo(Z_CAFE, -2.4, 'روحوا عالكافيه', 1); await cafeScene(); saveGame({ s: 1 }); }
+    if (sv.s < 1) { sec(0); await part(() => challenge('thread')); await walkTo(Z_CAFE, -2.4, 'روحوا عالكافيه', 1); await cafeScene(); saveGame({ s: 1 }); }
     if (sv.s < 2) { sec(1); await part(async () => { await walkTo(-22, 0, 'كمّلوا لقدّام… في ماكينة ألعاب عالطريق', 7); await challenge('claw'); }); await part(async () => { await walkTo(-27.4, 0, 'سامعين الطبول؟ في مهرجان صغير قدّام', 8); await challenge('taiko'); }); await part(async () => { await walkTo(-31, 0, 'كمّلوا… في بلاطات ملوّنة قدّام', 2); await challenge('simon'); }); await walkTo(Z_FLOWER, 2.4, 'روحوا على محل الورد', 3); await flowerScene(); saveGame({ s: 2 }); }
     if (sv.s >= 2) { her.arms[0].add(flower); flower.visible = true; flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true; }
     if (sv.s < 3) { await walkTo(-62.3, 0, 'وصلوا للتقاطع', 4); await crossScene(); await fade(true); backToWalk(-63.5); await fade(false); await challenge('cars'); await kidnapScene(pair.z); saveGame({ s: 3 }); }
     else { screenMode = 'names'; skyWorld(true); }
     if (sv.s < 4) { sec(3); await part(async () => { await say('', `الدرون طار فوق النهر! في قارب مربوط عالضفّة، ومجدافين: واحد لـ${A.from} وواحد لـ${A.to}.`, 'عالقارب!'); await fade(true); fade(false); await challenge('boat'); }); await walkTo(-90, 0, 'الحقوا الدرون! بوابة البرج مسكّرة، ومفتاحها مع صاحب كشك الرامن', 5); await challenge('ramen'); saveGame({ s: 4 }); }
-    if (sv.s < 5) {      // the rival turns up on the way back from the stall: the star race comes after the cooking
+    if (sv.s < 5) { sec(4); await part(async () => {      // the rival turns up on the way back from the stall: the star race comes after the cooking
       await say('', `المفتاح صار معكم! بس وإنتو راجعين عالبوابة… ${C.rival} واقفلكم بنص الشارع.`, 'شو بدّه هاد؟');
-      await fade(true); await starScene(true); await challenge('stars'); await starWin(); await fade(true); backToWalk(-90); await fade(false);
-    } else { her.g.add(keptStar); keptStar.visible = true; keptStar.position.set(-.46, 2.05, -.05); }
+      await fade(true); await starScene(true); await challenge('stars'); await starWin(); await fade(true); backToWalk(-90); await fade(false); });
+    } if (sv.s > 4 || (sv.s === 4 && sn > 0)) { her.g.add(keptStar); keptStar.visible = true; keptStar.position.set(-.46, 2.05, -.05); }
     if (sv.s < 5) { await walkTo(-96.5, 0, 'انفتحت البوابة! بس في درون حراسة واقف قدّام المصعد', 6); await challenge('guard'); saveGame({ s: 5 }); }      // the rally against the guard drone
     if (sv.s < 6) { sec(5); await part(async () => { await say('', 'المصعد بلا كهربا! القاطع بآخر ممر الصيانة… بس الممر معتم وفيه روبوتات حراسة.', 'يلا ندخل'); await challenge('maze'); }); await challenge('tilt'); saveGame({ s: 6 }); }      // power the lift
     if (sv.s < 7) { await liftScene(); await challenge('sky'); saveGame({ s: 7 }); }      // it stops half way: the last floors are the platforms

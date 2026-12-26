@@ -11,7 +11,7 @@
   let lastF = 0; requestAnimationFrame(function f() { lastF = performance.now(); requestAnimationFrame(f); }); setInterval(() => { const n = performance.now(); if (hands() && n - lastF > 70) T.step(n); }, 33);      // a covered page may be given fewer frames: keep it moving
 
   // ---- the voice call
-  const voice = new BroadcastChannel('bots-voice'), mem = { gl: {} }; let heard = [];
+  const voice = new BroadcastChannel('bots-voice' + (parent.__id || '')), mem = { gl: {} }; let heard = [];
   voice.onmessage = e => { heard.push(e.data); if (!hands()) tell(e.data); if (heard.length > 400) heard = heard.slice(-200); };
   const say = (o, d = rnd(700, 1300)) => setTimeout(() => voice.postMessage({ ...o, from: role() }), d);
   const lastHeard = (k, f = () => true) => { for (let i = heard.length - 1; i >= 0; i--) if (heard[i].k === k && f(heard[i])) return heard[i]; return null; };
@@ -25,14 +25,17 @@
     const c = T.chal; if (!c || (m.gen != null && m.gen !== c.gen)) return; const s = c.peek ? c.peek() : {}, side = d => d > .5 ? 'عاليمين' : d < -.5 ? 'عالشمال' : 'بالنص';
     if (m.k === 'toy') show('بدنا الدبدوب ' + CN[m.i], 6000);
     else if (m.k === 'go') count(m.at);
-    else if (m.k === 'col') show(SN[m.ci], 2600);
-    else if (m.k === 'ing') show((m.i + 1) + '. ' + IN[m.v], 2600);
-    else if (m.k === 'gl') show('الزجاجة الآمنة ' + side(m.x), 5000);
+    else if (m.k === 'col') show((m.i + 1) + '. ' + SN[m.ci], 15000);
+    else if (m.k === 'ing') show([...new Map(heard.filter(q => q.k === 'ing' && q.gen === m.gen && q.n === m.n).map(q => [q.i, q.v]))].sort((a, b) => a[0] - b[0]).map(([i, v]) => (i + 1) + '. ' + IN[v]).join('  '), 60000);      // the whole order so far stays up
+    else if (m.k === 'gl') { const rows = [...new Set((s.plats || []).filter(p => p.gl).map(p => Math.round(p.z0 * 10)))].sort((a, b) => b - a); if (m.z / 10 < P.z + .8) show('الصف ' + (rows.indexOf(m.z) + 1) + ': الزجاجة الآمنة ' + side(m.x), 12000); }
     else if (m.k === 'rock') show('صخرة ' + (Math.abs(m.X - s.x) < 1 ? 'قدّامنا دغري' : side(m.X - s.x)) + '!', 3000);
     else if (m.k === 'mv') { const o = []; for (let i = 1; i < m.cells.length; i++) { const dx = m.cells[i][0] - m.cells[i - 1][0], dz = m.cells[i][1] - m.cells[i - 1][1], w = dx > 0 ? 'يمين' : dx < 0 ? 'شمال' : dz > 0 ? 'تحت' : 'فوق', l = o[o.length - 1]; if (l && l[0] === w) l[1]++; else o.push([w, 1]); } show(o.length ? o.map(([w, n]) => n > 1 ? w + ' ×' + n : w).join('، ') : ff('استنّى مكانك', 'استنّي مكانك'), 7000); }
     else if (m.k === 'wires') show('الأسلاك بالترتيب: ' + m.cols.map(i => WN[i]).join('، '), 40000);
     else if (m.k === 'cut') show(ff('اقطع', 'اقطعي') + ' السلك رقم ' + (m.i + 1), 15000);
     else if (m.k === 'strip') show('الترتيب: ' + m.order.join('  '), 40000);
+    else if (m.k === 'off') show(ff('انزل عن الدائرة لترجعلي المنصّة، وبس أركب وقّف عليها', 'انزلي عن الدائرة لترجعلي المنصّة، وبس أركب وقّفي عليها'), 6000);
+    else if (m.k === 'hold') show(ff('وقّف عالدائرة البرتقالية لتمشي المنصّة', 'وقّفي عالدائرة البرتقالية لتمشي المنصّة'), 6000);
+    else if (m.k === 'ride') show(ff('اركب إنت أول، أنا بوقف عالدائرة', 'اركبي إنتِ أول، أنا بوقف عالدائرة'), 6000);
   }
 
   // ---- hands
@@ -45,7 +48,7 @@
 
   // ---- cards
   const sched = new WeakSet(), hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-  const later = (card, ms, fn) => { if (sched.has(card)) return; sched.add(card); setTimeout(() => { if (card.isConnected) fn(); }, ms); };
+  const later = (card, ms, fn) => { if (sched.has(card)) return; sched.add(card); setTimeout(() => { if (!hands()) { sched.delete(card); return; } if (card.isConnected) fn(); }, ms); };      // the person took over in the meantime: it is theirs to answer
   function cards() {
     const cs = [...document.querySelectorAll('#cards > *')].filter(c => !c.classList.contains('out')), c = cs[cs.length - 1];
     if (!c) return false;
@@ -66,7 +69,7 @@
       return true;
     }
     const b = [...c.querySelectorAll('button')].find(x => !x.disabled);
-    if (b) later(c, c.classList.contains('howc') ? rnd(1800, 3200) : rnd(900, 1900), () => { if (!b.disabled) { log('TAP ' + c.innerText.replace(/\s+/g, ' ').slice(0, 46) + ' [' + b.textContent + ']'); b.click(); } });
+    if (b) later(c, c.classList.contains('howc') ? rnd(1800, 3200) : c.querySelector('p') ? 2500 + c.innerText.length * 60 : rnd(900, 1900), () => { if (!b.disabled) { log('TAP ' + c.innerText.replace(/\s+/g, ' ').slice(0, 46) + ' [' + b.textContent + ']'); b.click(); } });
     return true;
   }
 
@@ -106,14 +109,14 @@
       stat('claw').n = s.n; stat('claw').coins = s.coins; const now = Date.now();
       if (mem.clawCoins != null && mem.clawGen === c.gen && s.coins < mem.clawCoins) log('DROP -> ' + (s.n > mem.clawN ? 'caught' : 'missed') + ', tries left ' + s.coins); mem.clawCoins = s.coins; mem.clawN = s.n; mem.clawGen = c.gen;
       if (s.phase !== 'aim' || s.want == null) return void hold(0, 0); const pr = s.rdy[role() === 'h' ? 'g' : 'h'];
-      if (s.sees && mem.clawSaid !== c.gen + ':' + s.n) { mem.clawSaid = c.gen + ':' + s.n; say({ k: 'toy', gen: c.gen, n: s.n, i: s.want }, rnd(700, 1300)); }      // the one who sees the arrow calls the colour
+      if (s.sees && mem.clawSaid !== c.gen + ':' + s.n + ':' + s.coins) { mem.clawSaid = c.gen + ':' + s.n + ':' + s.coins; say({ k: 'toy', gen: c.gen, n: s.n, i: s.want }, rnd(700, 1300)); }      // the one who sees the arrow calls the colour
       const m = s.sees ? { i: s.want } : lastHeard('toy', x => x.gen === c.gen && x.n === s.n); if (!m) return void hold(0, 0);
       const o = s.toys[m.i], k = 'c' + m.i, p = seen[k]; let vx = 0, vz = 0; if (p && now - p.t < 400 && now > p.t) { vx = (o.x - p.x) / (now - p.t) * 1000; vz = (o.z - p.z) / (now - p.t) * 1000; if (p.vx != null) { vx = p.vx * .6 + vx * .4; vz = p.vz * .6 + vz * .4; } } seen[k] = { x: o.x, z: o.z, t: now, vx, vz };
       if (!mem.clawLead || now > mem.clawLead.t) mem.clawLead = { t: now + 700, a: .08 + rnd(-.08, .08) };      // it takes a moment to fall: aim ahead of the plush, by feel
       const tx = o.x + vx * mem.clawLead.a, tz = o.z + vz * mem.clawLead.a, q = role() === 'h' ? Math.abs(tx - P.x) : Math.abs(tz - P.z);
       if (role() === 'h') go(tx, P.z, .1); else go(P.x, tz, .1);
       if (pr && T.hostNow() - pr < 550 && mem.clawR !== pr && q < .55) { mem.clawR = pr; press(300, 0, 40); return; }      // the other one has pressed: press with them
-      const g3 = lastHeard('go', x => x.gen === c.gen && x.n === s.n && x.coins === s.coins);
+      const g3 = lastHeard('go', x => x.gen === c.gen && x.n === s.n && x.coins === s.coins && now - x.at < 1500);
       if (g3) { if (mem.clawSeen !== g3.at) { mem.clawSeen = g3.at; mem.clawOff = rnd(-50, 60); } if (now >= g3.at + mem.clawOff && mem.clawPressed !== g3.at) { mem.clawPressed = g3.at; press(300, 0, 50); } return; }      // "three, two, one": each presses about on the count
       if (role() === 'g') { if (q < .3 && now > (mem.clawOk || 0)) { mem.clawOk = now + 800; say({ k: 'ok', gen: c.gen, n: s.n, at: now }, rnd(150, 350)); } }
       else { const ok = lastHeard('ok', x => x.gen === c.gen && x.n === s.n); if (q < .3 && ok && now - ok.at < 1600 && now > (mem.clawGo || 0)) { mem.clawGo = now + 3400; const msg = { k: 'go', gen: c.gen, n: s.n, coins: s.coins, at: now + 1750, from: 'h' }; voice.postMessage(msg); heard.push(msg); if (!hands()) count(msg.at); } }
@@ -123,10 +126,10 @@
       const NM = ['أحمر', 'أزرق', 'أصفر', 'أخضر'], TX = [-2.1, -.7, .7, 2.1];
       if (!s.stepper) {
         hold(0, 0); const cardEl = [...document.querySelectorAll('.seqc')].filter(e => !e.classList.contains('out')).pop(); if (!cardEl) return;
-        if (mem.simGen !== c.gen) { mem.simGen = c.gen; mem.simI = 0; mem.simAt = Date.now() + rnd(1300, 1900); mem.simKnow = 0; }
+        if (mem.simGen !== c.gen) { mem.simGen = c.gen; mem.simI = s.idx; mem.simAt = Date.now() + rnd(1300, 1900); mem.simKnow = 0; }
         const row = cardEl.querySelector('.seq'), hid = row.classList.contains('hid'), bt = cardEl.querySelector('button'), seq = [...row.querySelectorAll('span')].map(e => NM.findIndex(n => e.textContent.includes(n)));
         if (!hid) mem.simKnow = Math.max(mem.simKnow, Math.min(seq.length, mem.simI + 3));      // while it shows she keeps the next few in her head
-        if (!hands()) mem.simKnow = seq.length; if (Date.now() < mem.simAt || mem.simI >= seq.length || mem.simI > s.idx + 1) return;      // never more than one colour ahead of his feet
+        if (!hands()) mem.simKnow = seq.length; if (Date.now() < mem.simAt || mem.simI >= seq.length || mem.simI > s.idx + (hands() ? 0 : 1)) return;      // never more than one colour ahead of his feet
         if (hid && mem.simI >= mem.simKnow) { if (bt.textContent.includes('شوفي')) { log('LOOKS again at ' + mem.simI + '/' + seq.length); bt.click(); mem.simAt = Date.now() + rnd(700, 1100); return; } }
         let ci = seq[mem.simI]; if (hid && mem.simI >= mem.simKnow && chance(.45)) { ci = (ci + 1 + (Math.random() * 3 | 0)) % 4; log('MISREMEMBERS colour ' + (mem.simI + 1)); }
         say({ k: 'col', gen: c.gen, i: mem.simI, ci }, rnd(250, 500)); mem.simI++; mem.simAt = Date.now() + rnd(1250, 1750);
@@ -175,10 +178,10 @@
         if (names.length && names.every(i => i >= 0) && mem.ordSaid !== c.gen + ':' + s.n) { mem.ordSaid = c.gen + ':' + s.n; log('READS order ' + (s.n + 1) + ': ' + names.map(i => ING[i]).join(' ')); names.forEach((v, i) => say({ k: 'ing', gen: c.gen, n: s.n, i, v }, 1300 + i * 1200 + rnd(0, 400))); }
         const need = names[s.bowl.length];
         if (s.held.h >= 0) { if (s.held.h === need) { if (go(1.6, -91.6, .3) < .5 && lbl.includes('بالزبدية')) press(500); } else if (go(1.6, -88.2, .3) < .5 && lbl.includes('ارمي')) press(500); return; }
-        const rest = names.slice(s.bowl.length); let si = s.slots.indexOf(need); if (si < 0) si = s.slots.findIndex(v => v >= 0 && (() => { const k = rest.indexOf(v); if (k >= 0) rest.splice(k, 1); return k < 0; })()); if (si < 0) return void go(1.1, -91.5, .4);      // something on the counter that this ticket does not want: take it to the bin
+        const rest = names.slice(s.bowl.length); let si = s.slots.indexOf(need); if (si < 0) si = s.slots.findIndex(v => v >= 0 && (() => { const k = rest.indexOf(v); if (k >= 0) rest.splice(k, 1); return k < 0; })()); if (si < 0 && !s.slots.includes(-1)) si = 0; /* a counter full of things for later: make room */ if (si < 0) return void go(1.1, -91.5, .4);      // something on the counter that this ticket does not want: take it to the bin
         if (go(.85, SZ[si], .25) < .45 && lbl.startsWith('خد')) press(500);
       } else {
-        const told = heard.filter(m => m.k === 'ing' && m.gen === c.gen && m.n === s.n).sort((a, b) => a.i - b.i).map(m => m.v);
+        const told = [...new Map(heard.filter(m => m.k === 'ing' && m.gen === c.gen && m.n === s.n).map(m => [m.i, m.v]))].sort((a, b) => a[0] - b[0]).map(a => a[1]);
         if (mem.fetchKey !== c.gen + ':' + s.n) { mem.fetchKey = c.gen + ':' + s.n; mem.fetched = 0; mem.putPending = false; mem.pickV = null; }
         if (s.held.g >= 0) { const free = s.slots.indexOf(-1); if (free < 0) return void hold(0, 0); if (go(-.85, SZ[free], .25) < .45 && lbl.startsWith('حطّي')) { if (press(500)) mem.putPending = true; } return; }
         if (mem.putPending) { mem.putPending = false; mem.pickV = null; }
@@ -218,7 +221,7 @@
       for (const p of plats) if (p.gl && p.gl.see === me && p.gl.safe && !mem.gl['s' + key(p)] && P.z - p.z < 7) { mem.gl['s' + key(p)] = 1; say({ k: 'gl', z: key(p), x: p.x0 }, rnd(600, 1300)); }
       const knowSafe = p => p.gl.see === me ? p.gl.safe : !!lastHeard('gl', m => m.z === key(p) && m.x === p.x0);
       const usable = p => (!p.inv || p.goal) && !(p.only && p.only !== me) && !(p.gl && !knowSafe(p));
-      const sidePad = p => p.pad != null && p.w === 1.3;
+      const sidePad = p => p.pad != null && p.w === 1.3, tip = k => { if (Date.now() > (mem.skyTip || 0)) { mem.skyTip = Date.now() + 7000; say({ k }, 300); } };
       if (!cur) { const tg = mem.skyTg; if (tg) { const g = tg.bounce && P.y > tg.y + .6 ? plats.find(p => p.goal) : tg; go(g.x, g.z, .12); } return; }
       // holding a pad for the other one: stay until they are past the step it opens
       if (cur.pad != null) { const Q = plats.find(p => p.need != null && (Array.isArray(p.need) ? p.need.includes(cur.pad) : p.need === cur.pad) && !(p.only === me)); if (Q && R.z > Q.z - Q.d / 2 - .25) return void go(cur.x, cur.z, .18); }
@@ -229,19 +232,19 @@
         const meX = crossed({ x: P.x, y: P.y, z: P.z }), otX = crossed(R); if (meX && otX) { if (cur === Pb) return void go(F.x, F.z, .2); continue; }
         if (!(cur === N || cur === Pa || cur === D || cur === F || cur === Pb)) break;      // not there yet: the ordinary way gets me to the dock
         const first = me === 'h', u = D.u || 0;
-        if (cur === D) { if (u > .97) { tg = F; break; } if (u < .03 && mem.skyWaitD && Date.now() > mem.skyWaitD + 9000) { mem.skyWaitD = 0; tg = N; break; } if (!mem.skyWaitD) mem.skyWaitD = Date.now(); return void go(D.x, D.z, .15); }
+        if (cur === D) { if (u > .97) { tg = F; break; } if (u < .03 && mem.skyWaitD && Date.now() > mem.skyWaitD + 9000) { mem.skyWaitD = 0; tg = N; break; } if (!mem.skyWaitD) mem.skyWaitD = Date.now(); else if (u < .03 && Date.now() > mem.skyWaitD + 2500) tip('hold'); return void go(D.x, D.z, .15); }
         mem.skyWaitD = 0;
         if (!meX) {
-          const myTurn = first ? true : otX;
-          if (myTurn) { if (cur === Pa) return void go(N.x, N.z, .2); if (cur === N) { if (u < .04) { tg = D; break; } return void go(N.x, N.z - .2, .2); } }
-          else { if (onD(R)) return void go(Pa.x, Pa.z, .15); return void go(N.x + (cur === Pa ? 0 : .7), N.z + .2, .2); }      // she holds the near pad while he rides
+          const myTurn = first ? !onD(R) : otX;
+          if (myTurn) { if (cur === Pa) return void go(N.x, N.z, .2); if (cur === N) { if (u < .04) { tg = D; break; } if (inb(Pa, R.x, R.z, .16)) tip('off'); return void go(N.x, N.z - .2, .2); } }
+          else { if (onD(R)) return void go(Pa.x, Pa.z, .15); if (inb(Pa, R.x, R.z, .16)) tip('ride'); return void go(N.x + (cur === Pa ? 0 : .7), N.z + .2, .2); }      // she holds the near pad while he rides
         } else {
           if (onD(R) || (cur === Pb && u > .05 && !otX)) return void go(Pb.x, Pb.z, .15);      // across: hold the far pad for the other one
           return void go(F.x - .5, F.z, .2);
         }
         break;
       }
-      if (!tg && me === 'h' && !sidePad(cur)) { const sp = plats.find(p => sidePad(p) && Math.abs(p.z - cur.z) < .6 && plats.some(q => q.need != null && (Array.isArray(q.need) ? q.need.includes(p.pad) : q.need === p.pad) && R.z > q.z - q.d / 2 - .25)); if (sp) tg = sp; }      /* the other one has not crossed yet: hold the bridge open for them */
+      if (!tg && me === 'h' && !sidePad(cur)) { const sp = plats.find(p => sidePad(p) && !inb(p, R.x, R.z, .16) && Math.abs(p.z - cur.z) < .6 && plats.some(q => q.need != null && (Array.isArray(q.need) ? q.need.includes(p.pad) : q.need === p.pad) && R.z > q.z - q.d / 2 - .25)); if (sp) tg = sp; }      /* the other one has not crossed yet: hold the bridge open for them */
       if (!tg) { const cand = plats.filter(p => usable(p) && !sidePad(p) && p.z < cur.z - .6); cand.sort((a, b) => b.z - a.z); tg = cand[0]; if (tg && tg.gl) { const row = plats.filter(p => p.gl && key(p) === key(tg)); tg = row.find(knowSafe) || null; } }
       if (!tg) return void hold(0, 0);
       if (mem.skyTg !== tg) { mem.skyTg = tg; mem.skyThink = Date.now() + rnd(150, 450); mem.skyJit = rnd(-.25, .2); }
@@ -296,9 +299,9 @@
       const WC = ['#ff4f5e', '#4aa8ff', '#ffe45c', '#62e08a', '#ff8fc8'];
       if (!hands()) mem.lockDid = true; if (wires.length) {
         if (!mem.lockSaid) { mem.lockSaid = true; const cols = wires.map(w => WC.indexOf(w.querySelector('.cb').getAttribute('stroke'))); log('DESCRIBES wires ' + cols.join(',')); say({ k: 'wires', gen: c.gen, cols }, rnd(3500, 6000)); }
-        const m = lastHeard('cut', x => x.gen === c.gen); if (m && !mem.lockDid) { mem.lockDid = true; setTimeout(() => { log('CUTS wire ' + (m.i + 1)); if (wires[m.i]) wires[m.i].dispatchEvent(new MouseEvent('click', { bubbles: true })); }, rnd(900, 1800)); }
+        const m = lastHeard('cut', x => x.gen === c.gen); if (m && !mem.lockDid) { mem.lockDid = true; setTimeout(() => { if (T.chal !== c || !hands()) return; log('CUTS wire ' + (m.i + 1)); if (wires[m.i]) wires[m.i].dispatchEvent(new MouseEvent('click', { bubbles: true })); }, rnd(900, 1800)); }
       } else if (syms.length) {
-        const m = lastHeard('strip', x => x.gen === c.gen); if (m && !mem.lockDid) { mem.lockDid = true; const order = m.order.filter(sy => syms.some(b => b.textContent === sy)); if (chance(.08) && order.length > 1) { const i = Math.random() * (order.length - 1) | 0; [order[i], order[i + 1]] = [order[i + 1], order[i]]; log('MISHEARS the order'); } order.forEach((sy, i) => setTimeout(() => { const b = [...card.querySelectorAll('.sym')].find(x => x.textContent === sy); if (b && !b.disabled) b.click(); }, 1500 + i * 2200)); log('PRESSES ' + order.join(' ')); }
+        const m = lastHeard('strip', x => x.gen === c.gen); if (m && !mem.lockDid) { mem.lockDid = true; const order = m.order.filter(sy => syms.some(b => b.textContent === sy)); if (chance(.08) && order.length > 1) { const i = Math.random() * (order.length - 1) | 0; [order[i], order[i + 1]] = [order[i + 1], order[i]]; log('MISHEARS the order'); } order.forEach((sy, i) => setTimeout(() => { if (T.chal !== c || !hands()) return; const b = [...card.querySelectorAll('.sym')].find(x => x.textContent === sy); if (b && !b.disabled) b.click(); }, 1500 + i * 2200)); log('PRESSES ' + order.join(' ')); }
       } else if (strip.length) { if (!mem.lockSaid) { mem.lockSaid = true; say({ k: 'strip', gen: c.gen, order: strip }, rnd(7000, 12000)); } }
       else {      // the manual: work the answer out from the rules as written
         const m = lastHeard('wires', x => x.gen === c.gen); if (m && !mem.lockSaid) {
@@ -306,7 +309,7 @@
           if (w.length === 4) { if (w[0] === w[3]) a = 2; else if (cnt(4)) { const i = w.indexOf(4); a = i === 3 ? 3 : i + 1; } else if (cnt(2) >= 2) a = w.indexOf(2); else a = 1; }
           else { if (!cnt(3)) a = 3; else if (w[2] === 0) a = 4; else { a = -1; for (let i = 0; i < 4; i++) if (w[i] === 1 && w[i + 1] === 1) { a = i; break; } if (a < 0) a = cnt(4) === 1 ? w.indexOf(4) : 0; } }
           if (chance(.05)) { a = (a + 1) % w.length; log('MISREADS the manual'); }
-          log('MANUAL says cut ' + (a + 1)); say({ k: 'cut', gen: c.gen, i: a }, rnd(11000, 24000));      // reading four or five rules against what was just heard takes a person a while
+          log('MANUAL says cut ' + (a + 1)); say({ k: 'cut', gen: c.gen, i: a }, rnd(6000, 11000));      // reading four or five rules against what was just heard takes a person a while
         }
       }
     }
@@ -317,8 +320,8 @@
   setInterval(() => {
     try {
       const c = T.chal; if (was !== hands()) { was = hands(); T.keys.clear(); for (const k in mem) delete mem[k]; mem.gl = {}; bub.style.opacity = 0; }      // the person took this copy, or gave it back
-      if (c && c.gen !== lastGen) { lastGen = c.gen; mem.gl = {}; heard = heard.filter(m => m.k !== 'gl'); if (c.id !== lastId) { lastId = c.id; began = Date.now(); B.stats[c.id] = { fails: 0, rounds: 0 }; } B.stats[c.id].rounds++; if (c.d.fail) B.stats[c.id].fails++; log('BEGIN ' + c.id + (c.d.round != null ? ' r' + c.d.round : '') + (c.d.fail ? ' AFTER-FAIL' : '')); }
-      if (!c && lastId) { const st = B.stats[lastId]; st.sec = Math.round((Date.now() - began) / 1000); B.runs.push({ id: lastId, ...st }); log('WON ' + lastId + ' ' + JSON.stringify(st)); lastId = ''; lastGen = -1; hold(0, 0); }
+      if (c && c.gen !== lastGen) { lastGen = c.gen; bub.style.opacity = 0; mem.gl = {}; heard = heard.filter(m => m.k !== 'gl'); if (c.id !== lastId) { lastId = c.id; began = Date.now(); B.stats[c.id] = { fails: 0, rounds: 0 }; } B.stats[c.id].rounds++; if (c.d.fail) B.stats[c.id].fails++; log('BEGIN ' + c.id + (c.d.round != null ? ' r' + c.d.round : '') + (c.d.fail ? ' AFTER-FAIL' : '')); }
+      if (!c && lastId) { const st = B.stats[lastId]; st.sec = Math.round((Date.now() - began) / 1000); B.runs.push({ id: lastId, ...st }); log('WON ' + lastId + ' ' + JSON.stringify(st)); lastId = ''; lastGen = -1; bub.style.opacity = 0; hold(0, 0); }
       if (hands() && cards()) { if (!c) { hold(0, 0); return; } }
       if (c) { let s = c.peek ? c.peek() : {}; const lag = LAG[c.id] || 0; if (lag) { hist.push({ t: Date.now(), g: c.gen, s }); while (hist.length > 1 && Date.now() - hist[1].t >= lag) hist.shift(); if (hist[0].g === c.gen) s = hist[0].s; } if (G[c.id]) G[c.id](c, s); return; }      // eyes and thumbs are not instant: act on what the screen showed a moment ago
       if (T.ctrl.on) { go(role() === 'h' ? -.4 : .4, Math.max(T.ctrl.zMin - 1, Math.min(P.z, R.z - .5)), .1); if (!kissed && T.net.on && Math.hypot(P.x - R.x, P.z - R.z) < 1.4 && P.z < -4) { kissed = true; dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })); log('KISS'); } }
