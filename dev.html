@@ -2212,7 +2212,7 @@ async function lobby() {
         const viaRelay = relayLink(code, 'h').then(L => { relay = L; L.on = d => {
           if (d.t === 'hi') { if (!chosen) { L.tx({ t: 'here' }); herHere(); } else if (quietFor(5000)) lost(); }
           else if (d.t === 'pick') { if (!chosen || chosen === L) { hello(L.tx); if (!chosen) take(L, L.tx); } }
-          else if (chosen === L) rx(d);
+          else if (chosen === L) rx(d); else if (!chosen) L.tx({ t: 'gone' });      // she is still in the game he has just refreshed
         }; });
         await Promise.race([Promise.any([viaPeer, viaRelay]), wait(25000).then(() => { throw new Error('timeout'); })]);
       }
@@ -2230,7 +2230,9 @@ async function lobby() {
         him2.firstChild.textContent = `أنا ${A.from}، افتحها من عندي`; him2.firstChild.addEventListener('click', () => location.replace(location.pathname + '?room=' + join));      // he tapped the link he had sent to her
         net.onPeerErr = e => { if (e.type === 'peer-unavailable') none = true; };
         relayLink(join, 'g').then(L => { relay = L; if (got) { L.stop(); relay = null; return; }
-          L.on = d => { if (d.t === 'here') { here = Date.now(); first = first || here; } else if (viaRelay) { if (d.t === 'hello' && !net.tx) net.tx = L.tx; if (net.tx === L.tx) rx(d); } };
+          L.on = d => { if (d.t === 'here') { if (Date.now() - here > 6000) { first = Date.now(); none = true; } here = Date.now(); }      /* he has just turned up: drop the try that was sent into an empty room and knock afresh */
+            else if (d.t === 'gone') { if (net.tx === L.tx) lost(); }
+            else if (viaRelay) { if (d.t === 'hello' && !net.tx) net.tx = L.tx; if (net.tx === L.tx) rx(d); } };
           const knock = () => { if (got) return; if (!viaRelay && first && Date.now() - first > 7000 && Date.now() - here < 5000) viaRelay = true; L.tx({ t: viaRelay ? 'pick' : 'hi' }); setTimeout(knock, 1500); }; knock(); }).catch(() => {});
         const say2 = () => { if (got) return; const there = Date.now() - here < 6000; st.textContent = there ? `${A.from} فاتح، عم نوصلكم ببعض…` : Date.now() - t0 < 5000 ? `عم نتصل بـ ${A.from}…` : `بانتظار ${A.from} يفتح اللعبة…`; if (!there && Date.now() - t0 > 5000) { if (!him2.isConnected) extra.append(him2); } else him2.remove(); setTimeout(say2, 500); }; say2();
         (async () => {
@@ -2240,8 +2242,8 @@ async function lobby() {
               if (!peer || peer.destroyed) peer = await openPeer(); if (peer.disconnected) { await wait(1200); continue; }
               none = false; const c = peer.connect(join, { reliable: true }), tx = o => { if (c.open) c.send(o); }; if (!c) { await wait(1000); continue; }
               c.on('data', d => { if (viaRelay) return; if (!net.tx) { if (d.t !== 'hello') return; net.tx = tx; tx({ t: 'pick' }); c.on('close', lost); } if (net.tx === tx) rx(d); });
-              for (let k = 0; k < 48 && !got && !viaRelay && !none; k++) await wait(250);
-              if (!got) { try { c.close(); } catch (e) {} await wait(1200); }
+              for (let k = 0; k < 48 && !got && !viaRelay && !none; k++) { await wait(250); if (k > 18 && !net.tx && (!c.peerConnection || c.peerConnection.iceConnectionState === 'new')) break; }
+              if (!got) { try { c.close(); } catch (e) {} await wait(none && Date.now() - here < 3000 ? 150 : 1200); }
             } catch (e) { await wait(2000); }
           }
           if (got && !viaRelay && relay) { relay.stop(); relay = null; }
