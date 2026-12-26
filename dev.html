@@ -262,6 +262,11 @@ body.pk #joy{left:24px;margin-left:0}
 #fx svg{position:absolute;bottom:-40px;animation:rise linear forwards}
 @keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
 #loader{position:fixed;inset:0;display:grid;place-items:center;background:#070816;z-index:30;font-size:1.05rem;color:#d9dcff;transition:opacity .6s}
+.tkw{position:fixed;inset:0;z-index:7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tkw canvas{position:absolute;left:0;top:calc(max(14px,env(safe-area-inset-top)) + 100px);width:100%;height:190px;direction:ltr}
+.tkp{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1.5rem;border:3px solid rgba(255,255,255,.6);pointer-events:none;transition:transform .07s}
+.tkp.on{transform:scale(.88);filter:brightness(1.35)}.tkp.don{right:24px;background:radial-gradient(circle at 35% 28%,#ffa08c,#ff5a4f 55%,#b8261f);box-shadow:0 0 26px rgba(255,90,79,.5)}.tkp.ka{left:24px;background:radial-gradient(circle at 35% 28%,#b8ecff,#4fc3ff 55%,#1b6fb0);box-shadow:0 0 26px rgba(79,195,255,.5)}
+.oarb{position:fixed;right:34px;bottom:calc(max(44px,env(safe-area-inset-bottom)) + 124px);width:76px;height:76px;border-radius:50%;z-index:6;color:#fff;font-weight:800;font-size:.95rem;border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 28%,#b9c4ff,#6473d8 60%,#39448f);touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.oarb:active{transform:scale(.9)}
 /* ---- phone on its side: the game is played in landscape ---- */
 #rot{position:fixed;inset:0;z-index:60;background:#070816;display:grid;place-items:center;align-content:center;gap:22px;text-align:center;padding:24px}
 #rot[hidden]{display:none}
@@ -309,6 +314,9 @@ body.pk #joy{left:24px;margin-left:0}
   #jump{width:92px;height:92px;right:calc(max(18px,env(safe-area-inset-right)) + 6px);bottom:max(14px,env(safe-area-inset-bottom))}
   #kiss{width:64px;height:64px;right:calc(max(18px,env(safe-area-inset-right)) + 20px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px)}
   #hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 132px);font-size:.84rem}
+  .tkw canvas{top:calc(max(8px,env(safe-area-inset-top)) + 34px);height:38vh;left:calc(max(12px,env(safe-area-inset-left)) + 58px);width:calc(100% - 2*(max(12px,env(safe-area-inset-left)) + 58px))}
+  .tkp{width:118px;height:118px;bottom:max(12px,env(safe-area-inset-bottom))}.tkp.don{right:calc(max(18px,env(safe-area-inset-right)) + 8px)}.tkp.ka{left:calc(max(18px,env(safe-area-inset-left)) + 8px)}
+  .oarb{width:68px;height:68px;right:calc(max(18px,env(safe-area-inset-right)) + 18px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 104px)}
   #stageT{top:15vh}#stageT b{font-size:clamp(1.7rem,5.4vw,2.8rem)}#stageT small{font-size:.85rem}
   #skyline{top:9vh;font-size:clamp(1.2rem,3.6vw,2.1rem)}
   #travel svg{width:auto;height:min(54vh,240px);display:block;margin:0 auto}#travel .line{font-size:clamp(1.2rem,3.6vw,1.8rem)}
@@ -1358,6 +1366,9 @@ const HOW = id => ({
   ramen: ['كشك الرامن', '~بيقولوا مفتاح البرج مع صاحب الكشك.', `${A.from}: الطلب معك. احكيه لـ${A.to} بالترتيب.`, `${A.to}: جيبي كل مكوّن من صندوقه عالطاولة.`, `${A.from}: خده وحطّه بالزبدية بنفس الترتيب.`, 'مكوّن غلط أو زبون زهق = قلب.'],
   guard: ['درون الحراسة', '~بيقولوا المصعد ما بيتحرّك وهالدرون واقف قدّامه.', 'كل واحد بيحرس خطّه: ردّوا الكرة لبعض.', 'كل ما تمرق الكرة بالدرون بتضربه. بدكم 9 ضربات، والكرة بتسرع.', 'إذا فاتت الكرة من خطّك بيروح قلب.'],
   tilt: ['كرة المصعد', '~بيقولوا المصعد بيشتغل لما كرته تقعد بمقابسها.', 'الأرض بتميل لجهة وقفتكم: وقفوا بنفس الجهة.', 'ثبّتوا الكرة بالحلقة الدهبية، 5 مرات.', 'الحفر والحافة = قلب.'],
+  taiko: ['طبول المهرجان', '~بيقولوا اللي بيدقّوا سوا، قلوبهم بتدقّ سوا.', 'النوتات بتيجي لعند الدايرة: اكبس لما توصلها.', 'أحمر «دُم» = كبسة اليمين. أزرق «تك» = كبسة الشمال.', 'الدهبية «سوا»: الاتنين بنفس اللحظة.', '3 أغاني. كل غلطة بتنقّص الشريط: ما تخلّوه يفضى.'],
+  boat: ['قارب النهر', '~بيقولوا النهر ما بيقطعه إلا اللي بيجدّفوا بنفس النفَس.', `${A.from}: المجداف الشمال. ${A.to}: المجداف اليمين.`, 'جدّفوا سوا بتمشوا دغري. واحد لحاله = القارب بيلفّ.', `الصخور الزرقا بيشوفها ${A.from} بس، والزهرية ${A.to} بس: احكوا وين.`, 'خبطة = قلب. كل بوابة حمرا نقطة حفظ.'],
+  maze: ['الممر المعتم', '~بيقولوا اللي بحبك بيكون عيونك بالعتمة.', 'واحد بيمشي بالعتمة، والتاني معه الخريطة وبيدلّه.', 'اجمعوا 3 مفاتيح وبعدين عالباب.', '«جمّد» بتوقّف الروبوتات شوي. إذا مسكوك = قلب.', 'بعدها بتتبادلوا، وبآخر ممر بتمشوا تنيناتكم.'],
   sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا لحد العلم الأصفر. واحد يوقف عالدائرة: جسر التاني بيضوي وبيفتح.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
   lock: ['قفل القفص', 'واحد بيوصف القفل، والتاني بيقرأ الكتيّب وبيحكي الحل.', 'كل قفل بتتبادلوا الأدوار: مرة بتحكي ومرة بتقطع.', 'حلّوا 4 أقفال ورا بعض.', 'غلطة وحدة بترجّعكم لأول قفل.']
 })[id];
@@ -1381,6 +1392,33 @@ function makeData(id, round) {
     const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, base = { round, act: ['g', 'h', 'g', 'h'][round], T: Math.round((round < 2 ? 38 : 45) / DIFF), t0: hostNow() };      /* they swap every lock: one talks, the other acts */
     if (round < 2) return { ...base, w: Array.from({ length: round ? 5 : 4 }, () => Math.random() * 5 | 0) };
     const strip = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); return { ...base, strip, show: sh(strip.slice()).slice(0, round === 2 ? 6 : 7) };      /* twelve look-alike symbols (full and hollow), six then seven of them on the lock */
+  }
+  if (id === 'taiko') {      // twelve to sixteen bars of eighth notes: first they answer each other, then they interlock, then both play at once; k: 0 centre, 1 rim, 2 gold (both together)
+    const notes = [], bars = [12, 14, 16][round], put2 = (b, w, k) => notes.push({ b, w, k }), P1 = ['1010', '1011', '1110', '1101'], P2 = ['1111', '1011', '1101', '1110'], flip = [.32, .42, .5][round], kk = { h: 0, g: 1 }, one = (b, w) => { if (Math.random() < flip) kk[w] = 1 - kk[w]; put2(b, w, kk[w]); }, pt = a => a[Math.random() * a.length | 0];
+    for (let r = 0; r < bars; r++) {
+      const B = r * 8; if (r % 4 === 3) { put2(B, 'b', 2); if (round) { one(B + 2, 'h'); one(B + 3, 'g'); } put2(B + 4, 'b', 2); if (round === 2) put2(B + 6, 'b', 2); continue; }
+      const f = r % 2 ? 'g' : 'h', s = r % 2 ? 'h' : 'g';
+      if (round === 0) { [...pt(P1)].forEach((c, i) => c === '1' && one(B + i, f)); [...pt(P1)].forEach((c, i) => c === '1' && one(B + 4 + i, s)); }
+      else if (round === 1) for (const q of [0, 4]) { const a = pt(P1); [...a].forEach((c, i) => { if (c === '1') one(B + q + i, q ? s : f); else one(B + q + i, q ? f : s); }); if (r % 4 === 2) one(B + q, q ? f : s); }
+      else { [...pt(P2)].forEach((c, i) => c === '1' && one(B + i, f)); [...pt(P2)].forEach((c, i) => c === '1' && one(B + 4 + i, s)); for (const i of [0, 2]) { one(B + i, s); one(B + 4 + i, f); } }
+    }
+    notes.sort((a, b) => a.b - b.b); const seen = new Set(), out = notes.filter(n => { const k = n.b + n.w; if (seen.has(k)) return false; seen.add(k); return true; }); out.forEach((n, i) => n.i = i);
+    return { round, bars, bpm: Math.round([94, 108, 118][round] * (DIFF < 1 ? .86 : DIFF > 1 ? 1.05 : 1)), t0: hostNow() + 3400, notes: out };
+  }
+  if (id === 'boat') {      // one stretch of river between two gates onwards: a rock every few metres, more of them single-sighted as it goes, and logs from the first gate on
+    const rocks = [], from = [0, 66, 132][round] || 0, gap = DIFF < 1 ? 9.5 : DIFF > 1 ? 7 : 8; let side = Math.random() < .5 ? -1 : 1, k = 0;
+    for (let s = from + 15; s < 192; s += gap + Math.random() * 1.6, k++) { if ([66, 132].some(q => Math.abs(q - s) < 4)) continue; const see = k % 4 === 3 ? '' : Math.random() < .5 ? 'h' : 'g'; if (s > 66 && k % 4 === 1) { rocks.push({ s: +s.toFixed(1), x: 0, r: .5, log: 1, sp: +(.7 + Math.random() * .5).toFixed(2), ph: +(Math.random() * 6.28).toFixed(2), see: '' }); continue; } const x = side * (.2 + Math.random() * 2.5); rocks.push({ s: +s.toFixed(1), x: +x.toFixed(2), r: +(.65 + Math.random() * .35).toFixed(2), see }); if (s > 60 && k % 3 === 2) rocks.push({ s: +(s + .6).toFixed(1), x: +(x > 0 ? x - 3.7 : x + 3.7).toFixed(2), r: .6, see: see === 'h' ? 'g' : 'h' }); side = Math.random() < .75 ? -side : side; }
+    return { round, rocks, t0: hostNow() };
+  }
+  if (id === 'maze') {      // a fresh maze with a few loops in it, three keys far apart, and robots walking to and fro on their own beats
+    const W = 11, H = 7, ri = (n) => Math.random() * n | 0, r = Array(W * H).fill(0), dn = Array(W * H).fill(0), seen = Array(W * H).fill(0), st = [[0, H - 1]]; seen[(H - 1) * W] = 1;
+    while (st.length) { const [i, j] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => i + a >= 0 && i + a < W && j + b >= 0 && j + b < H && !seen[(j + b) * W + i + a]); if (!nb.length) { st.pop(); continue; } const [a, b] = nb[ri(nb.length)]; if (a === 1) r[j * W + i] = 1; else if (a === -1) r[j * W + i - 1] = 1; else if (b === 1) dn[j * W + i] = 1; else dn[(j - 1) * W + i] = 1; seen[(j + b) * W + i + a] = 1; st.push([i + a, j + b]); }
+    for (let n = 0; n < 15; n++) { const i = ri(W - 1), j = ri(H - 1); if (Math.random() < .5) r[j * W + i] = 1; else dn[j * W + i] = 1; }
+    const nbr = (i, j) => { const o = []; if (i < W - 1 && r[j * W + i]) o.push([i + 1, j]); if (i > 0 && r[j * W + i - 1]) o.push([i - 1, j]); if (j < H - 1 && dn[j * W + i]) o.push([i, j + 1]); if (j > 0 && dn[(j - 1) * W + i]) o.push([i, j - 1]); return o; };
+    const path = (a, b) => { const pv = { [a]: null }, q = [a]; while (q.length) { const c = q.shift(); if (c[0] === b[0] && c[1] === b[1]) { const o = []; let k = c; while (k) { o.unshift(k); k = pv[k]; } return o; } for (const n of nbr(...c)) if (!(n in pv)) { pv[n] = c; q.push(n); } } return []; };
+    const keys = []; let g2 = 0; while (keys.length < 3 && g2++ < 900) { const c = [ri(W), ri(H)], far = (a, m) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) >= m; if (far([0, H - 1], 4) && far([W - 1, 0], 2) && keys.every(k => far(k, 4))) keys.push(c); }
+    const nB = DIFF < 1 ? [1, 2, 2][round] : DIFF > 1 ? [2, 3, 3][round] : [2, 2, 3][round], bots = []; g2 = 0; while (bots.length < nB && g2++ < 900) { const p = path([ri(W), ri(H)], [ri(W), ri(H)]); if (p.length < 5 || p.length > 9 || p.some(([i, j]) => i + (H - 1 - j) < 3) || bots.some(b => b.p.some(c => p.some(q => q[0] === c[0] && q[1] === c[1]))) && g2 < 700) continue; bots.push({ p, ph: +(Math.random() * 8).toFixed(2) }); }
+    return { round, r: r.join(''), d: dn.join(''), keys, bots, fz: DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, t0: hostNow() };
   }
   if (id === 'ramen') { const orders = [3, 3, 4, 4, 5, 5, 5, 5].map(k => { const a = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }); return { orders, t0: hostNow() }; }
 }
@@ -2039,6 +2077,211 @@ const DEFS = {
       cleanup() { camTop = 0; ctrl.xMax = 2.6; scene.remove(g); }
     };
   },
+  // the festival drums: a duet. Notes slide to the ring; each of them plays their own line, gold ones are hit by both together. Every note hit sounds the tune, so a clean run is the song.
+  // Each phone judges its own taps against the shared clock, so lag never turns a good hit into a miss; the shared gauge is counted from the same list of events on both
+  taiko(d) {
+    const g = new THREE.Group(); scene.add(g); const Z = -29, me = ME(), oth = me === 'h' ? 'g' : 'h', E8 = 30000 / d.bpm, WOK = DIFF < 1 ? 165 : DIFF > 1 ? 115 : 140, WP = 48, SEE = DIFF > 1 ? 1750 : 2100, MISS = DIFF < 1 ? 4.5 : DIFF > 1 ? 8 : 6.5;
+    const tOf = n => d.t0 + n.b * E8, mine = d.notes.filter(n => n.w === me || n.w === 'b'), theirs = d.notes.filter(n => n.w === oth || n.w === 'b'), my = {}, their = {}, endT = d.t0 + d.bars * 8 * E8 + 900;
+    const PENT = [293.66, 311.13, 392, 440, 466.16, 587.33, 622.25, 784], pitch = n => PENT[(n.b * 3 + (n.b >> 3) * 2 + n.k) % PENT.length];
+    let gauge = 55, combo = 0, best = 0, over = false, sched = 0, flashM = 0, flashT = 0, word = '', wordT = 0, wordC = '#fff', wt = 0, say1 = '';
+    // the little stage: two drums, the two of them behind, lanterns over their heads
+    mode = 'scene'; ctrl.on = false; showJoy(false); rest(him); rest(her); put(him, -1.25, Z, 0); put(her, 1.25, Z, 0); him.gy = her.gy = .3; him.g.position.y = her.g.position.y = .3;
+    box(5.6, .3, 2.8, toon('#7a2436'), 0, .15, Z + .2, g).receiveShadow = true; box(5.7, .06, .1, basic('#ffd76a'), 0, .3, Z + 1.6, g);
+    const drum = (x, c) => { const k = new THREE.Group(); k.position.set(x, .3, Z + .72); g.add(k); cyl(.46, .4, .5, toon('#a8323e'), 0, .62, 0, k, 24); cyl(.48, .48, .06, basic(c), 0, .86, 0, k, 24); const s = cyl(.42, .42, .02, basic('#fff1d6'), 0, .9, 0, k, 24); for (const q of [-1, 1]) box(.07, .5, .07, lam('#3a2230'), q * .3, .22, 0, k); return { k, s, gl: glow(c, 2.4, 0, 1, 0, 0, k), t: 0 }; }, drH = drum(-1.25, '#5fe6ff'), drG = drum(1.25, '#ff6fa8'), drs = { h: drH, g: drG }, plr = { h: him, g: her }, arm = { h: [0, 0], g: [0, 0] };
+    for (let i = 0; i < 7; i++) { const x = -3 + i; ball(.2, basic(i % 2 ? '#ff6a5a' : '#ffd08a'), x, 3.05 - Math.sin(i / 6 * Math.PI) * .3, Z - .6, g, 12, 9).scale.y = 1.25; glow(i % 2 ? '#ff6a5a' : '#ffd08a', 1.3, x, 3.05 - Math.sin(i / 6 * Math.PI) * .3, Z - .5, .5, g); }
+    setCam(new V3(0, 2.05, Z + (portrait() ? 8.6 : 5.6)), new V3(0, 1.75, Z), true, 4);
+    // the lanes and the two big pads
+    const ui = h(`<div class="tkw"><canvas></canvas><div class="tkp ka"><b>تك</b></div><div class="tkp don"><b>دُم</b></div></div>`), cvs = ui.querySelector('canvas'), X = cvs.getContext('2d'), pads = [ui.querySelector('.don'), ui.querySelector('.ka')]; document.body.appendChild(ui);
+    const KC = ['#ff5a4f', '#4fc3ff', '#ffd34f'];
+    const drumSnd = (k, vol = 1, when = 0) => { if (k === 1) { tone(1250, 760, .06, 'square', .045 * vol, when); hiss(3800, 2200, .05, .1 * vol, 1.4, when); } else { tone(170, 58, .28, 'sine', .3 * vol, when); hiss(420, 160, .09, .14 * vol, .8, when); } };
+    const shout = (t, c) => { word = t; wordC = c; wordT = .5; };
+    function tap(k) {
+      const now = hostNow() - 14; pads[k].classList.add('on'); setTimeout(() => pads[k].classList.remove('on'), 90); arm[me][k] = 1; drumSnd(k); buzz(12); drs[me].t = 1;
+      if (over) return; let n = null, bd = WOK; for (const q of mine) { if (my[q.i] != null) continue; const e = Math.abs(tOf(q) - now); if (e < bd) { bd = e; n = q; } if (tOf(q) - now > WOK) break; }
+      if (!n) { if (now > d.t0 - 300 && now < endT - 900) { combo = 0; ev('x', { w: me }); } return; }
+      const ok = n.k === 2 || n.k === k, q = !ok ? 0 : bd < WP ? 2 : 1; my[n.i] = q; if (q) { if (snd.ctx && !snd.muted) pluck(pitch(n), snd.ctx.currentTime, .12, .7); combo++; best = Math.max(best, combo); shout(q === 2 ? 'ممتاز' : 'منيح', q === 2 ? '#ffe45c' : '#9fe8ff'); } else { combo = 0; shout(k ? 'كانت دُم' : 'كانت تك', '#ff7a7a'); }
+      ev('n', { w: me, i: n.i, q });
+    }
+    const down = e => { if (e.target.closest && e.target.closest('#mute,#adm,#admP')) return; e.preventDefault(); tap(e.clientX < innerWidth / 2 ? 1 : 0); }, kd = e => { if (e.repeat) return; if (e.code === 'KeyF' || e.code === 'ArrowLeft') tap(1); else if (e.code === 'KeyJ' || e.code === 'ArrowRight' || e.code === 'Space') tap(0); };
+    ui.addEventListener('pointerdown', down); addEventListener('keydown', kd);
+    $('#objective').style.visibility = 'hidden'; splash(d.fail ? 'ضاع الإيقاع' : `أغنية ${d.round + 1} من 3`, d.fail ? 'من أول الأغنية' : ['عالهدى', 'سوا', 'المهرجان'][d.round]);
+    const rr = (x, y, w, q, r) => { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + q, r); X.arcTo(x + w, y + q, x, y + q, r); X.arcTo(x, y + q, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); };
+    function draw(now) {
+      const W = cvs.clientWidth, H = cvs.clientHeight, dp = Math.min(2, devicePixelRatio || 1); if (!W) return; if (cvs.width !== Math.round(W * dp)) { cvs.width = Math.round(W * dp); cvs.height = Math.round(H * dp); } X.setTransform(dp, 0, 0, dp, 0, 0); X.clearRect(0, 0, W, H);
+      const h1 = H * .32, h2 = H * .56, y1 = 0, y2 = H - h2, hx = W * .2, L = W - hx + 40;
+      const lane = (y, q, list, res, c, big) => {
+        rr(4, y + 1, W - 8, q - 2, 14); X.fillStyle = big ? 'rgba(16,14,36,.86)' : 'rgba(16,14,36,.6)'; X.fill(); X.lineWidth = big ? 2.5 : 1.5; X.strokeStyle = c; X.stroke();
+        const cy = y + q / 2, R0 = q * (big ? .33 : .3);
+        for (let b = Math.ceil((now - d.t0) / (E8 * 8)); b <= d.bars; b++) { const x = hx + (d.t0 + b * 8 * E8 - now) / SEE * L; if (x > W) break; if (x > hx) { X.fillStyle = 'rgba(255,255,255,.16)'; X.fillRect(x, y + 5, 1.5, q - 10); } }
+        X.beginPath(); X.arc(hx, cy, R0 * 1.12, 0, 7); X.lineWidth = 3; X.strokeStyle = big && flashT > 0 ? KC[flashM] : 'rgba(255,255,255,.75)'; X.stroke(); X.fillStyle = 'rgba(255,255,255,.08)'; X.fill();
+        for (let i = list.length - 1; i >= 0; i--) {
+          const n = list[i], dt2 = tOf(n) - now; if (dt2 > SEE || dt2 < -260) continue; if (res[n.i] > 0) continue; const x = hx + dt2 / SEE * L, r = R0 * (n.k === 2 ? 1.16 : .92);
+          X.globalAlpha = (big ? 1 : .8) * (dt2 < 0 ? Math.max(0, 1 + dt2 / 260) : 1) * (res[n.i] === 0 ? .35 : 1); X.beginPath(); X.arc(x, cy, r, 0, 7); X.fillStyle = KC[n.k]; X.fill(); X.lineWidth = 3; X.strokeStyle = '#fff'; X.stroke();
+          if (n.k === 1) { X.beginPath(); X.arc(x, cy, r * .52, 0, 7); X.lineWidth = 3; X.strokeStyle = 'rgba(255,255,255,.9)'; X.stroke(); }
+          if (big || n.k === 2) { X.fillStyle = n.k === 2 ? '#3a2300' : '#fff'; X.font = `800 ${Math.round(r * .74)}px Tajawal,sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(n.k === 2 ? 'سوا' : n.k ? 'تك' : 'دُم', x, cy + 1); } X.globalAlpha = 1;
+        }
+        X.fillStyle = c; X.font = `800 ${big ? 15 : 12}px Tajawal,sans-serif`; X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillText(big ? mf('إنت', 'إنتِ') : (me === 'h' ? A.to : A.from), 14, cy);
+      };
+      lane(y1, h1, theirs, their, me === 'h' ? '#ff6fa8' : '#5fe6ff', false); lane(y2, h2, mine, my, me === 'h' ? '#5fe6ff' : '#ff6fa8', true);
+      const gy = h1 + (H - h1 - h2) / 2, gw = W * .5, gx = W * .25; rr(gx, gy - 5, gw, 10, 5); X.fillStyle = 'rgba(255,255,255,.18)'; X.fill(); if (gauge > 1.5) { rr(gx, gy - 5, gw * gauge / 100, 10, 5); X.fillStyle = gauge < 25 ? '#ff5c6f' : gauge < 60 ? '#ffd34f' : '#7dff9a'; X.fill(); }
+      if (wordT > 0) { X.globalAlpha = Math.min(1, wordT * 3); X.fillStyle = wordC; X.font = '800 19px Tajawal,sans-serif'; X.textAlign = 'center'; X.fillText(word, hx, y2 + 13); X.globalAlpha = 1; }
+    }
+    return {
+      peek: () => ({ me, now: hostNow(), next: mine.filter(n => my[n.i] == null).slice(0, 6).map(n => ({ i: n.i, k: n.k, t: tOf(n) })), gauge, combo, round: d.round, WOK, done: Object.values(my).filter(q => q > 0).length, miss: Object.values(my).filter(q => !q).length }),
+      ghost: true,
+      apply(e) {
+        if (over) return;
+        if (e.k === 'x') gauge -= 2;
+        else if (e.k === 'n') {
+          const n = d.notes[e.i]; if (e.w !== me) { their[e.i] = e.q; if (e.q) { arm[oth][n.k === 1 ? 1 : 0] = 1; drs[oth].t = 1; } }
+          gauge += e.q === 2 ? 2.3 : e.q === 1 ? 1.4 : -MISS; if (n.k === 2 && my[e.i] > 0 && their[e.i] > 0) { gauge += 4; hearts(3); shout('سوا!', '#ffd34f'); }
+        }
+        gauge = Math.min(100, gauge); if (gauge <= 0) { gauge = 0; if (isHost()) { over = true; setTimeout(() => { if (chal && chal.gen === d.gen) hostBegin('taiko', d.round, true); }, 350); } }
+      },
+      update(dt) {
+        const now = hostNow(); wt += dt; flashT -= dt; wordT -= dt;
+        // the band: scheduled a little ahead on the sound clock, so it never stutters with the picture
+        if (snd.ctx && !snd.muted) { const c0 = snd.ctx.currentTime; while (d.t0 + sched * E8 < now + 220 && sched < d.bars * 8) { const b = sched++, dl = (d.t0 + b * E8 - now) / 1000; if (dl < -.03) continue; const at2 = c0 + Math.max(0, dl); if (b % 4 === 0) pluck([73.42, 73.42, 98, 110][(b >> 3) % 4] * (b % 8 ? 1.5 : 1), at2, .16, .5); if (b % 2) hiss(6500, 7500, .035, .035, 1, Math.max(0, dl)); if (b % 8 === 6) pluck(PENT[(b >> 3) % 5] * 2, at2, .035, .4); for (const n of theirs) if (n.b === b && n.w === oth) { drumSnd(n.k, .32, Math.max(0, dl)); pluck(pitch(n), at2, .05, .5); } } }
+        { const cd = Math.ceil((d.t0 - now) / (E8 * 2)); if (cd > 0 && cd <= 4) { const s = String(cd); if (say1 !== s) { say1 = s; drumSnd(1, .8); } } }
+        if (net.fake) for (const n of theirs) if (their[n.i] == null && now >= tOf(n)) { const q = Math.random() < .94 ? (Math.random() < .6 ? 2 : 1) : 0; their[n.i] = q; ev('n', { w: oth, i: n.i, q }); if (over) return; }
+        for (const n of mine) { if (tOf(n) > now - WOK) break; if (my[n.i] == null) { my[n.i] = 0; combo = 0; shout('فاتت', '#ff7a7a'); ev('n', { w: me, i: n.i, q: 0 }); if (over) return; } }
+        for (const w of ['h', 'g']) { const P = plr[w], a = arm[w]; for (const k of [0, 1]) { a[k] *= Math.exp(-dt * 13); P.arms[k ? 0 : 1].rotation.set(-1.75 + a[k] * 1.05, 0, (k ? 1 : -1) * .12); } P.body.position.y = Math.abs(Math.sin((now - d.t0) / E8 / 2 * Math.PI)) * .035; drs[w].t *= Math.exp(-dt * 9); drs[w].gl.material.opacity = drs[w].t * .8; drs[w].k.scale.y = 1 - drs[w].t * .07; }
+        draw(now); const cd = Math.ceil((d.t0 - now) / (E8 * 2)); pill(cd > 0 ? `جاهزين… ${Math.min(4, cd)}` : `أغنية ${d.round + 1}/3  ·  ورا بعض ${combo}`);
+        if (isHost() && !over && now > endT) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'taiko', g: d.gen }); else hostBegin('taiko', d.round + 1); }
+      },
+      cleanup() { removeEventListener('keydown', kd); ui.remove(); scene.remove(g); him.gy = her.gy = 0; him.g.position.y = her.g.position.y = 0; backToWalk(Z); }
+    };
+  },
+  // the river: one boat, two oars. His is on the left and turns it right, hers is on the right and turns it left; pulled together they drive it straight. Blue-lit rocks show on his screen only and pink-lit on hers, until they are close.
+  // The host moves the boat and tells the other phone where it is; strokes are shared as they happen
+  boat(d) {
+    const g = new THREE.Group(); scene.add(g); const OX = 600, HW = 4.5, GATES = [66, 132, 198], S0 = d.round ? GATES[d.round - 1] : 0, END = GATES[2], me = ME(), oth = me === 'h' ? 'g' : 'h', LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 4 : 5, CUR = DIFF < 1 ? .8 : DIFF > 1 ? 1.35 : 1.1, COOL = 380, VMAX = 5.2;
+    const cx = s => 3.4 * Math.sin(s * .05) + 1.5 * Math.sin(s * .12 + 1), slope = s => .17 * Math.cos(s * .05) + .18 * Math.cos(s * .12 + 1);
+    let s = S0, x = cx(S0), a = 0, v = 0, w = 0, lives = LIVES, over = false, safe = 0, syncT = 0, wt = 0, sT = null, sAge = 0, myT = 0, bT = 0, wob = 0, nextG = d.round, hitBusy = false; const last = { h: 0, g: 0 }, oarK = { h: 0, g: 0 }, oarD = { h: 1, g: 1 };
+    // water, banks, the city beside it
+    const wtx = (() => { const c = cv(256, 256), q = c.getContext('2d'); q.fillStyle = '#123a5e'; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { q.strokeStyle = ['rgba(120,200,255,.20)', 'rgba(255,140,200,.16)', 'rgba(255,220,150,.12)'][i % 3]; q.lineWidth = 1 + Math.random() * 2.5; const X0 = Math.random() * 256, Y0 = Math.random() * 256, L0 = 14 + Math.random() * 46; q.beginPath(); q.moveTo(X0, Y0); q.quadraticCurveTo(X0 + L0 / 2, Y0 - 4, X0 + L0, Y0); q.stroke(); } const t = ctex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 42); return t; })();
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(40, 330), basic('#ffffff', { map: wtx })); water.rotation.x = -Math.PI / 2; water.position.set(OX, 0, -110); g.add(water);
+    const M4 = new THREE.Object3D(), inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; }, BN = 124, bank = inst(new THREE.BoxGeometry(1, 1, 1), lam('#4b5272'), BN * 2), rail = inst(new THREE.BoxGeometry(1, 1, 1), basic('#ffb9d6'), BN * 2);
+    for (let i = 0; i < BN; i++) for (const q of [0, 1]) { const ss = -14 + i * 2, sd = q ? 1 : -1; M4.rotation.set(0, -Math.atan(slope(ss)), 0); M4.position.set(OX + cx(ss) + sd * (HW + 1.6), .3, -ss); M4.scale.set(3.2, .9, 2.3); M4.updateMatrix(); bank.setMatrixAt(i * 2 + q, M4.matrix); M4.position.set(OX + cx(ss) + sd * (HW + .05), .78, -ss); M4.scale.set(.09, .07, 2.3); M4.updateMatrix(); rail.setMatrixAt(i * 2 + q, M4.matrix); }
+    const wins = (() => { const c = cv(64, 128), q = c.getContext('2d'); q.fillStyle = '#1b2042'; q.fillRect(0, 0, 64, 128); for (let y = 6; y < 122; y += 10) for (let X0 = 5; X0 < 58; X0 += 10) if (Math.random() < .62) { q.fillStyle = ['#ffd98a', '#ffe9c4', '#9fe8ff', '#ff9ec4'][Math.random() * 4 | 0]; q.globalAlpha = .55 + Math.random() * .45; q.fillRect(X0, y, 6, 5); q.globalAlpha = 1; } return ctex(c); })(), hsn = i => { const q = Math.sin(i * 127.1) * 43758.5; return q - Math.floor(q); };
+    const city = inst(new THREE.BoxGeometry(1, 1, 1), basic('#ffffff', { map: wins }), 96); for (let i = 0; i < 96; i++) { const ss = -20 + (i >> 1) * 5.6, sd = i % 2 ? 1 : -1, hh = 6 + hsn(i) * 15; M4.rotation.set(0, 0, 0); M4.position.set(OX + cx(ss) + sd * (HW + 9 + hsn(i + 9) * 4), hh / 2, -ss); M4.scale.set(4.6, hh, 4.8); M4.updateMatrix(); city.setMatrixAt(i, M4.matrix); }
+    const tN = 44, trunk = inst(new THREE.CylinderGeometry(.09, .15, 1.9, 7), lam('#4a3540'), tN), bloom = inst(new THREE.IcosahedronGeometry(1, 1), lam('#f9a9ca', { emissive: '#ff7fb0', emissiveIntensity: .4 }), tN * 3); for (let i = 0; i < tN; i++) { const ss = -8 + (i >> 1) * 10 + hsn(i) * 3, sd = i % 2 ? 1 : -1, X0 = OX + cx(ss) + sd * (HW + 2.2); M4.rotation.set(0, 0, 0); M4.scale.set(1, 1, 1); M4.position.set(X0, 1.6, -ss); M4.updateMatrix(); trunk.setMatrixAt(i, M4.matrix); [[0, 3, 0, 1.1], [-sd * .8, 2.7, .3, .8], [sd * .5, 2.9, -.5, .8]].forEach((q, j) => { M4.position.set(X0 + q[0], q[1], -ss + q[2]); M4.scale.setScalar(q[3]); M4.updateMatrix(); bloom.setMatrixAt(i * 3 + j, M4.matrix); }); }
+    { const pts = []; for (let i = 0; i < 60; i++) { const ss = -10 + (i >> 1) * 7.6; pts.push(OX + cx(ss) + (i % 2 ? 1 : -1) * (HW + .5), 1.35, -ss); } const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); const pm = new THREE.Points(pg, new THREE.PointsMaterial({ map: GLOW, size: 1.9, color: '#ffcf8a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); pm.frustumCulled = false; g.add(pm); }
+    // the gates: red torii over the water, each one a checkpoint
+    const gates = GATES.map((ss, i) => { const G = new THREE.Group(); G.position.set(OX + cx(ss), 0, -ss); G.rotation.y = -Math.atan(slope(ss)); g.add(G); const c = i === 2 ? '#ffd34f' : '#ff4a3d', m = basic(c); for (const q of [-1, 1]) cyl(.17, .2, 4.4, m, q * (HW - .5), 2.2, 0, G, 10); box(HW * 2 + 1.6, .3, .42, m, 0, 4.5, 0, G); box(HW * 2 - .4, .2, .28, m, 0, 3.7, 0, G); glow(c, 5, 0, 4.2, 0, .55, G); return G; });
+    // rocks and drifting logs
+    const rockG = new THREE.IcosahedronGeometry(1, 0), rocks = d.rocks.map(r => { const G = new THREE.Group(); G.position.set(OX + cx(r.s) + r.x, 0, -r.s); g.add(G); const c = r.log ? '#8a5a35' : '#5b6079', m = r.log ? new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, 2, 12), toon(c)) : new THREE.Mesh(rockG, toon(c)); if (r.log) m.rotation.z = Math.PI / 2; else { m.scale.set(r.r, r.r * .9, r.r); m.rotation.y = r.s; } m.position.y = r.log ? .16 : .22; m.castShadow = true; G.add(m); const col = r.see === 'h' ? '#5fe6ff' : r.see === 'g' ? '#ff6fa8' : '#ffd34f', rg = new THREE.Mesh(new THREE.TorusGeometry(r.log ? 1.15 : r.r + .16, .06, 6, 26), basic(col, { transparent: true, opacity: .9 })); rg.rotation.x = Math.PI / 2; rg.position.y = .07; G.add(rg); const gl = glow(col, 2.6, 0, .9, 0, .55, G); return { r, G, rg, gl }; });
+    const rx = (r, now) => cx(r.s) + (r.log ? Math.sin((now - d.t0) / 1000 * r.sp + r.ph) * 2.7 : r.x);
+    // the boat
+    const bt = new THREE.Group(); g.add(bt); { const hull = toon('#b8323f'), wood = toon('#e2b27a'); box(1.7, .34, 2.7, hull, 0, .16, 0, bt).castShadow = true; for (const q of [-1, 1]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(.01, .85, 1, 4, 1), hull); n.rotation.set(-Math.PI / 2 * q, Math.PI / 4, 0, 'XYZ'); n.scale.set(1, 1, .2); n.position.set(0, .16, -q * 1.8); bt.add(n); } box(1.45, .06, 2.5, wood, 0, .34, 0, bt); for (const q of [-1, 1]) box(.1, .2, 2.7, wood, q * .82, .42, 0, bt); cyl(.03, .03, 1.1, lam('#3a2230'), 0, .9, 1.25, bt, 6); ball(.17, basic('#ffd08a'), 0, 1.45, 1.25, bt, 12, 9); glow('#ffcf8a', 2.2, 0, 1.45, 1.25, .8, bt); }
+    const oars = {}; for (const q of ['h', 'g']) { const sd = q === 'h' ? -1 : 1, P = new THREE.Group(); P.position.set(sd * .84, .55, -.05); bt.add(P); const st = cyl(.035, .035, 1.9, lam('#e8cda0'), sd * .72, -.16, 0, P, 6); st.rotation.z = sd * 1.35; box(.5, .03, .2, basic(q === 'h' ? '#5fe6ff' : '#ff6fa8'), sd * 1.62, -.37, 0, P).rotation.z = -sd * .22; oars[q] = P; }
+    const foam = Array.from({ length: 10 }, () => { const m = glow('#d8f2ff', .9, 0, -5, 0, 0, g); m.userData.t = 1; return m; }); let fi = 0; const spl = (X0, Z0, n = 3) => { for (let i = 0; i < n; i++) { const m = foam[fi++ % 10]; m.position.set(X0 + (Math.random() - .5) * .5, .15, Z0 + (Math.random() - .5) * .5); m.userData.t = 0; } };
+    mode = 'scene'; ctrl.on = false; showJoy(false); rest(him); rest(her); const gy0 = [him.gy, her.gy]; him.gy = her.gy = null; for (const P of [him, her]) { P.legs.forEach(l => l.rotation.x = -1.5); P.body.position.y = -.36; }
+    const jb = $('#jump'), jbOld = jb.innerHTML; jb.innerHTML = '<span>جدّف</span>'; jb.hidden = false; jumpReq = false; const bk = h('<button class="oarb"><span>لورا</span></button>'); document.body.appendChild(bk); let backReq = false; const bkd = e => { e.preventDefault(); backReq = true; }, kd = e => { if (e.code === 'ArrowDown' && !e.repeat) backReq = true; }; bk.addEventListener('pointerdown', bkd); addEventListener('keydown', kd);
+    $('#objective').style.visibility = 'visible'; objective(mf(`مجدافك عالشمال وبيلفّ القارب يمين. الصخور الزرقا إنت بس شايفها: احكي لـ${A.to} وين`, `مجدافك عاليمين وبيلفّ القارب شمال. الصخور الزهرية إنتِ بس شايفتها: احكي لـ${A.from} وين`));
+    splash(d.fail ? 'غرق القارب' : d.round ? `بوابة ${d.round}` : 'النهر', d.fail ? (d.round ? `من بوابة ${d.round}` : 'من أول') : 'جدّفوا سوا');
+    const hearts2 = () => '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(LIVES - Math.max(0, lives)), wx = () => OX + x, camAt = snap => { const pf = portrait(), m = x * .6 + cx(s + 6) * .4; setCam(new V3(OX + m, pf ? 9 : 5.6, -s + (pf ? 8.5 : 6.2)), new V3(OX + m, .2, -s - (pf ? 5 : 5.4)), snap, 5); }; camAt(true);
+    const stroke = f => { const now = hostNow(); if (now - myT < COOL || over) return; myT = now; ev('oar', { w: me, f, t: now }); if (!isHost()) { oarK[me] = 1; oarD[me] = f; } };
+    return {
+      peek: () => ({ s, x, a, v, w, lives, cx, slope, HW, END, S0, now: hostNow(), rocks: d.rocks.map(r => ({ ...r, X: rx(r, hostNow()) })).filter(r => r.s > s - 1.5 && r.s < s + 16 && (net.fake || !r.see || r.see === me || r.s - s < 4.6)), last: { ...last } }),
+      ghost: true,
+      apply(e) {
+        if (over) return;
+        if (e.k === 'bs') { sT = e; sAge = 0; }
+        else if (e.k === 'oar') {
+          const sd = e.w === 'h' ? 1 : -1, tog = e.f > 0 && Math.abs(e.t - last[e.w === 'h' ? 'g' : 'h']) < 300; if (isHost() || e.w !== me) { oarK[e.w] = 1; oarD[e.w] = e.f; } last[e.w] = e.f > 0 ? e.t : 0; hiss(900, 260, .22, .11, .8); tone(e.w === 'h' ? 210 : 260, 120, .12, 'sine', .07); spl(wx() - sd * 1.5 * Math.cos(a), -s - sd * 1.5 * Math.sin(a));
+          if (tog) { pop('سوا!', wx(), 1.9, -s, '#ffd76a'); tone(660, 880, .12, 'triangle', .06); }
+          if (isHost()) { v += e.f > 0 ? 1 : -1; w += sd * (e.f > 0 ? .82 : -.9); if (tog) v += .55; v = clamp(v, -1.6, VMAX); w = clamp(w, -1.9, 1.9); }
+        }
+        else if (e.k === 'hit') { lives--; hitBusy = false; safe = 1.7; flashFail(); pop('−♥', wx(), 1.8, -s, '#ff5c6f'); spl(wx(), -s, 6); wob = 1; if (lives <= 0 && isHost()) { over = true; hostBegin('boat', nextG, true); } }
+        else if (e.k === 'gate') { nextG = e.i + 1; chime(); hearts(8); lives = Math.min(LIVES, lives + 1); splash('نقطة حفظ', `بوابة ${e.i + 1}`); }
+      },
+      update(dt) {
+        const now = hostNow(); wt += dt; safe -= dt; wob *= Math.exp(-dt * 3);
+        if (jumpReq) { jumpReq = false; stroke(1); } if (backReq) { backReq = false; stroke(-1); } if (over) return;
+        if (isHost()) {
+          const N = Math.max(1, Math.ceil(dt / .016)), q = dt / N, c1 = cx(s);
+          for (let i = 0; i < N; i++) { v *= Math.exp(-.82 * q); w *= Math.exp(-2.3 * q); a = clamp(a + w * q, -1.15, 1.15) * Math.exp(-.45 * q); s = Math.max(S0 - 2, s + (CUR + v * Math.cos(a)) * q); x += (v * Math.sin(a) + slope(s) * CUR) * q; }
+          const c2 = cx(s); if (Math.abs(x - c2) > HW - .85) { const sd = Math.sign(x - c2); x = c2 + sd * (HW - .9); a = -sd * .3; w = 0; v *= .45; if (safe <= 0 && !hitBusy) { hitBusy = true; ev('hit', {}); if (over) return; } }
+          if (safe <= 0 && !hitBusy) for (const r of d.rocks) { if (Math.abs(r.s - s) > 2.4) continue; const X0 = rx(r, now), ex = r.log ? Math.max(0, Math.abs(X0 - x) - .8) : X0 - x, dd = Math.hypot(ex, r.s - s); if (dd < (r.log ? .34 : r.r) + .72) { const sd = Math.sign(x - X0) || 1; x += sd * .5; v = -.9; a = sd * .25; hitBusy = true; ev('hit', {}); if (over) return; break; } }
+          if (nextG < 2 && s >= GATES[nextG]) { ev('gate', { i: nextG }); }
+          if (s >= END) { over = true; emit({ k: 'win', id: 'boat', g: d.gen }); return; }
+          syncT -= dt; if (syncT <= 0 && !net.fake) { syncT = .1; ev('bs', { s: +s.toFixed(3), x: +x.toFixed(3), a: +a.toFixed(3), v: +v.toFixed(2), w: +w.toFixed(2) }); }
+        } else if (sT) { sAge = Math.min(.5, sAge + dt); const k = Math.min(1, dt * 11), s1 = sT.s + (CUR + sT.v * Math.cos(sT.a)) * sAge, x1 = sT.x + (sT.v * Math.sin(sT.a) + slope(sT.s) * CUR) * sAge; s += (s1 - s) * k; x += (x1 - x) * k; a += (sT.a + sT.w * sAge * .6 - a) * k; v = sT.v; w = sT.w; }
+        if (net.fake) {      // the stand-in partner rows her side: she steers left when it is needed and otherwise keeps his time
+          bT -= dt; if (bT <= 0) {
+            bT = .12; let tx = cx(s + 6) * .8 + cx(s + 2) * .2; for (const r of d.rocks) { const ds = r.s - s; if (ds < .5 || ds > 8) continue; const X0 = rx(r, now + ds / 3.6 * 1000); if (Math.abs(X0 - tx) < r.r + 1.5) { const L0 = X0 - r.r - 1.6, R1 = X0 + r.r + 1.6; tx = L0 > cx(r.s) - HW + 1 && (Math.abs(L0 - x) < Math.abs(R1 - x) || R1 > cx(r.s) + HW - 1) ? L0 : R1; break; } }
+            const want = clamp((tx - x) * .28, -.6, .6), er = a + w * .3 - want; let f = 0; if (er > .1) f = 1; else if (er < -.3) f = -1; else if (now - last.h < 420 && last.h > last.g + 150) f = 1; if (f && now - Math.abs(oars.bt || 0) > 430) { oars.bt = now; ev('oar', { w: 'g', f, t: now }); if (over) return; }
+          }
+        }
+        const bob = Math.sin(wt * 2.2) * .03; bt.position.set(wx(), .04 + bob, -s); bt.rotation.set(Math.sin(wt * 1.7) * .02 - v * .008, -a, w * .06 + Math.sin(wt * 13) * wob * .16); bt.visible = !(safe > 0 && Math.sin(wt * 26) > .4);
+        for (const q of ['h', 'g']) { oarK[q] = Math.max(0, oarK[q] - dt * 2.6); const k = 1 - oarK[q], sd = q === 'h' ? -1 : 1, on = oarK[q] > 0; oars[q].rotation.y = sd * oarD[q] * (on ? Math.cos(k * Math.PI) * .75 : -.0 - .75 * 0); oars[q].rotation.z = on ? -sd * (.12 - Math.sin(k * Math.PI) * .2) : -sd * -.16; const P = q === 'h' ? him : her, X0 = sd * .4, Z0 = .1; P.g.position.set(wx() + X0 * Math.cos(a) - Z0 * Math.sin(a) * 0, .36 + bob, -s + X0 * Math.sin(a) + Z0); P.g.rotation.y = Math.PI - a; const pull = on ? Math.cos(k * Math.PI) * .45 : 0; P.arms[0].rotation.set(-.95 - pull, 0, .1); P.arms[1].rotation.set(-.95 - pull, 0, -.1); P.g.visible = bt.visible; }
+        wtx.offset.y = -(wt * CUR * .06) % 1;
+        for (const R0 of rocks) { const r = R0.r, ds = r.s - s, on = ds > -5 && ds < 26, seen = net.fake || !r.see || r.see === me || ds < 4.6; R0.G.visible = on && seen; if (!R0.G.visible) continue; if (r.log) R0.G.position.x = OX + rx(r, now); R0.rg.scale.setScalar(1 + Math.sin(wt * 5 + r.s) * .06); R0.gl.material.opacity = ds < 0 ? .1 : .5 + Math.sin(wt * 5) * .15; }
+        for (const m of foam) { if (m.userData.t >= 1) continue; m.userData.t += dt * 1.6; m.scale.setScalar(.5 + m.userData.t * 1.5); m.material.opacity = Math.max(0, 1 - m.userData.t) * .7; }
+        camAt(false); jb.style.opacity = now - myT < COOL ? .55 : 1; pill(`${hearts2()}  ·  ${Math.max(0, Math.round(END - s))} م`);
+      },
+      cleanup() { removeEventListener('keydown', kd); bk.remove(); jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; scene.remove(g); wtx.dispose(); wins.dispose(); him.gy = gy0[0]; her.gy = gy0[1]; him.g.visible = her.g.visible = true; him.g.position.y = her.g.position.y = 0; backToWalk(-66); }
+    };
+  },
+  // the dark service passage: one walks and sees only a step around them, the other has the whole map, the keys and the guard robots on it, and a button that freezes the robots. Then they swap. In the third passage both walk, and each one's lamp lights the other's surroundings.
+  // Whoever walks decides on their own phone whether a robot reached them; the robots' way depends only on the shared clock
+  maze(d) {
+    const g = new THREE.Group(); scene.add(g); const CZ = -96.5, W = 11, H = 7, C0 = .98, X0 = -W * C0 / 2, Z0 = CZ - H * C0 / 2, both = d.round === 2, me = ME(), other = isHost() ? A.to : A.from, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, RAD = (DIFF < 1 ? 2.7 : DIFF > 1 ? 1.9 : 2.2) * C0, FRZ = 2600, SPD = DIFF < 1 ? .85 : DIFF > 1 ? 1.2 : 1.05;
+    const walks = net.fake ? me === 'h' : both || (d.round === 0 ? 'h' : 'g') === me, full = net.fake || !walks, ctr = (i, j) => [X0 + (i + .5) * C0, Z0 + (j + .5) * C0], cellOf = (x, z) => [clamp((x - X0) / C0 | 0, 0, W - 1), clamp((z - Z0) / C0 | 0, 0, H - 1)];
+    const rOpen = (i, j) => d.r[j * W + i] === '1', dOpen = (i, j) => d.d[j * W + i] === '1', [sx, sz] = ctr(0, H - 1), [ex, ez] = ctr(W - 1, 0);
+    let lives = LIVES, over = false, frz = [], left = d.fz, wt = 0, busy = 0, outN = new Set(), rec = 0; const got = new Set(), keyBusy = new Set();
+    dimOver(X0 - 1.5, -X0 + 1.5, Z0 - 1, Z0 + H * C0 + 1); box(W * C0 + .5, .05, H * C0 + .5, basic('#0b0c1c'), 0, .05, CZ, g); { const tl = basic('#5a66a8', { transparent: true, opacity: full ? .22 : .08 }); for (let i = 1; i < W; i++) box(.02, .01, H * C0, tl, X0 + i * C0, .085, CZ, g); for (let j = 1; j < H; j++) box(W * C0, .01, .02, tl, 0, .085, Z0 + j * C0, g); }
+    // walls, one instanced mesh; the ones out of the light sink into the floor
+    const wl = [], TH = .11; const wall = (x, z, w, q, rim) => wl.push({ x, z, w, q, rim, k: 0 });
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = ctr(i, j); if (i < W - 1 && !rOpen(i, j)) wall(x + C0 / 2, z, TH, C0 + TH); if (j < H - 1 && !dOpen(i, j)) wall(x, z + C0 / 2, C0 + TH, TH); }
+    for (const q of [-1, 1]) { wall(0, CZ + q * H * C0 / 2, W * C0 + TH, TH, 1); wall(q * W * C0 / 2, CZ, TH, H * C0 + TH, 1); }
+    const wm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toon('#7f8cff', { emissive: '#3b46c9', emissiveIntensity: .55 }), wl.length), M4 = new THREE.Object3D(); wm.frustumCulled = false; g.add(wm);
+    const ring = (r, c, x, z, o = .9) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .045, 6, 26), basic(c, { transparent: true, opacity: o })); m.rotation.x = Math.PI / 2; m.position.set(x, .12, z); g.add(m); return m; };
+    ring(.36, '#ffffff', sx, sz, .5); const exG = new THREE.Group(); exG.position.set(ex, 0, ez); g.add(exG); const exR = ring(.38, '#ff5c6f', ex, ez), exL = glow('#ff5c6f', 1.9, 0, .6, 0, .6, exG); box(.5, .7, .08, basic('#262a48'), 0, .4, -.3, exG); const exB = box(.34, .5, .1, basic('#ff5c6f'), 0, .4, -.29, exG);
+    const keysM = d.keys.map(([i, j]) => { const [x, z] = ctr(i, j), G = new THREE.Group(); G.position.set(x, .42, z); g.add(G); const m = basic('#ffd34f'); const o = new THREE.Mesh(new THREE.TorusGeometry(.13, .045, 6, 16), m); o.position.y = .12; G.add(o); box(.05, .3, .05, m, 0, -.12, 0, G); box(.12, .05, .05, m, .06, -.24, 0, G); glow('#ffd34f', 1.3, 0, 0, 0, .7, G); return { G, x, z }; });
+    const bots = d.bots.map(b => { const G = new THREE.Group(); g.add(G); cyl(.25, .29, .3, toon('#3a3f63'), 0, .22, 0, G, 16); ball(.24, toon('#c9d0f2'), 0, .44, 0, G, 14, 10); const eye = box(.26, .08, .1, basic('#ff3b4f'), 0, .48, .19, G), gl = glow('#ff3b4f', 1.5, 0, .5, 0, .7, G), pth = full ? new THREE.Line(new THREE.BufferGeometry().setFromPoints(b.p.map(([i, j]) => { const [x, z] = ctr(i, j); return new THREE.Vector3(x, .11, z); })), new THREE.LineBasicMaterial({ color: '#ff5c6f', transparent: true, opacity: .4 })) : null; if (pth) g.add(pth); return { b, G, eye, gl, x: 0, z: 0 }; });
+    const lamp2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), basic('#ffe2a8', { map: GLOW, transparent: true, opacity: full ? .18 : .5, blending: THREE.AdditiveBlending, depthWrite: false })); lamp2.rotation.x = -Math.PI / 2; lamp2.scale.setScalar(RAD * 2.7); lamp2.position.y = .1; g.add(lamp2);
+    const Tm = now => { let f = 0; for (const t of frz) f += clamp(now - t, 0, FRZ); return Math.max(0, now - d.t0 - f) / 1000; }, frozen = now => frz.some(t => now >= t && now < t + FRZ), botAt = (b, T) => { const L = b.p.length - 1, u = (T * SPD + b.ph) % (2 * L), m = u > L ? 2 * L - u : u, i = Math.min(L - 1, m | 0), k = m - i, [x1, z1] = ctr(...b.p[i]), [x2, z2] = ctr(...b.p[i + 1]); return [x1 + (x2 - x1) * k, z1 + (z2 - z1) * k, u > L ? Math.atan2(x1 - x2, z1 - z2) : Math.atan2(x2 - x1, z2 - z1)]; };
+    const home2 = () => { pair.x = sx + (both && !net.fake ? (me === 'h' ? -.13 : .13) : 0); pair.z = sz; };
+    const jb = $('#jump'), jbOld = jb.innerHTML; jb.innerHTML = '<span></span>'; jb.hidden = false; jumpReq = false; const lab = jb.firstChild;
+    const fN = d.round === 0 ? A.from : A.to; roam(Z0 + .3, Z0 + H * C0 - .3, net.fake ? 'تجربة: شايف كل شي. اجمع المفاتيح وروح عالباب' : both ? `ضوّك عند ${other} وضوّ${isHost() ? 'ها' : 'ه'} عندك! ${mf('دلّها', 'دلّيه')} و${mf('بتدلّك', 'بيدلّك')}. اجمعوا المفاتيح واطلعوا تنيناتكم` : walks ? mf(`معتم! ${other} معها الخريطة. امشي على حكيها: المفاتيح وبعدين الباب`, `معتم! ${other} معه الخريطة. امشي على حكيه: المفاتيح وبعدين الباب`) : mf(`الخريطة معك. دلّ ${other} عالمفاتيح وبعدين الباب، وجمّد الروبوتات إذا قرّبوا منها`, `الخريطة معك. دلّي ${other} عالمفاتيح وبعدين الباب، وجمّدي الروبوتات إذا قرّبوا منه`));
+    ctrl.xMax = -X0 - .3; ctrl.speed = 2.55; camTop = [CZ, CZ, 9.6]; if (walks) home2(); else { ctrl.on = false; showJoy(false); pair.x = X0 - .75; pair.z = CZ + 1.4; pair.th = Math.PI / 2; } if (!both || net.fake) { const wH = net.fake || d.round === 0; if (wH !== isHost()) { rem.x = rem.tx = sx; rem.z = rem.tz = sz; } else if (net.fake) { rem.x = rem.tx = X0 - .75; rem.z = rem.tz = CZ + 1.4; } } $('#kiss').hidden = true;
+    splash(d.fail ? 'مسكوكم الروبوتات' : `ممر ${d.round + 1} من 3`, d.fail ? 'ممر جديد' : both ? 'كل واحد ضوّه عند التاني' : `${fN} ${d.round ? 'بتمشي' : 'بيمشي'}`);
+    const need = d.keys.length, walkersN = net.fake || !both ? 1 : 2;
+    return {
+      peek: () => ({ round: d.round, walks, full, both, got: [...got], keys: d.keys, W, H, rOpen, dOpen, ctr, cellOf, bots: bots.map(b => ({ x: b.x, z: b.z, on: full || b.G.visible })), left, lives, frozen: frozen(hostNow()), out: outN.has(me), need, exit: [W - 1, 0] }),
+      ghost: true,
+      apply(e) {
+        if (over) return;
+        if (e.k === 'key') { if (got.has(e.i)) return; got.add(e.i); const k = keysM[e.i]; k.G.visible = false; pop('مفتاح!', k.x, 1.2, k.z, '#ffd76a'); chime(); if (got.size >= need) { sfx.open(); exR.material.color.set('#7dff9a'); exL.material.color.set('#7dff9a'); exB.material.color.set('#7dff9a'); splash('انفتح الباب', 'عالمخرج!'); } }
+        else if (e.k === 'frz') { if (left <= 0) return; left--; frz.push(e.t); tone(1200, 300, .4, 'triangle', .1); hiss(5000, 1500, .4, .06); pop('جمّدهم!', 0, 1.5, CZ, '#9fe8ff'); }
+        else if (e.k === 'hit') { lives--; flashFail(); pop('−♥', e.x, 1.4, e.z, '#ff5c6f'); if (e.w === me) { home2(); busy = .6; } if (lives <= 0 && isHost()) { over = true; hostBegin('maze', d.round, true); } }
+        else if (e.k === 'out') { outN.add(e.w); chime(); if (e.w === me) { ctrl.on = false; showJoy(false); } if (outN.size >= walkersN && isHost()) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'maze', g: d.gen }); else hostBegin('maze', d.round + 1); } }
+      },
+      update(dt) {
+        const now = hostNow(), T = Tm(now), fr = frozen(now); wt += dt; busy -= dt;
+        if (walks && !outN.has(me)) {      // slide along the walls
+          for (let n = 0; n < 2; n++) for (const q of wl) { const dx = pair.x - q.x, dz = pair.z - q.z, hw = q.w / 2, hd = q.q / 2; if (Math.abs(dx) > hw + .23 || Math.abs(dz) > hd + .23) continue; const nx = clamp(dx, -hw, hw), nz = clamp(dz, -hd, hd), ax = dx - nx, az = dz - nz, l = Math.hypot(ax, az); if (l >= .23) continue; if (l > .001) { pair.x = q.x + nx + ax / l * .23; pair.z = q.z + nz + az / l * .23; } else if (hw - Math.abs(dx) < hd - Math.abs(dz)) pair.x = q.x + Math.sign(dx || 1) * (hw + .23); else pair.z = q.z + Math.sign(dz || 1) * (hd + .23); }
+        } else if (!walks) { pair.x = X0 - .75; pair.z = CZ + 1.4; }
+        const W1 = walks ? pair : rem, L1 = both && !net.fake ? rem : W1, vis = (x, z) => full ? 1 : clamp((RAD - Math.hypot(x - L1.x, z - L1.z)) / (.45 * C0) + .5, 0, 1); lamp2.position.x = L1.x; lamp2.position.z = L1.z;
+        wl.forEach((q, i) => { const nx = clamp(L1.x - q.x, -q.w / 2, q.w / 2), nz = clamp(L1.z - q.z, -q.q / 2, q.q / 2), t = q.rim ? 1 : vis(q.x + nx, q.z + nz); q.k += (t - q.k) * Math.min(1, dt * 9); const hh = q.rim ? .3 : .02 + .5 * q.k; M4.position.set(q.x, .06 + hh / 2, q.z); M4.scale.set(q.k < .03 && !q.rim ? 0 : q.w, hh, q.k < .03 && !q.rim ? 0 : q.q); M4.updateMatrix(); wm.setMatrixAt(i, M4.matrix); }); wm.instanceMatrix.needsUpdate = true;
+        keysM.forEach((k, i) => { if (got.has(i)) return; k.G.visible = vis(k.x, k.z) > .3; k.G.rotation.y = wt * 2; k.G.position.y = .42 + Math.sin(wt * 3 + i) * .05; });
+        exG.visible = exR.visible = vis(ex, ez) > .3; exR.scale.setScalar(1 + (got.size >= need ? Math.sin(wt * 6) * .12 : 0));
+        for (const b of bots) { const [x, z, ry] = botAt(b.b, T); b.x = x; b.z = z; b.G.position.set(x, 0, z); b.G.rotation.y = ry; b.G.visible = vis(x, z) > .25; const c = fr ? '#8fd8ff' : '#ff3b4f'; b.eye.material.color.set(c); b.gl.material.color.set(c); b.gl.material.opacity = fr ? .9 : .55 + Math.sin(wt * 7) * .2; }
+        if (net.fake && left > 0 && !fr && bots.some(b => Math.hypot(b.x - pair.x, b.z - pair.z) < 1.05)) ev('frz', { t: now });      // the stand-in partner minds the freeze button
+        if (jumpReq) { jumpReq = false; if (left > 0 && !fr && (full || both)) ev('frz', { t: now }); }
+        if (walks && !outN.has(me) && !over) {
+          keysM.forEach((k, i) => { if (!got.has(i) && !keyBusy.has(i) && Math.hypot(k.x - pair.x, k.z - pair.z) < .42) { keyBusy.add(i); ev('key', { i }); } });
+          if (got.size >= need && Math.hypot(ex - pair.x, ez - pair.z) < .42) { ev('out', { w: me }); if (over) return; }
+          if (busy <= 0 && !fr && bots.some(b => Math.hypot(b.x - pair.x, b.z - pair.z) < .46)) { busy = 1.5; ev('hit', { w: me, x: +pair.x.toFixed(2), z: +pair.z.toFixed(2) }); if (over) return; }
+        }
+        rec -= dt; const can = full || both; jb.style.opacity = can && left > 0 && !fr ? 1 : .4; const tx = can ? `جمّد ${left}` : '…'; if (lab.textContent !== tx) lab.textContent = tx; jb.hidden = !can;
+        pill(`ممر ${d.round + 1}/3  ·  مفاتيح ${got.size}/${need}  ·  ${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}` + (fr ? '  ·  مجمّدين' : ''));
+      },
+      cleanup() { camTop = 0; ctrl.xMax = 2.6; ctrl.speed = 3.5; pair.x = clamp(pair.x, -2.6, 2.6); jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; scene.remove(g); }
+    };
+  },
   // the last floors: a short sky parkour from where the lift stops up to the rooftop where she is held. A flag after each stage is a checkpoint, and the bridge after a flag opens only when both have reached it. A fall costs nothing but the walk back from the last flag
   sky(d) {
     const g = new THREE.Group(); scene.add(g);
@@ -2533,10 +2776,10 @@ async function run() {
   }
   if (test && DEFS[test]) {
     net.on = true; net.role = 'host'; net.tx = () => {}; net.fake = true; meP = him; otP = her; $('#adm').hidden = false;
-    document.body.classList.remove('blur'); backToWalk({ thread: 6, simon: -31, cars: -63.5, ramen: -90, guard: -96.5, tilt: -96.5, sky: -99.5, stars: -44, claw: -22, lock: -99.5 }[test]); rem.tx = rem.x = 2.4;
+    document.body.classList.remove('blur'); backToWalk({ thread: 6, simon: -31, cars: -63.5, ramen: -90, guard: -96.5, tilt: -96.5, sky: -99.5, stars: -44, claw: -22, lock: -99.5, taiko: -29, boat: -66, maze: -96.5 }[test]); rem.tx = rem.x = 2.4;
     $('#hud').hidden = false; $('#tagA').hidden = $('#tagB').hidden = false; armSound();
     if (test === 'stars') await starScene();
-    if (test === 'tilt' || test === 'sky') skyWorld(true);
+    if (test === 'tilt' || test === 'sky' || test === 'maze') skyWorld(true);
     await challenge(test);
     if (test === 'stars') { await starWin(); return; }
     if (test === 'tilt' || test === 'sky') { if (test === 'tilt') { await liftScene(); await challenge('sky'); } await roofScene(); await challenge('lock'); await rescueScene(); await finale(GOAL); return; }      // ?test=tilt carries on through the lift, the lock and the ending
@@ -2548,8 +2791,8 @@ async function run() {
     if (isHost()) $('#adm').hidden = false;
     const only = q.get('only');      // (testing) ?only=<game>&n=3 on both devices: just that game, n times in a row
     if (only && DEFS[only]) {
-      document.body.classList.remove('blur'); backToWalk({ thread: 6, simon: -31, cars: -63.5, ramen: -90, guard: -96.5, tilt: -96.5, sky: -99.5, stars: -44, claw: -22, lock: -99.5 }[only]); $('#hud').hidden = false; $('#tagA').hidden = $('#tagB').hidden = false; armSound();
-      if (['ramen', 'guard', 'tilt', 'sky', 'lock'].includes(only)) skyWorld(true); if (only === 'stars') await starScene();
+      document.body.classList.remove('blur'); backToWalk({ thread: 6, simon: -31, cars: -63.5, ramen: -90, guard: -96.5, tilt: -96.5, sky: -99.5, stars: -44, claw: -22, lock: -99.5, taiko: -29, boat: -66, maze: -96.5 }[only]); $('#hud').hidden = false; $('#tagA').hidden = $('#tagB').hidden = false; armSound();
+      if (['ramen', 'guard', 'maze', 'tilt', 'sky', 'lock'].includes(only)) skyWorld(true); if (only === 'stars') await starScene();
       for (let i = 0, n = +q.get('n') || 1; i < n; i++) { await challenge(only); await wait(900); }
       objective('خلصت!'); $('#objective').style.visibility = 'visible'; return;
     }
@@ -2558,19 +2801,21 @@ async function run() {
     else { document.body.classList.remove('blur'); backToWalk([0, Z_CAFE, Z_FLOWER, -87, -96, -96.5, -96.5, -96.5][sv.s]); kept = Math.min(3, sv.s); resumeCp = sv.cp || 0; armSound(); }
     $('#hud').hidden = false; $('#tagA').hidden = $('#tagB').hidden = false; setKeeps();
     $('#hint').textContent = mf('اسحب الدائرة لتمشي', 'اسحبي الدائرة لتمشي'); $('#hint').hidden = false; setTimeout(() => $('#hint').style.opacity = 0, 6000);
+    // inside a part, every finished game is remembered too: a dropped line never costs more than the game being played
+    let sn = 0, sat = 0, cur = 0; const sec = s => { cur = s; sat = 0; sn = sv.s === s ? sv.n || 0 : 0; }, part = async f => { if (sat++ < sn) return; await f(); saveGame({ s: cur, n: sat }); };
     if (!sv.s) splash(C.part, 'مشوار بطوكيو');
     if (sv.s < 1) { await challenge('thread'); await walkTo(Z_CAFE, -2.4, 'روحوا عالكافيه', 1); await cafeScene(); saveGame({ s: 1 }); }
-    if (sv.s < 2) { await walkTo(-22, 0, 'كمّلوا لقدّام… في ماكينة ألعاب عالطريق', 7); await challenge('claw'); await walkTo(-31, 0, 'كمّلوا… في بلاطات ملوّنة قدّام', 2); await challenge('simon'); await walkTo(Z_FLOWER, 2.4, 'روحوا على محل الورد', 3); await flowerScene(); saveGame({ s: 2 }); }
+    if (sv.s < 2) { sec(1); await part(async () => { await walkTo(-22, 0, 'كمّلوا لقدّام… في ماكينة ألعاب عالطريق', 7); await challenge('claw'); }); await part(async () => { await walkTo(-27.4, 0, 'سامعين الطبول؟ في مهرجان صغير قدّام', 8); await challenge('taiko'); }); await part(async () => { await walkTo(-31, 0, 'كمّلوا… في بلاطات ملوّنة قدّام', 2); await challenge('simon'); }); await walkTo(Z_FLOWER, 2.4, 'روحوا على محل الورد', 3); await flowerScene(); saveGame({ s: 2 }); }
     if (sv.s >= 2) { her.arms[0].add(flower); flower.visible = true; flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true; }
     if (sv.s < 3) { await walkTo(-62.3, 0, 'وصلوا للتقاطع', 4); await crossScene(); await fade(true); backToWalk(-63.5); await fade(false); await challenge('cars'); await kidnapScene(pair.z); saveGame({ s: 3 }); }
     else { screenMode = 'names'; skyWorld(true); }
-    if (sv.s < 4) { await walkTo(-90, 0, 'الحقوا الدرون! بوابة البرج مسكّرة، ومفتاحها مع صاحب كشك الرامن', 5); await challenge('ramen'); saveGame({ s: 4 }); }
+    if (sv.s < 4) { sec(3); await part(async () => { await say('', `الدرون طار فوق النهر! في قارب مربوط عالضفّة، ومجدافين: واحد لـ${A.from} وواحد لـ${A.to}.`, 'عالقارب!'); await fade(true); fade(false); await challenge('boat'); }); await walkTo(-90, 0, 'الحقوا الدرون! بوابة البرج مسكّرة، ومفتاحها مع صاحب كشك الرامن', 5); await challenge('ramen'); saveGame({ s: 4 }); }
     if (sv.s < 5) {      // the rival turns up on the way back from the stall: the star race comes after the cooking
       await say('', `المفتاح صار معكم! بس وإنتو راجعين عالبوابة… ${C.rival} واقفلكم بنص الشارع.`, 'شو بدّه هاد؟');
       await fade(true); await starScene(true); await challenge('stars'); await starWin(); await fade(true); backToWalk(-90); await fade(false);
     } else { her.g.add(keptStar); keptStar.visible = true; keptStar.position.set(-.46, 2.05, -.05); }
     if (sv.s < 5) { await walkTo(-96.5, 0, 'انفتحت البوابة! بس في درون حراسة واقف قدّام المصعد', 6); await challenge('guard'); saveGame({ s: 5 }); }      // the rally against the guard drone
-    if (sv.s < 6) { await challenge('tilt'); saveGame({ s: 6 }); }      // power the lift
+    if (sv.s < 6) { sec(5); await part(async () => { await say('', 'المصعد بلا كهربا! القاطع بآخر ممر الصيانة… بس الممر معتم وفيه روبوتات حراسة.', 'يلا ندخل'); await challenge('maze'); }); await challenge('tilt'); saveGame({ s: 6 }); }      // power the lift
     if (sv.s < 7) { await liftScene(); await challenge('sky'); saveGame({ s: 7 }); }      // it stops half way: the last floors are the platforms
     await roofScene(); splash('القفص مقفول', 'أربع أقفال'); await challenge('lock');      // the talk-it-out lock on the cage
     await rescueScene(); await finale(GOAL); saveGame(null);      /* kept until the very end, so a dropped line during the wedding does not send them back to the start */
