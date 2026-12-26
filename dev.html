@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="مشوار بطوكيو">
 <meta property="og:description" content="لعبة لمالك وملك">
-<meta property="og:image" content="https://justmmalek.github.io/tokyo-trip/share.jpg">
+<meta property="og:image" content="https://justmmalek.github.io/tokyo-trip/share2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -220,13 +220,29 @@ body.pk #joy{left:24px;margin-left:0}
 .btn.ghost::after{display:none}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
 #adm{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 64px);left:14px;width:50px;height:50px;border-radius:50%;background:rgba(14,15,34,.8);border:1.5px solid rgba(255,255,255,.3);z-index:30;font-size:1.5rem;color:#fff;touch-action:manipulation}
+/* in a game the top of the screen is one short line: the tip shows for a few seconds under it, folds away, and comes back with a tap on the line */
+body.play #keeps{display:none}
+body.play #hud{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px}
+body.play #chal{order:-1;pointer-events:auto;cursor:pointer;touch-action:manipulation;background:rgba(14,15,34,.82);border-color:rgba(255,120,175,.55)}
+body.play #chal::after{content:"؟";display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(255,79,147,.75);font-size:.78rem;line-height:1}
+body.play #chal.hot{background:rgba(200,40,64,.9)}
+body.play #objective{max-width:min(62vw,520px);font-size:.86rem;padding:6px 14px;background:rgba(14,15,34,.66);transition:opacity .35s,transform .35s;animation:none}
+body.play #objective .dot{display:none}
+body.play #objective.fold{opacity:0;transform:translateY(-8px)}
+#admB{position:fixed;inset:0;z-index:30;background:rgba(5,6,18,.45);touch-action:manipulation;cursor:pointer}#admB[hidden]{display:none}
+#admP .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#admP .hd b{font-size:1.05rem}
+#admP .x{width:46px;height:46px;margin:-6px;border-radius:50%;background:rgba(255,79,147,.85);color:#fff;font-size:1.25rem;font-weight:800;flex:none;touch-action:manipulation}
+#admP .vol label{min-width:58px;text-align:right;direction:rtl}
+#admP #admL{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#admP #admL[hidden],#admP #admM[hidden]{display:none}#admP #admM{display:flex;flex-direction:column;gap:9px}
+#admP #admL button{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:.84rem;touch-action:manipulation}#admP #admL button:active{background:rgba(255,79,147,.5)}#admP #admL .bk{grid-column:1/-1;background:none}
 #admP .vol{align-items:center;justify-content:center;gap:8px;direction:ltr}
-#admP .vol button{width:44px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:1.3rem;font-weight:800}
-#admP .vol span{display:flex;gap:3px;align-items:flex-end;height:40px;padding:0 4px;touch-action:none;cursor:pointer}
+#admP .vol button{width:42px;height:38px;flex:none;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:1.3rem;font-weight:800}
+#admP .vol span{display:flex;gap:3px;align-items:flex-end;height:36px;padding:0 4px;touch-action:none;cursor:pointer}
 #admP .vol span i{width:9px;border-radius:3px;background:rgba(255,255,255,.2)}
 #admP .vol span i.on{background:#ff4f93}
 #admP label{font-size:.82rem;opacity:.85}#admP .row .btn{flex:1;min-width:0;padding:10px 6px;font-size:.88rem}
-#admP{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 122px);left:14px;z-index:31;width:min(78vw,270px);padding:14px;border-radius:18px;background:rgba(14,15,34,.94);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#admP{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 122px);left:14px;z-index:31;width:min(88vw,344px);padding:14px;border-radius:18px;background:rgba(14,15,34,.94);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #admP[hidden],#adm[hidden],#admP #admBot[hidden]{display:none}
 #admP .row{display:flex;gap:6px}#admP .opt{min-width:0;padding:10px 4px;font-size:.9rem}#admP .opt.sel{background:rgba(255,79,147,.45);border-color:#ff4f93}
 #admP small{opacity:.7;font-size:.75rem}
@@ -1020,15 +1036,20 @@ function fwOrigin() { return new V3((Math.random() * 2 - 1) * (10 + 12 * Math.mi
 const snd = { ctx: null, out: null, muted: false, next: 0, step: 0 };
 const CH = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];
 let songOK = false; const song = C.song ? new Audio(C.song) : null;
-const MUSIC = .3, SONGV = .38, SFX = .8, mix = new Map(); let quiet = false, songT = 0, songWant = false, VOL = 6; const vf = () => VOL ? (VOL / 6) ** 1.9 : 0;      // VOL: 0..5 from the host's panel, 3 is the tuned level      // quiet = a game is on; songWant = the flower gift, the only place the main song plays
+const MUSIC = .42, SFX = .95, mix = new Map(); let quiet = false, songT = 0, songWant = false, VOL = 6; const vf = () => VOL ? 1.3 * (VOL / 10) ** 2.2 : 0;      // VOL: 0..10 from the host's panel, from a whisper to loud      // quiet = a game is on; songWant = the flower gift, the only place the main song plays
+// how loud each track is, every two seconds (dB below full): the player evens them out, so no track and no passage jumps out or drops away
+const LEV = { song: '34,23,20,19,18,18,20,16,16,16,16,16,18,16,15,17,15,17,16,16,16,18,16,18,16,14,16,15,16,15,17,16,17,15,17,16,15,16,16,16,16,17,15,16,17,16,18,16,16,17,16,17,16,16,17,16,17,16,17,16,17,17,18,16,17,17,16,17,17,16,17,16,16,16,16,18,17,17,17,18,16,19,18,18,16,15,16,15,16,16,16,17,16,17,18,17,16,18,16,16,15,16,16,16,16,17,17,16,15,16,16,14,16,15,15,16,17,15,16,16,16,16,16,17,15,16,16,17,20,19,19,17,15,17,16,17,16,17,16,16,16,16,17,17,16,18,17,15,16,17,17,17,18,16,16,17,17,17,18,16,16,17,15,16,16,17,15,15,17,17,17,17,16,16,18,18,16,16,16,17,16,17,18,16,15,16,16,16,16,16,16,15,15,15,21', rival: '26,21,16,16,17,17,18,19,19,19,18,18,17,17,18,16,18,16,17,15,16,15,15,18,15,15,15,15,15,15,15,15,14,15,14,16,14,15,17,18,18,18,18,17,18,19,19,18,19,18,18,18,18,18,19,16,16,16,15,15,15,18,15,15,13,14,14,14,15,14,16,15,15,15,16,15,16,15,14,15,15,14,14,15,19,20,19,17,17,17,16,18,18', girl: '33,38,33,37,33,37,32,28,29,28,26,27,27,26,23,27,23,27,22,26,22,20,21,27,26,25,23,23,23,23,21,17,17,20,18,17,15,16,18,15,15,36,30,30,34,35,34,26,30,28,26,25,23,23,22,24,22,30,41,46,75,70,12,12,12,12,10,12,13,10,11,13,12,11,14,15,12,14,15,16,12,12,14,14,13,13,16,16,23,30,24,40,21,23,47,24,22,29,24,36,24,38,41,27,24,21,23,21,24,20,24,25,23,24,22,24,22,24,40' };
+for (const k in LEV) LEV[k] = LEV[k].split(',').map(Number);
+const wantV = new Map(); let mixT = 0; const trim = a => { const L = a === song ? LEV.song : a === themes.girl ? LEV.girl : LEV.rival, i = a.currentTime / 2, q = j => L[Math.max(0, Math.min(L.length - 1, j | 0))]; return 10 ** ((Math.max(10, Math.min(28, q(i), q(i + .6))) - 20) / 20); };
+function tickMix(dt) { mixT -= dt; if (mixT > 0) return; mixT = .3; for (const [a, v] of wantV) if (v > 0 && !a.paused) level(a, v, .3); }
 if (song) { song.loop = true; song.volume = MUSIC; song.preload = 'auto'; }
 // scene themes: her favourite character's track, and the rival's song; the main song comes back after each
 const themes = {}; let themeNow = '';
 for (const [k, f] of [['girl', C.girlSong], ['rival', C.rivalSong]]) if (f) { const a = new Audio(f); a.loop = true; a.volume = MUSIC; a.preload = 'none'; themes[k] = a; }
-function level(a, v) { v *= vf(); const g = mix.get(a); if (g) g.gain.setTargetAtTime(v, snd.ctx.currentTime, .22); else try { a.volume = Math.min(1, v); } catch (e) {} }
+function level(a, v, tc = .3) { wantV.set(a, v); v *= vf() * trim(a); const g = mix.get(a); if (g) g.gain.setTargetAtTime(v, snd.ctx.currentTime, v ? tc : .22); else try { a.volume = Math.min(1, v); } catch (e) {} }
 function songSync() {      // the main song plays at the flower gift only, from the line the song is named after, and never over a scene's own track
   if (!song || !songOK) return; const th = themes[themeNow], want = songWant && !(th && !th.paused); clearTimeout(songT);
-  if (want) { song.muted = snd.muted; song.play().catch(() => {}); level(song, SONGV); } else { level(song, 0); songT = setTimeout(() => song.pause(), 1500); }
+  if (want) { song.muted = snd.muted; song.play().catch(() => {}); level(song, MUSIC); } else { level(song, 0); songT = setTimeout(() => song.pause(), 1500); }
 }
 function songAt(on) { if (on && !songWant && song) try { song.currentTime = C.songStart || 0; } catch (e) {} songWant = on; songSync(); }
 function theme(k = '') {
@@ -1051,7 +1072,7 @@ function startSound() {
   snd.ctx = new A(); snd.out = snd.ctx.createGain(); snd.out.gain.value = snd.muted ? 0 : SFX * vf(); snd.next = snd.ctx.currentTime + .3;
   { const cmp = snd.ctx.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.knee.value = 18; cmp.ratio.value = 5; cmp.attack.value = .004; cmp.release.value = .22; snd.out.connect(cmp); cmp.connect(snd.ctx.destination); }      // loud effects without crackle when several land together
   // the music goes through its own volume knob here, because a phone ignores the volume of an audio element
-  for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = a === themes[themeNow] ? MUSIC * vf() : 0;      /* silent until its own scene asks for it */ s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
+  for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = a === themes[themeNow] ? MUSIC * vf() * trim(a) : 0;      /* silent until its own scene asks for it */ s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
 }
 function pluck(f, when, vol = .07, dur = 1.6) {
   const { ctx, out } = snd, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
@@ -1138,12 +1159,16 @@ const joyEl = $('#joy'), knob = $('#knob'), joy = { x: 0, y: 0, id: null };
 function moveJoy(e) {
   const r = joyEl.getBoundingClientRect(), m = r.width / 2 - 20; let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
   const l = Math.hypot(dx, dy); if (l > m) { dx *= m / l; dy *= m / l; }
-  joy.x = dx / m; joy.y = dy / m; knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  const n = Math.min(1, l / m), u = n < .22 ? 0 : (n - .22) / .78 / (n || 1); joy.x = dx / m * u; joy.y = dy / m * u;      // a thumb resting near the middle means stand still: no slow drift
+  knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
 }
 function endJoy(e) { if (e && e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = 'translate(-50%,-50%)'; }
 joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); });
 joyEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moveJoy(e); });
-joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
+for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) joyEl.addEventListener(k, endJoy);
+// a phone can swallow the "finger lifted" of one finger when another one is tapping: ask the screen itself which fingers are still down, so the stick never stays pushed
+{ const chk = e => { if (joy.id != null && ![...e.touches].some(t => t.target === joyEl || joyEl.contains(t.target))) endJoy(); }; for (const k of ['touchstart', 'touchend', 'touchcancel']) addEventListener(k, chk, { capture: true, passive: true }); }
+addEventListener('pointerup', e => { if (e.pointerId === joy.id) endJoy(e); }, true); addEventListener('blur', () => endJoy()); document.addEventListener('visibilitychange', () => { if (document.hidden) { endJoy(); keys.clear(); } });
 
 let camMode = 'intro', snapCam = true, camK = 3.5;
 const camPos = new V3(), camLook = new V3(), curLook = new V3();
@@ -1191,7 +1216,10 @@ async function fade(on) { $('#fade').classList.toggle('on', on); await wait(460)
 function showJoy(on) { joyEl.hidden = !on; if (!on) endJoy(); const kb = document.getElementById('kiss'); if (kb) kb.hidden = !on || !net.on; }
 let kept = 0, drinkName = 'قهوة';
 function setKeeps() { $('#keeps span').textContent = `${kept}/3`; }
-function splash(small, big) { const e = $('#stageT'); e.children[0].textContent = small; e.children[1].textContent = big; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); sfx.splash(); }
+let splashEnd = 0, objT = 0, objWait = false; const playing = () => document.body.classList.contains('play');
+function tipShow(ms = 6500, after = 0) { const o = $('#objective'); clearTimeout(objT); if (after > 0) { objWait = true; o.classList.add('fold'); objT = setTimeout(() => tipShow(ms), after); return; } objWait = false; o.classList.remove('fold'); objT = setTimeout(() => o.classList.add('fold'), ms); }
+$('#chal').addEventListener('click', () => { if (playing()) tipShow(); });
+function splash(small, big) { splashEnd = Date.now() + 2400; if (playing() && (objWait || !$('#objective').classList.contains('fold'))) tipShow(6500, 2400);      /* one thing at a time: the tip waits for the big words to go */ const e = $('#stageT'); e.children[0].textContent = small; e.children[1].textContent = big; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); sfx.splash(); }
 $('#hud').appendChild(h(`<div id="prog" hidden><i></i><b id="pgA"></b><b id="pgB"></b>${HEART.replace('fill="#fff"', 'fill="#ff4f93"')}</div>`));      // how far each of the two is on the way to the rooftop
 canvas.addEventListener('pointerdown', e => { if (chal && ['sky', 'cars'].includes(chal.id) && !$('#jump').hidden && e.clientX > innerWidth * .45) jumpReq = true; });      // in parkour the whole right side of the screen jumps
 // ---- saved progress (on this device): leave any time and carry on later from the last checkpoint
@@ -1199,53 +1227,67 @@ const SAVE = 'tokyo-trip-save-v1'; let resumeCp = 0;
 const loadSave = () => { try { return JSON.parse(localStorage.getItem(SAVE)) || null; } catch (e) { return null; } };
 const saveGame = o => { if (net.fake || BOT) return; try { if (o) localStorage.setItem(SAVE, JSON.stringify({ ...o, dn: drinkName })); else localStorage.removeItem(SAVE); } catch (e) {} };
 async function resumeGate() {      // the host has the save and decides; both start from the same place
-  if (net.fake || BOT) return { s: 0 };
+  if (BOT) { try { return JSON.parse(new URLSearchParams(location.search).get('jump')) || { s: 0 }; } catch (e) { return { s: 0 }; } }
+  if (net.fake) return { s: 0 };
   if (!isHost()) { const c = mount(h(`<div class="card glass"><div class="q" style="margin:0"></div></div>`)); c.querySelector('.q').textContent = `${A.from} عم يجهّز المشوار…`; const v = await gate('resume', null); await unmount(c); try { return JSON.parse(v) || {}; } catch (e) { return {}; } }
-  const sv = loadSave(); let pick = { s: 0 };
-  if (sv && (sv.s || sv.n)) {
+  const sv = loadSave(); let pick = { s: 0 }, jp = null; try { jp = JSON.parse(sessionStorage.getItem('tokyo-trip-jump')); sessionStorage.removeItem('tokyo-trip-jump'); } catch (e) {}
+  if (jp) pick = jp;      // he has just picked a stage from his panel: straight to it
+  else if (sv && (sv.s || sv.n)) {
     const c = h(`<div class="card glass"><div class="q" style="margin-top:0">عندكم مشوار محفوظ</div><p style="margin:.4em 0 1em;line-height:1.8"></p><div class="row"><button class="btn">كمّلوا من وين وقفتوا</button><button class="btn ghost">من الأول</button></div></div>`);
-    c.querySelector('p').textContent = ['وقفتوا قبل الكافيه', 'وقفتوا بعد الكافيه', 'وقفتوا بعد محل الورد', 'وقفتوا بعد التقاطع', 'وقفتوا عند بوابة البرج', 'وقفتوا عند مصعد البرج', 'وقفتوا عند منصّات البرج', 'وقفتوا عند القفص'][sv.s] || '';
+    c.querySelector('p').textContent = ['وقفتوا قبل الكافيه', 'وقفتوا بعد الكافيه', 'وقفتوا بعد محل الورد', 'وقفتوا بعد التقاطع', 'وقفتوا عند بوابة البرج', 'وقفتوا عند مصعد البرج', 'وقفتوا عند منصّات البرج', 'وقفتوا عند القفص', 'وقفتوا قبل العرس'][sv.s] || '';
     const [go, re] = c.querySelectorAll('button'); mount(c);
     pick = await Promise.race([clicked(go).then(() => sv), clicked(re).then(() => ({ s: 0 }))]); await unmount(c);
     if (!pick.s && !pick.n) saveGame(null);
   }
-  send({ t: 'adm', d: DIFF, v: VOL }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
+  send({ t: 'adm', d: DIFF, v: VOLG }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
 }
 // ---- the host's panel (Malek only): difficulty for both players, and skipping a stage that turns out too hard
 let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') === 'g', LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6, DNAME = () => DIFF < 1 ? 'سهلة' : DIFF > 1 ? 'صعبة' : 'عادية';
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
-const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(10)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">العب بدال ${A.to}</button><button class="btn ghost">خلص التجربة</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية (إلا طريق السطح).</small></div>`); document.body.appendChild(admP);
+const volRow = (w, t) => `<div class="row vol" data-w="${w}"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(10)}</span><button data-v="1" aria-label="علّي">+</button><label>${t}</label></div>`;
+const admP = h(`<div id="admP" hidden><div class="hd"><b>لوحة ${A.from}</b><button class="x" aria-label="سكّر">✕</button></div><div id="admM"><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div>${volRow('h', 'صوتك')}${volRow('g', 'صوت ' + A.to)}<div class="row"><button class="btn" id="admGo">اختار مرحلة</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">العب بدال ${A.to}</button><button class="btn ghost">خلص التجربة</button></div></div><div id="admL" hidden></div></div>`), admB = h('<div id="admB" hidden></div>'); document.body.append(admB, admP);
+const admOpen = on => { admP.hidden = admB.hidden = !on; $('#admM').hidden = false; $('#admL').hidden = true; };      // closes from the ✕, from the gear, and from a tap anywhere outside it
+// any stage, from his panel only: both phones open again at the one he picked. z: where the two of them stand when it starts
+const STG = [['الخيط الأحمر', { s: 0, d: 1, z: 6 }], ['الكافيه', { s: 0, n: 1, z: -14.5 }], ['ماكينة الألعاب', { s: 1, z: -19.5 }], ['الطبول', { s: 1, n: 1, z: -24.8 }], ['ترتيب الألوان', { s: 1, n: 2, z: -28.6 }], ['محل الورد', { s: 1, n: 3, z: -39 }], ['قطع الشارع', { s: 2, z: -59.5 }], ['قارب النهر', { s: 3, z: -87 }], ['كشك الرامن', { s: 3, n: 1, z: -87.2 }], ['سباق النجوم', { s: 4, z: -90 }], ['درون الحراسة', { s: 4, n: 1, z: -93.6 }], ['الممر المعتم', { s: 5, z: -96.5 }], ['كرة المصعد', { s: 5, n: 1, z: -96.5 }], ['طريق السطح', { s: 6, z: -96.5 }], ['قفل القفص', { s: 7, z: -96.5 }], ['الإنقاذ والعرس', { s: 8, z: -96.5 }]];
+function jumpTo(v) {
+  admOpen(false); if (BOT) return parent.__jump(JSON.stringify(v));
+  try { sessionStorage.setItem('tokyo-trip-jump', JSON.stringify(v)); } catch (e) {} saveGame({ s: v.s, n: v.n || 0 }); net.gone = true; toast('عم ننتقل للمرحلة…'); send({ t: 'jump' }); setTimeout(() => location.reload(), 900);
+}
+STG.forEach(([t, v]) => { const b = h('<button></button>'); b.textContent = t; b.addEventListener('click', () => jumpTo(v)); $('#admL').append(b); }); { const b = h('<button class="bk">رجوع</button>'); b.addEventListener('click', () => admOpen(true)); $('#admL').append(b); }
+$('#admGo').addEventListener('click', () => { $('#admM').hidden = true; $('#admL').hidden = false; }); admP.querySelector('.x').addEventListener('click', () => admOpen(false)); admB.addEventListener('click', () => admOpen(false));
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
-  if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
+  if (tell) { send({ t: 'adm', d: DIFF, v: VOLG }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
   if (DIFF !== old && net.on) splash('الصعوبة صارت', DNAME());
   if (tell && DIFF !== old && chal && isHost() && chal.id !== 'sky') { const p = chal.peek ? chal.peek() : {}; hostBegin(chal.id, chal.id === 'boat' ? [66, 132, 198].filter(q => p.s >= q).length : chal.d.round || 0, false, chal.id === 'cars' ? { cp0: p.cp } : undefined); }      // the round starts over with the new numbers, on both phones; the street and the river go on from the last checkpoint
   { const hc = document.querySelector('.howc'); if (hc && hc.dataset.id) { const L = HOW(hc.dataset.id).slice(1).filter(t => t[0] !== '~'); hc.querySelectorAll('li').forEach((e, i) => { if (L[i]) e.textContent = L[i]; }); } }      // a how-to card that is open shows the new numbers too
 }
-// volume in steps, set from his panel for both phones (her own sound button still mutes hers)
+// volume in steps, set from his panel: one row for his own phone, one for hers (her own sound button still mutes hers)
+let VOLG = 6; const bars = (w, v) => admP.querySelectorAll(`.vol[data-w="${w}"] i`).forEach((e, i) => { e.classList.toggle('on', i < v); e.style.height = 6 + i * 2.2 + 'px'; });
+function setVolG(v, tell) { VOLG = clamp(Math.round(v) || 0, 0, 10); bars('g', VOLG); if (tell) { send({ t: 'adm', d: DIFF, v: VOLG }); try { localStorage.setItem('tokyo-trip-volg', VOLG); } catch (e) {} } }
 function setVol(v, tell) {
-  VOL = clamp(Math.round(v) || 0, 0, 10); admP.querySelectorAll('.vol i').forEach((e, i) => { e.classList.toggle('on', i < VOL); e.style.height = 6 + i * 2.2 + 'px'; });
+  VOL = clamp(Math.round(v) || 0, 0, 10); bars('h', VOL);
   if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05);
   if (themes[themeNow]) level(themes[themeNow], MUSIC); if (song && songOK) songSync();
-  if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-vol2', VOL); } catch (e) {} sfx.tap(); }
+  if (tell) { try { localStorage.setItem('tokyo-trip-vol3', VOL); } catch (e) {} sfx.tap(); }
 }
-$('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; }); $('#admBot').hidden = BOT !== 'h'; $('#admBot').firstChild.addEventListener('click', () => { admP.hidden = true; parent.__sw(); }); $('#admBot').lastChild.addEventListener('click', () => parent.__end());
+$('#adm').addEventListener('click', () => admOpen(admP.hidden)); $('#admBot').hidden = BOT !== 'h'; if (BOT) admP.querySelector('.vol[data-w="g"]').hidden = true; $('#admBot').firstChild.addEventListener('click', () => { admOpen(false); parent.__sw(); }); $('#admBot').lastChild.addEventListener('click', () => parent.__end());
 admP.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDiff(+b.dataset.d, true)));
-admP.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setVol(VOL + +b.dataset.v, true)));
-try { const sv = localStorage.getItem('tokyo-trip-vol2'); setVol(sv == null ? 6 : +sv); } catch (e) { setVol(6); }
-{      // or slide a finger over the bars, from very quiet to loud
-  const bar = admP.querySelector('.vol span'), at = e => { const r = bar.getBoundingClientRect(), v = clamp(Math.ceil((e.clientX - r.left) / r.width * 10), 0, 10); if (v !== VOL) setVol(v, true); }; let on = false;
+try { const sv = localStorage.getItem('tokyo-trip-vol3'), sg = localStorage.getItem('tokyo-trip-volg'); setVol(sv == null ? 6 : +sv); setVolG(sg == null ? 6 : +sg); } catch (e) { setVol(6); setVolG(6); }
+for (const row of admP.querySelectorAll('.vol')) {      // or slide a finger over the bars, from very quiet to loud
+  const his = row.dataset.w === 'h', cur = () => his ? VOL : VOLG, set = his ? setVol : setVolG; row.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => set(cur() + +b.dataset.v, true)));
+  const bar = row.querySelector('span'), at = e => { const r = bar.getBoundingClientRect(), v = clamp(Math.ceil((e.clientX - r.left) / r.width * 10), 0, 10); if (v !== cur()) set(v, true); }; let on = false;
   bar.addEventListener('pointerdown', e => { on = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} at(e); }); bar.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel']) bar.addEventListener(k, () => { on = false; });
 }
-$('#admRe').addEventListener('click', () => { if (!chal || !isHost()) return; admP.hidden = true; hostBegin(chal.id, 0); });      // the current game from its start, on both phones at once
-$('#admSkip').addEventListener('click', () => { if (!chal || !isHost()) return; admP.hidden = true; emit({ k: 'win', id: chal.id, g: chal.gen }); });
+$('#admRe').addEventListener('click', () => { if (!chal || !isHost()) return; admOpen(false); hostBegin(chal.id, 0); });      // the current game from its start, on both phones at once
+$('#admSkip').addEventListener('click', () => { if (!chal || !isHost()) return; admOpen(false); emit({ k: 'win', id: chal.id, g: chal.gen }); });
 try { setDiff(+localStorage.getItem('tokyo-trip-diff-v2') || 1.25); } catch (e) { setDiff(1.25); }      // hard by default; the host can ease it from the panel
 let sayN = 0;async function say(who, text, btn = mf('كمّل', 'كمّلي')) {      // a line of dialogue; either of the two can tap to go on
   const c = h(`<div class="card glass low"><div class="q" style="margin-top:0"></div><p style="margin:.5em 0 1em;line-height:1.8"></p><button class="btn"></button></div>`);
   c.querySelector('.q').textContent = who; c.querySelector('p').textContent = text; c.querySelector('button').textContent = btn;
   mount(c); await gate('say' + (sayN++), clicked(c.querySelector('button'))); await unmount(c);
 }
-function objective(text) { const o = $('#objective'); o.querySelector('span').textContent = text; o.classList.remove('swap'); void o.offsetWidth; o.classList.add('swap'); }
+function objective(text) { const o = $('#objective'); o.querySelector('span').textContent = text; o.classList.remove('swap'); void o.offsetWidth; o.classList.add('swap'); if (playing()) tipShow(6500, splashEnd - Date.now()); else { clearTimeout(objT); objWait = false; o.classList.remove('fold'); } }
 function hearts(n = 26) {
   const fx = $('#fx');
   for (let i = 0; i < n; i++) {
@@ -1333,6 +1375,7 @@ function onData(d) {
   else if (d.t === 'hi') { if (net.onHi) net.onHi(); }
   else if (d.t === 'adm') { if (!isHost()) { setDiff(+d.d); if (d.v != null) setVol(+d.v); } }
   else if (d.t === 'k') kissFx();
+  else if (d.t === 'jump') { if (!isHost()) { net.gone = true; toast(`${A.from} نقلكم لمرحلة تانية…`); setTimeout(() => location.reload(), 1300); } }
   else if (d.t === 'hello') { if (!net.sync) { net.off = d.now - Date.now(); syncClock(); } if (net.onHello) net.onHello(); }
   else if (d.t === 'tq') { if (isHost()) send({ t: 'ta', c: d.c, s: Date.now() }); }
   else if (d.t === 'ta') { const now = Date.now(), rt = now - d.c; net.rt += 3; if (rt <= net.rt) { net.rt = rt; net.off = d.s + rt / 2 - now; } }      // the quickest round trip gives the truest clock
@@ -1362,11 +1405,11 @@ function ev(k, extra = {}) { emit({ k, id: chal.id, g: chal.gen, ...extra }); }
 function hostBegin(id, round = 0, fail = false, extra) { emit({ k: 'begin', id, d: { gen: ++genN, fail, ...makeData(id, round), ...(extra || {}) } }); }
 function applyEv(e) {
   if (!e) return;
-  if (e.k === 'begin') { if (chal) { chal.cleanup(); undim(); } if (e.d.fail) flashFail(); chal = DEFS[e.id](e.d); chal.id = e.id; chal.gen = e.d.gen; chal.d = e.d; }
+  if (e.k === 'begin') { if (chal) { chal.cleanup(); undim(); } if (e.d.fail) flashFail(); document.body.classList.add('play'); chal = DEFS[e.id](e.d); chal.id = e.id; chal.gen = e.d.gen; chal.d = e.d; }
   else if (chal && chal.id === e.id && chal.gen === e.g) { if (e.k === 'win') winChal(); else chal.apply(e); }
 }
 function winChal() {
-  chal.cleanup(); undim(); chal = null; ctrl.on = false; showJoy(false); pill(''); chime(); sfx.win(); hearts(12); $('#objective').style.visibility = 'hidden';
+  chal.cleanup(); undim(); chal = null; document.body.classList.remove('play'); ctrl.on = false; showJoy(false); pill(''); chime(); sfx.win(); hearts(12); $('#objective').style.visibility = 'hidden';
   const r = chalDone; chalDone = null; if (r) r(); else chalWon = true;
 }
 // what each game asks of the two of them: shown on a card before it starts, and it starts once both have tapped ready
@@ -1376,12 +1419,12 @@ const HOW = id => ({
   simon: ['ترتيب الألوان', `${A.to}: احفظي الترتيب واحكيه.`, `${A.from}: وقف عاللون واكبس «دوس».`, `${A.from}: من الجولة التانية البلاطات بتتبدّل وبتطفي، احفظ أماكنها.`],
   stars: ['سباق النجوم', `~${C.rival} بيقول إنه هو اللي بيجيب النجوم.`, 'احملوا النجمة سوا لسلّتكم الزهرية.', 'حاصروه من الجهتين لتوقع نجمته.', 'إذا ما لقى نجمة بيجي يخبط نجمتكم: اهربوا منه.', `5 نجوم قبل ما يجمع ${LIM()}.`],
   cars: ['قطع الشارع', 'نطّوا حارة حارة لقدّام، 4 شوارع.', 'الرصيف الأخضر نقطة حفظ: اللي بيوصله أول بيسحب التاني.', 'صدمة وحدة بترجّعكم تنيناتكم لآخر رصيف.'],
-  ramen: ['كشك الرامن', '~بيقولوا مفتاح البرج مع صاحب الكشك.', `${A.from}: الطلب معك. احكيه لـ${A.to} بالترتيب.`, `${A.to}: جيبي كل مكوّن من صندوقه عالطاولة.`, `${A.from}: خده وحطّه بالزبدية بنفس الترتيب.`, 'مكوّن غلط أو زبون زهق = قلب.'],
+  ramen: ['كشك الرامن', '~بيقولوا مفتاح البرج مع صاحب الكشك.', `${A.from}: الطلب معك. احكيه لـ${A.to} بالترتيب.`, `${A.to}: جيبي المكوّن من صندوقه وحطّيه بالصحن اللي بالنص.`, `${A.from}: خده من الصحن وحطّه بالزبدية بنفس الترتيب.`, 'مكوّن غلط أو زبون زهق = قلب.'],
   guard: ['درون الحراسة', '~بيقولوا المصعد ما بيتحرّك وهالدرون واقف قدّامه.', 'كل واحد بيحرس خطّه: ردّوا الكرة لبعض.', 'كل ما تمرق الكرة بالدرون بتضربه. بدكم 9 ضربات، والكرة بتسرع.', 'إذا فاتت الكرة من خطّك بيروح قلب.'],
   tilt: ['كرة المصعد', '~بيقولوا المصعد بيشتغل لما كرته تقعد بمقابسها.', 'الأرض بتميل لجهة وقفتكم: وقفوا بنفس الجهة.', 'ثبّتوا الكرة بالحلقة الدهبية، 5 مرات.', 'الحفر والحافة = قلب.'],
-  taiko: ['طبول المهرجان', '~بيقولوا اللي بيدقّوا سوا، قلوبهم بتدقّ سوا.', `النوتات بتيجي لعند الدايرة: ${mf('اكبس', 'اكبسي')} لما توصلها.`, 'أحمر «دُم» = كبسة اليمين. أزرق «تك» = كبسة الشمال.', 'الدهبية «سوا»: الاتنين بنفس اللحظة.', '3 أغاني. كل غلطة بتنقّص الشريط: ما تخلّوه يفضى.'],
-  boat: ['قارب النهر', '~بيقولوا النهر ما بيقطعه إلا اللي بيجدّفوا بنفس النفَس.', `${A.from}: المجداف الشمال. ${A.to}: المجداف اليمين.`, 'جدّفوا سوا بتمشوا دغري. واحد لحاله = القارب بيلفّ.', `الصخور الزرقا بيشوفها ${A.from} بس، والزهرية ${A.to} بس: احكوا وين.`, 'خبطة = قلب. كل بوابة حمرا نقطة حفظ.'],
-  maze: ['الممر المعتم', '~بيقولوا اللي بحبك بيكون عيونك بالعتمة.', 'واحد بيمشي بالعتمة، والتاني معه الخريطة وبيدلّه.', 'اجمعوا 4 مفاتيح وبعدين عالباب.', `«${mf('جمّد', 'جمّدي')}» بتوقّف الروبوتات شوي. كل مسكة = قلب.`, 'بعدها بتتبادلوا، وبآخر ممر بتمشوا تنيناتكم.'],
+  taiko: ['طبول المهرجان', '~بيقولوا اللي بيدقّوا سوا، قلوبهم بتدقّ سوا.', `طبّلوا على «حلف القمر»: لما توصل النوتة للدايرة ${mf('اكبس', 'اكبسي')}.`, 'أحمر «دُم» = يمين. أزرق «تك» = شمال.', '3 مقاطع. كل غلطة بتنقّص الشريط: ما تخلّوه يفضى.'],
+  boat: ['قارب النهر', '~بيقولوا النهر ما بيقطعه إلا اللي بيجدّفوا بنفس النفَس.', `${A.from}: المجداف الشمال. ${A.to}: المجداف اليمين.`, 'جدّفوا سوا بتمشوا دغري. واحد لحاله = القارب بيلفّ.', 'تفادوا الصخور والجذوع: اتفقوا يمين ولا شمال.', 'خبطة = قلب. كل بوابة حمرا نقطة حفظ.'],
+  maze: ['الممر المعتم', '~بيقولوا اللي بحبك بيكون عيونك بالعتمة.', 'اللي بيمشي بيشوف بس اللي قدّامه، والتاني معه الخريطة وبيدلّه.', 'اجمعوا كل المفاتيح وبعدين عالباب، قبل ما يخلص الوقت.', 'بعدها بتتبادلوا.', 'آخر ممر بتمشوا تنيناتكم: كل واحد شايف مفاتيح التاني.'],
   sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا لحد العلم الأصفر. واحد يوقف عالدائرة: جسر التاني بيضوي وبيفتح.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
   lock: ['قفل القفص', 'واحد بيوصف القفل، والتاني بيقرأ الكتيّب وبيحكي الحل.', `كل قفل بتتبادلوا الأدوار: مرة بتحكي ومرة ${mf('بتقطع', 'بتقطعي')}.`, 'حلّوا 4 أقفال ورا بعض.', 'غلطة وحدة بترجّعكم لأول قفل.']
 })[id];
@@ -1391,7 +1434,20 @@ async function howTo(id) {
   c.querySelector('.q').textContent = H[0]; H.slice(1).forEach(t => { if (t[0] === '~') { const p = document.createElement('p'); p.className = 'lore'; p.textContent = t.slice(1); ul.before(p); } else { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } });      // a line starting with ~ is the story line, shown above the steps
   b.textContent = mf('جاهز', 'جاهزة'); mount(c); await bothClick('how-' + id, b); await unmount(c);
 }
-function challenge(id) { return howTo(id).then(() => { quiet = true; songAt(false); return new Promise(res => { if (chalWon) { chalWon = false; return res(); } chalDone = res; if (isHost()) setTimeout(() => hostBegin(id), 600); }); }).then(() => { quiet = false; songSync(); }); }
+// the drum game: three passages of his own song. beat: where each beat falls in the clip (ms), n: the hits heard in it (d the deep one, t the sharp one), am: its loudest instant, to line the clip up on every phone
+const TKV = .62, clip = [], TK = [
+  { end: 33071, am: 3408.03, lead: [391, 901, 1421, 1921], beat: '2431,2961,3471,4001,4531,5041,5551,6071,6611,7091,7621,8131,8651,9161,9671,10201,10711,11221,11751,12221,12741,13231,13721,14241,14751,15261,15791,16311,16821,17331,17841,18341,18861,19371,19891,20421,20921,21431,21951,22451,22961,23491,24011,24531,25021,25541,26041,26561,27041,27551,28071,28571,29061,29551,30071,30571,31071,31571,32081,32591,33071', n: '2431d 2961t 3251t 4001d 4531d 5041t 5551t 6071t 6611d 7091t 7621t 7881t 8651d 9441t 9941t 10201t 10711d 11751t 12221t 12481d 12741d 13231t 13511t 14241t 14751d 15531t 16051t 16311t 16821d 17331t 18341t 18601t 18861d 19371t 19641d 20421t 20921d 21701t 22451t 22721d 22961d 23491t 24011d 24271t 25021d 25801t 26041d 26561t 27041d 27291t 28071t 28571t 29061d 29311d 30321t 30571t 31101d 31341t 31831t 32081d' },
+  { end: 34431, am: 1418.34, lead: [391, 901, 1401, 1921], beat: '2431,2931,3441,3951,4461,4961,5441,5971,6471,6981,7481,8001,8511,9001,9481,9991,10491,10991,11471,12001,12511,13011,13501,14021,14511,15001,15501,15981,16491,17001,17511,18021,18501,18991,19491,19991,20471,20971,21451,21961,22431,22951,23441,23971,24451,24941,25451,25961,26451,26941,27431,27941,28441,28911,29411,29921,30421,30931,31391,31911,32421,32931,33421,33931,34431', n: '2431d 2931t 3441d 3701t 4461d 5441d 5711t 5971t 6231t 6471d 6981d 7481d 7741t 8511d 8751t 9001d 9481d 9741t 10471d 10991t 11471d 12001t 12511d 13011t 13501t 13761d 14241d 14511d 15001d 15721t 16241t 16491d 17001t 17261t 17511t 18231d 18501d 18991d 19491t 19991d 20471d 20971t 21451d 21711t 22191d 22421d 22951t 23441d 23971t 24451d 24941d 25211t 25961t 26171d 26451d 26941t 27431d 27941t 28441d 28911t 29411d 29671t 30151d 30421d 30931t 31391t 31911t 32411d 32931t 33421d 33931t 34161t' },
+  { end: 30279, am: 4221.84, lead: [379, 889, 1389, 1919], beat: '2429,2899,3409,3909,4419,4919,5409,5939,6419,6929,7409,7929,8409,8929,9449,9929,10439,10919,11429,11949,12439,12939,13419,13929,14429,14919,15409,15919,16419,16899,17389,17899,18389,18879,19359,19859,20359,20869,21329,21879,22349,22839,23329,23839,24329,24809,25309,25809,26309,26799,27289,27799,28289,28779,29289,29779,30279', n: '2429d 2899t 3169t 3669t 3909d 4419d 4919t 5409d 5679t 5939t 6169t 6419d 6929t 7409d 7679t 8169t 8409d 8649t 8929d 9169d 9689t 9929t 10439d 11429d 11699t 11949t 12179t 12439d 12689t 12939t 13419d 13929t 14179t 14409d 14679t 14919d 15669t 16159t 16419d 16899t 17389t 17629t 17899t 18139t 18389d 18639t 18879t 19359d 20099d 20359d 20869d 21089t 21329d 21599t 21909t 22349d 22839t 23329d 23589t 24069d 24329d 24569t 24809t 25069t 25309t 25809t 26309d 27289d 27539t 27799t 28029t 28289d 28779t 29289d 29519t 29779t 30019t' }];
+for (const S of TK) { S.beat = S.beat.split(',').map(Number); S.n = S.n.split(' ').map(q => { const t = parseInt(q); let i = 0; while (i < S.beat.length - 2 && S.beat[i + 1] <= t + 70) i++; return { t, k: q.endsWith('t') ? 1 : 0, p: i * 2 + Math.round((t - S.beat[i]) / (S.beat[i + 1] - S.beat[i]) * 2) }; }); }
+function clips() {
+  if (BOT === 'g') return; TK.forEach((S, i) => {
+    const c = clip[i] || (clip[i] = {}); if (!c.raw) { if (!c.busy) { c.busy = true; fetch(`drum${i + 1}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { c.raw = b; clips(); }).catch(() => setTimeout(() => { c.busy = false; }, 2000)); } return; }
+    if (c.buf || c.dec || !snd.ctx) return; c.dec = true;
+    snd.ctx.decodeAudioData(c.raw.slice(0), b => { const x = b.getChannelData(0), r = b.sampleRate; let m = r * .3 | 0; for (let q = m; q < r * 5; q++) if (Math.abs(x[q]) > Math.abs(x[m])) m = q; const f = m / r - S.am / 1000; c.fix = Math.abs(f) < .09 ? f : 0; c.buf = b; }, () => { c.dec = false; });      // some phones decode a file a few hundredths later than others
+  });
+}
+function challenge(id) { if (id === 'taiko') clips(); return howTo(id).then(() => { quiet = true; songAt(false); return new Promise(res => { if (chalWon) { chalWon = false; return res(); } chalDone = res; if (isHost()) setTimeout(() => hostBegin(id), 600); }); }).then(() => { quiet = false; songSync(); }); }
 function makeData(id, round) {
   if (id === 'thread') { const ls = [], cs = []; let tries = 0; while (ls.length < 5 + round && tries++ < 500) { const p = { x: +(Math.random() * 3.6 - 1.8).toFixed(2), z: +(4 - Math.random() * 16).toFixed(2) }; if (ls.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 2.4)) ls.push(p); } for (let i = 0; i < Math.min(3, 2 + round); i++) { const a = Math.random() * 6.28, r = 1.5 + Math.random() * 1.5; cs.push({ x: +(Math.random() * 3 - 1.5).toFixed(2), z: +(1 - Math.random() * 11).toFixed(2), ax: +(Math.cos(a) * r).toFixed(2), az: +(Math.sin(a) * r).toFixed(2), sp: +(.5 + Math.random() * .38 + round * .1).toFixed(2), ph: +(Math.random() * 6.28).toFixed(2) }); } return { round, t0: hostNow(), T: Math.round((40 + round * 8) / DIFF), ls, cs }; }
   if (id === 'stars') return { t0: hostNow() };
@@ -1406,32 +1462,20 @@ function makeData(id, round) {
     if (round < 2) return { ...base, w: Array.from({ length: round ? 5 : 4 }, () => Math.random() * 5 | 0) };
     const strip = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); return { ...base, strip, show: sh(strip.slice()).slice(0, round === 2 ? 6 : 7) };      /* twelve look-alike symbols (full and hollow), six then seven of them on the lock */
   }
-  if (id === 'taiko') {      // twelve to sixteen bars of eighth notes: first they answer each other, then they interlock, then both play at once; k: 0 centre, 1 rim, 2 gold (both together)
-    const notes = [], bars = [12, 14, 16][round], put2 = (b, w, k) => notes.push({ b, w, k }), P1 = ['1010', '1011', '1110', '1101'], P2 = ['1111', '1011', '1101', '1110'], flip = [.32, .42, .5][round], kk = { h: 0, g: 1 }, one = (b, w) => { if (Math.random() < flip) kk[w] = 1 - kk[w]; put2(b, w, kk[w]); }, pt = a => a[Math.random() * a.length | 0];
-    for (let r = 0; r < bars; r++) {
-      const B = r * 8; if (r % 4 === 3) { put2(B, 'b', 2); if (round) { one(B + 2, 'h'); one(B + 3, 'g'); } put2(B + 4, 'b', 2); if (round === 2) put2(B + 6, 'b', 2); continue; }
-      const f = r % 2 ? 'g' : 'h', s = r % 2 ? 'h' : 'g';
-      if (round === 0) { [...pt(P1)].forEach((c, i) => c === '1' && one(B + i, f)); [...pt(P1)].forEach((c, i) => c === '1' && one(B + 4 + i, s)); }
-      else if (round === 1) for (const q of [0, 4]) { const a = pt(P1); [...a].forEach((c, i) => { if (c === '1') one(B + q + i, q ? s : f); else one(B + q + i, q ? f : s); }); if (r % 4 === 2) one(B + q, q ? f : s); }
-      else { [...pt(P2)].forEach((c, i) => c === '1' && one(B + i, f)); [...pt(P2)].forEach((c, i) => c === '1' && one(B + 4 + i, s)); for (const i of [0, 2]) { one(B + i, s); one(B + 4 + i, f); } }
-    }
-    notes.sort((a, b) => a.b - b.b); const seen = new Set(), out = notes.filter(n => { const k = n.b + n.w; if (seen.has(k)) return false; seen.add(k); return true; }); out.forEach((n, i) => n.i = i);
-    return { round, bars, bpm: Math.round([94, 108, 118][round] * (DIFF < 1 ? .86 : DIFF > 1 ? 1.05 : 1)), t0: hostNow() + 3400, notes: out };
+  if (id === 'taiko') {      // the hits of the song itself: first they take turns bar by bar, then half a bar each, then both on the strong beats and turns in between. k: 0 the deep one (right), 1 the sharp one (left)
+    const f = Math.random() < .5 ? 'h' : 'g', s = f === 'h' ? 'g' : 'h'; return { round, t0: hostNow() + 2400, notes: TK[round].n.filter(q => DIFF >= 1 || q.p % 2 === 0).map((q, i) => ({ i, t: q.t, k: q.k, w: round === 2 && q.p % 4 === 0 ? 'b' : (q.p >> (round ? 2 : 3)) % 2 ? s : f })) };
   }
-  if (id === 'boat') {      // one stretch of river between two gates onwards: a rock every few metres, more of them single-sighted as it goes, and logs from the first gate on
-    const rocks = [], from = [0, 66, 132, 198][round] || 0, gap = DIFF < 1 ? 9.5 : DIFF > 1 ? 7 : 8; let side = Math.random() < .5 ? -1 : 1, k = 0;
-    for (let s = from + 15; s < 256; s += gap + Math.random() * 1.6, k++) { if ([66, 132, 198].some(q => Math.abs(q - s) < 4)) continue; const see = k % 4 === 3 ? '' : Math.random() < .5 ? 'h' : 'g'; if (s > 66 && k % 4 === 1) { rocks.push({ s: +s.toFixed(1), x: 0, r: .5, log: 1, sp: +(.7 + Math.random() * .5).toFixed(2), ph: +(Math.random() * 6.28).toFixed(2), see: '' }); continue; } const x = side * (.2 + Math.random() * 2.5); rocks.push({ s: +s.toFixed(1), x: +x.toFixed(2), r: +(.65 + Math.random() * .35).toFixed(2), see }); if (s > 60 && k % 3 === 2) rocks.push({ s: +(s + .6).toFixed(1), x: +(x > 0 ? x - 3.7 : x + 3.7).toFixed(2), r: .6, see: see === 'h' ? 'g' : 'h' }); side = Math.random() < .75 ? -side : side; }
+  if (id === 'boat') {      // one stretch of river between two gates onwards: a rock every few metres, more of them single-sighted as it goes, and logs from the first gate on; both of them see everything, so it comes thick and fast instead
+    const rocks = [], from = [0, 66, 132, 198][round] || 0, gap = DIFF < 1 ? 8.6 : DIFF > 1 ? 6 : 7; let side = Math.random() < .5 ? -1 : 1, k = 0;
+    for (let s = from + 15; s < 256; s += gap + Math.random() * 1.6, k++) { if ([66, 132, 198].some(q => Math.abs(q - s) < 4)) continue; if (s > 66 && k % 4 === 1) { rocks.push({ s: +s.toFixed(1), x: 0, r: .5, log: 1, sp: +(.7 + Math.random() * .5).toFixed(2), ph: +(Math.random() * 6.28).toFixed(2) }); continue; } const x = side * (.2 + Math.random() * 2.5); rocks.push({ s: +s.toFixed(1), x: +x.toFixed(2), r: +(.65 + Math.random() * .35).toFixed(2) }); if (s > 60 && k % 3 === 2) rocks.push({ s: +(s + .6).toFixed(1), x: +(x > 0 ? x - 3.7 : x + 3.7).toFixed(2), r: .6 }); side = Math.random() < .75 ? -side : side; }
     return { round, rocks, t0: hostNow() };
   }
-  if (id === 'maze') {      // a fresh maze with a few loops in it, three keys far apart, and robots walking to and fro on their own beats
-    const W = 11, H = 7, ri = (n) => Math.random() * n | 0, r = Array(W * H).fill(0), dn = Array(W * H).fill(0), seen = Array(W * H).fill(0), st = [[0, H - 1]]; seen[(H - 1) * W] = 1;
+  if (id === 'maze') {      // a fresh big maze with some loops in it, and keys far apart; in the last one they belong to him and to her in turn
+    const W = 15, H = 9, ri = (n) => Math.random() * n | 0, r = Array(W * H).fill(0), dn = Array(W * H).fill(0), seen = Array(W * H).fill(0), st = [[0, H - 1]]; seen[(H - 1) * W] = 1;
     while (st.length) { const [i, j] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => i + a >= 0 && i + a < W && j + b >= 0 && j + b < H && !seen[(j + b) * W + i + a]); if (!nb.length) { st.pop(); continue; } const [a, b] = nb[ri(nb.length)]; if (a === 1) r[j * W + i] = 1; else if (a === -1) r[j * W + i - 1] = 1; else if (b === 1) dn[j * W + i] = 1; else dn[(j - 1) * W + i] = 1; seen[(j + b) * W + i + a] = 1; st.push([i + a, j + b]); }
-    for (let n = 0; n < 15; n++) { const i = ri(W - 1), j = ri(H - 1); if (Math.random() < .5) r[j * W + i] = 1; else dn[j * W + i] = 1; }
-    const nbr = (i, j) => { const o = []; if (i < W - 1 && r[j * W + i]) o.push([i + 1, j]); if (i > 0 && r[j * W + i - 1]) o.push([i - 1, j]); if (j < H - 1 && dn[j * W + i]) o.push([i, j + 1]); if (j > 0 && dn[(j - 1) * W + i]) o.push([i, j - 1]); return o; };
-    const path = (a, b) => { const pv = { [a]: null }, q = [a]; while (q.length) { const c = q.shift(); if (c[0] === b[0] && c[1] === b[1]) { const o = []; let k = c; while (k) { o.unshift(k); k = pv[k]; } return o; } for (const n of nbr(...c)) if (!(n in pv)) { pv[n] = c; q.push(n); } } return []; };
-    const keys = []; let g2 = 0; while (keys.length < 4 && g2++ < 2000) { const c = [ri(W), ri(H)], far = (a, m) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) >= m; if (far([0, H - 1], 4) && far([W - 1, 0], 2) && keys.every(k => far(k, g2 < 1200 ? 4 : 3))) keys.push(c); }
-    const nB = DIFF < 1 ? [1, 2, 2][round] : DIFF > 1 ? [2, 3, 3][round] : [2, 2, 3][round], bots = []; g2 = 0; while (bots.length < nB && g2++ < 900) { const p = path([ri(W), ri(H)], [ri(W), ri(H)]); if (p.length < 5 || p.length > 9 || p.some(([i, j]) => i + (H - 1 - j) < 4) || bots.some(b => b.p.some(c => p.some(q => q[0] === c[0] && q[1] === c[1]))) && g2 < 700) continue; bots.push({ p, ph: +(Math.random() * 8).toFixed(2) }); }
-    return { round, r: r.join(''), d: dn.join(''), keys, bots, fz: DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, t0: hostNow() };
+    for (let n = 0; n < 24; n++) { const i = ri(W - 1), j = ri(H - 1); if (Math.random() < .5) r[j * W + i] = 1; else dn[j * W + i] = 1; }
+    const keys = [], nk = round === 2 ? 6 : 5; let g2 = 0; while (keys.length < nk && g2++ < 3000) { const c = [ri(W), ri(H)], far = (a, m) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) >= m; if (far([0, H - 1], 4) && far([W - 1, 0], 3) && keys.every(k => far(k, g2 < 1500 ? 5 : 3))) keys.push(c); }
+    return { round, W, H, r: r.join(''), d: dn.join(''), keys, T: [150, 150, 165][round], t0: hostNow() };
   }
   if (id === 'ramen') { const orders = [3, 3, 4, 4, 5, 5, 5, 5].map(k => { const a = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }); return { orders, t0: hostNow() }; }
 }
@@ -1702,17 +1746,19 @@ const DEFS = {
   },
   // 3) cross the streets together, forward only: four streets with a pavement after each. A hit sends both back to the last pavement; whoever reaches the next pavement first pulls the other one up to it
   cars(d) {
-    const g = new THREE.Group(); scene.add(g); const NR = 17, RZ = Array.from({ length: NR }, (_, i) => -63.5 - i * 1.5), STRIP = [0, 4, 8, 12, 16], NS = STRIP.length - 1, CW = 1.2, zMid = (RZ[0] + RZ[NR - 1]) / 2;
+    const g = new THREE.Group(); scene.add(g); const NR = 17, RZ = Array.from({ length: NR }, (_, i) => -700 - i * 1.5), STRIP = [0, 4, 8, 12, 16], NS = STRIP.length - 1, CW = 1.2, zMid = (RZ[0] + RZ[NR - 1]) / 2;
     let cp = d.cp0 || 0, hitSent = false, cpSent = d.cp0 || 0, row = STRIP[d.cp0 || 0], col = isHost() ? -1 : 1, hop = null, cool = .3, over = false;
     const cols = ['#c3cbe0', '#ff9a4d', '#e23b4f', '#2f6de0', '#3a3f5c', '#3ddc97'];
     // the road: plain asphalt, a green pavement after every street (the last one gold, with the heart), an arrow on each lane for its direction
-    box(13.6, .02, RZ[0] - RZ[NR - 1] + 1.8, basic('#191c2e', { transparent: true, opacity: .94 }), 0, .026, zMid, g);
-    const strips = STRIP.map((r, i) => box(13, .03, 1.3, basic(i === NS ? '#ffd76a' : '#3ddc84', { transparent: true, opacity: i === NS ? .75 : .5 }), 0, .045, RZ[r], g));
+    // built on its own clean ground, away from the city: nothing sticks into the road, and the cars drive in from beyond the edge of the screen
+    box(80, .02, 90, toon('#2f7d55'), 0, -.02, zMid, g); box(80, .02, RZ[0] - RZ[NR - 1] + 1.3, toon('#2a2e47'), 0, .01, zMid, g);
+    const strips = STRIP.map((r, i) => { box(80, .1, 1.3, toon(i === NS ? '#c99a3c' : '#3aa56c'), 0, .0, RZ[r], g); return box(11.4, .03, 1.26, basic(i === NS ? '#ffd76a' : '#5fe39a', { transparent: true, opacity: .55 }), 0, .055, RZ[r], g); });
+    { const M4 = new THREE.Object3D(), n = STRIP.length * 14, bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.62, 1), toon('#f59ac0', { emissive: '#ff7fb0', emissiveIntensity: .22 }), n), pot = new THREE.InstancedMesh(new THREE.CylinderGeometry(.13, .16, .6, 7), toon('#5a4038'), n); let k = 0; for (const r of STRIP) for (let i = 0; i < 14; i++, k++) { const s = i % 2 ? 1 : -1, X0 = s * (6.6 + (i >> 1) * 1.9), z = RZ[r] + (r === 0 ? .3 : 0), q = .85 + ((k * 37) % 10) / 28; M4.position.set(X0, .3, z); M4.scale.set(1, 1, 1); M4.updateMatrix(); pot.setMatrixAt(k, M4.matrix); M4.position.set(X0, .78 + q * .2, z); M4.scale.set(q, q * .92, q); M4.updateMatrix(); bush.setMatrixAt(k, M4.matrix); } bush.frustumCulled = pot.frustumCulled = false; g.add(bush, pot); }
     const goalM = new THREE.Mesh(GEM, basic('#ff4f93')); goalM.scale.setScalar(1.6); goalM.position.set(0, 1.5, RZ[NR - 1]); g.add(goalM); glow('#ff4f93', 3.4, 0, 0, 0, .8, goalM);
     const arrowG = new THREE.ConeGeometry(.24, .7, 3);
     const lanes = d.lanes.map((L, li) => {
       const z = RZ[L.r], n = Math.ceil(40 / L.gap), cars = [], s = Math.sign(L.v);
-      box(13, .012, .06, basic('#aab0d6', { transparent: true, opacity: .6 }), 0, .05, z + .75, g);
+      if (L.r % 4 !== 1) for (let X0 = -19; X0 <= 19; X0 += 2) box(1.1, .012, .07, basic('#c9cee8', { transparent: true, opacity: .55 }), X0, .04, z + .75, g);
       for (let ax = -4.8; ax <= 4.8; ax += 2.4) { const a = new THREE.Mesh(arrowG, basic('#ffffff', { transparent: true, opacity: .4 })); a.rotation.z = -s * Math.PI / 2; a.scale.x = .1; a.position.set(ax, .06, z); g.add(a); }
       for (let i = 0; i < n; i++) {
         const c = new THREE.Group(), cc = cols[(i + li) % cols.length];
@@ -1730,7 +1776,7 @@ const DEFS = {
     });
     const place = () => { pair.x = col * CW; pair.z = RZ[row]; pair.y = 0; pair.air = 0; hop = null; };
     const street = () => `الشارع ${Math.min(cp + 1, NS)} من ${NS}`;
-    roam(-89, -61, 'قطع الشارع: نطّوا حارة حارة لقدّام. الرصيف الأخضر نقطة حفظ، واللي بيوصله أول بيسحب التاني. صدمة وحدة بترجّعكم تنيناتكم لآخر رصيف'); ctrl.on = false; place(); camTop = [RZ[NR - 1] + 2, RZ[0] - 5]; dimOver(-7, 7, RZ[NR - 1] - 2, RZ[0] + 2); gantry.visible = false;
+    roam(-726, -698, 'نطّوا لقدّام حارة حارة. الرصيف الأخضر نقطة حفظ'); ctrl.on = false; place(); pair.th = pair.h = Math.PI; rem.x = rem.tx = (isHost() ? 1 : -1) * CW; rem.z = rem.tz = RZ[row]; rem.y = rem.ty = 0; followCam(true); camTop = [RZ[NR - 1] + 2, RZ[0] - 5];
     const jb = $('#jump'), jbOld = jb.innerHTML; jb.innerHTML = '<span>نطّة</span>'; jb.hidden = false; jumpReq = false;
     return {
       peek: () => ({ T: (hostNow() - d.t0) / 1000 * DIFF, DIFF, row, col, cp, hop: !!hop, cool, lanes: lanes.map(L => ({ r: L.r, z: L.z, v: L.v, gap: L.gap, off: L.off, span: L.span, n: L.cars.length })) }),      // read-only view, for the test bot
@@ -1758,26 +1804,26 @@ const DEFS = {
         for (const L of lanes) {
           const near = Math.abs(L.z - pair.z) < 11;
           for (let i = 0; i < L.cars.length; i++) {
-            const x = (((T * L.v + L.off + i * L.gap) % L.span) + L.span) % L.span - L.span / 2; L.cars[i].position.x = x; L.cars[i].visible = near && Math.abs(x) < 15;
+            const x = (((T * L.v + L.off + i * L.gap) % L.span) + L.span) % L.span - L.span / 2; L.cars[i].position.x = x; L.cars[i].visible = near && Math.abs(x) < 19;
             if (!safe && !hitSent && cp < NS && Math.abs(pair.z - L.z) < .6 && Math.abs(pair.x - x) < 1.45) { hitSent = true; ev('hit'); }
           }
         }
         if (!hop && cp < NS && row === STRIP[cp + 1] && cpSent <= cp) { cpSent = cp + 1; ev('cp', { n: cp + 1 }); }
       },
-      cleanup() { camTop = 0; gantry.visible = true; scene.remove(g); jb.innerHTML = jbOld; jb.hidden = true; pair.y = 0; pair.air = 0; }
+      cleanup() { camTop = 0; scene.remove(g); jb.innerHTML = jbOld; jb.hidden = true; pair.y = 0; pair.air = 0; backToWalk(-87.5); }
     };
   },
   // 4) the ramen stall. He holds the order ticket and works the bowl; she works the crates. He reads the ticket out, she brings each ingredient to the counter between them, he puts it in the bowl in the ticket's order. A wrong ingredient, or a customer kept waiting too long, costs a heart
   ramen(d) {
-    const g = new THREE.Group(); scene.add(g); const ING = [['نودلز', '#ffd75e', '🍜'], ['بيضة', '#ffffff', '🥚'], ['بصل', '#4fe08a', '🧅'], ['سمك', '#ff8fb8', '🍥'], ['لحمة', '#b5713c', '🥩']], CZ = [-88, -89.75, -91.5, -93.25, -95], SZ = [-89.5, -91.5, -93.5], BOWL = [2.35, -91.6], CUST = [2.35, -95], BIN = [2.35, -88.2], N = d.orders.length, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4;
-    const held = { h: -1, g: -1 }, slots = [-1, -1, -1], gs = { x: -1.2, z: -91.5, w: 0 }, me = ME(), reader = me === 'h' || net.fake; let bowl = [], n = 0, lives = LIVES, over = false, cd = 0, lbl = null, wt = 0, cheer = 0, at = d.t0, lateSent = false;
+    const g = new THREE.Group(); scene.add(g); const ING = [['نودلز', '#ffd75e', '🍜'], ['بيضة', '#ffffff', '🥚'], ['بصل', '#4fe08a', '🧅'], ['سمك', '#ff8fb8', '🍥'], ['لحمة', '#b5713c', '🥩']], CZ = [-88, -89.75, -91.5, -93.25, -95], SZ = [-91.5], BOWL = [2.35, -91.6], CUST = [2.35, -95], BIN = [2.35, -88.2], N = d.orders.length, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4;
+    const held = { h: -1, g: -1 }, slots = [-1], gs = { x: -1.2, z: -91.5, w: 0 }, me = ME(), reader = me === 'h' || net.fake; let bowl = [], n = 0, lives = LIVES, over = false, cd = 0, lbl = null, wt = 0, cheer = 0, at = d.t0, lateSent = false;
     const SG = new THREE.SphereGeometry(.18, 12, 8), tex = ING.map(i => emojiTex(i[2])), setI = (m, v) => { m.material.map = tex[v]; };      // every ingredient is its own picture, on the crate, in the hand, on the counter and in the bowl
     const ball = (c = 0, s = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[c], transparent: true, depthWrite: false })); m.scale.setScalar(.95 * s); m.visible = false; g.add(m); return m; };
     const tag = (txt, x, y, z) => { const c = cv(256, 96), X = c.getContext('2d'); X.fillStyle = 'rgba(22,18,44,.82)'; X.fillRect(8, 8, 240, 80); X.font = '800 62px system-ui, sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = '#fff'; X.fillText(txt, 128, 52); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctex(c), transparent: true, depthWrite: false })); s.scale.set(1.75, .66, 1); s.position.set(x, y, z); g.add(s); };
     const spot = (x, z, y = .06) => { const m = new THREE.Mesh(new THREE.RingGeometry(.3, .44, 28), basic('#ffffff', { transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); g.add(m); return m; };      // a ring on the floor at every place you can do something; the ones that are yours right now light up
     box(6.2, .02, 11.6, basic('#4a3f78', { transparent: true, opacity: .96 }), 0, .03, -92, g); for (const s of [-1, 1]) { box(.08, .03, 11.7, basic('#ffcf8a', { transparent: true, opacity: .9 }), s * 3.1, .045, -92, g); box(6.3, .03, .08, basic('#ffcf8a', { transparent: true, opacity: .9 }), 0, .045, -92 + s * 5.8, g); }   // the stall's own floor
     box(.6, .85, 10.8, toon('#3a2f52'), 0, .425, -92, g); box(.78, .06, 11, toon('#c98a5a'), 0, .88, -92, g);
-    const slotM = SZ.map(z => { cyl(.28, .28, .02, basic('#ffffff', { transparent: true, opacity: .4 }), 0, .925, z, g, 18); const m = ball(); m.position.set(0, 1.12, z); return m; });
+    const slotM = SZ.map(z => { cyl(.5, .4, .07, toon('#ffffff'), 0, .945, z, g, 28); cyl(.4, .4, .02, basic('#ffb3d1'), 0, .985, z, g, 28); glow('#ffd7e6', 2.2, 0, 1.05, z, .35, g);      /* one plate between them: one thing at a time */ const m = ball(); m.position.set(0, 1.12, z); return m; });
     CZ.forEach((z, i) => { box(.84, .56, .84, toon('#9a6a44'), -2.5, .28, z, g).castShadow = true; box(.92, .07, .92, toon('#6e4a30'), -2.5, .57, z, g); box(.05, .2, .86, toon(ING[i][1]), -2.07, .3, z, g); const m = ball(i, 1.3); m.visible = true; m.position.set(-2.5, 1.15, z); tag(ING[i][0], -2.5, 2.05, z); });
     for (const z of [-86.9, -97.1]) { const l = new THREE.Mesh(SG, basic('#ff4f4f')); l.scale.set(1.5, 1.8, 1.5); l.position.set(0, 1.4, z); g.add(l); cyl(.02, .02, .3, basic('#2a2233'), 0, 1.02, z, g, 5); glow('#ff6a4f', 2.8, 0, 1.4, z, .6, g); }
     cyl(.32, .25, .6, toon('#555a70'), 2.5, .3, BIN[1], g, 12); tag('سلّة', 2.5, 1.3, BIN[1]);
@@ -1786,11 +1832,11 @@ const DEFS = {
     const cu = person({ skin: '#f1c9a5', hair: '#2b2118', top: '#3d7be0', bottom: '#22232e', shoes: '#f1f1f4' }); cu.g.position.set(2.8, 0, CUST[1]); cu.g.rotation.y = -Math.PI / 2; g.add(cu.g); tag('الزبون', 2.8, 2.3, CUST[1]);
     box(1.34, .04, .24, basic('#16122c'), 2.8, 2.9, CUST[1] - .3, g); const patM = box(1.26, .05, .16, basic('#8dff8a'), 2.8, 2.92, CUST[1] - .3, g);      // how much patience the customer has left
     const heldM = { h: ball(), g: ball() }, crateP = CZ.map(z => spot(-1.7, z)), gSlotP = SZ.map(z => spot(-.85, z)), hSlotP = SZ.map(z => spot(.85, z)), bowlP = spot(1.6, BOWL[1]), binP = spot(1.6, BIN[1]);
-    const posOf = w => (w === 'h') === isHost() ? pair : rem, ord = () => d.orders[n] || [], near = p => Math.hypot(pair.x - p[0], pair.z - p[1]) < 1.3, P = () => (5.8 + 5 * ord().length) / DIFF;
+    const posOf = w => (w === 'h') === isHost() ? pair : rem, ord = () => d.orders[n] || [], near = p => Math.hypot(pair.x - p[0], pair.z - p[1]) < 1.3, P = () => (7 + 5.6 * ord().length) / DIFF;
     // the ticket: he sees the ingredients, numbered in the order they go in; she only sees how many there are. Both see the customer's patience
-    const tk = h(`<div class="card glass tick"><div class="eyebrow"></div><div class="tbar"><i></i></div><div class="ord"></div></div>`), tkE = tk.querySelector('.eyebrow'), tkB = tk.querySelector('.tbar i'), tkO = tk.querySelector('.ord'); mount(tk);
+    const tk = h(`<div class="card glass tick"><div class="ord"></div><div class="tbar"><i></i></div></div>`), tkB = tk.querySelector('.tbar i'), tkO = tk.querySelector('.ord'); mount(tk); tk.addEventListener('click', () => tipShow());
     const ticket = () => {
-      tkE.textContent = reader ? `الطلب ${n + 1} من ${N} — احكيه لـ${A.to} بالترتيب` : `الطلب ${n + 1} من ${N} مع ${A.from} — اسأليه شو تجيبي`; tkO.textContent = '';
+      tkO.textContent = '';
       ord().forEach((v, i) => { const e = document.createElement('span'), b = document.createElement('b'); b.textContent = i + 1; e.append(b, reader ? `${ING[v][2]} ${ING[v][0]}` : '؟'); if (i < bowl.length) e.className = 'done'; else if (i === bowl.length) e.className = 'next'; tkO.appendChild(e); });
     };
     const refresh = () => {
@@ -1799,7 +1845,7 @@ const DEFS = {
       bowlB.forEach((m, i) => { m.visible = i < bowl.length; if (i < bowl.length) setI(m, bowl[i]); }); ticket();
     };
     const fail = () => { if (isHost() && !over) { over = true; hostBegin('ramen', 0, true); } };
-    roam(-97.6, -86.6, reader ? `احكي لـ${A.to} الطلب بالترتيب. خد كل مكوّن عن الطاولة اللي بالنص وحطّه بالزبدية بنفس ترتيب البطاقة` : `اسألي ${A.from} شو الطلب. خدي كل مكوّن من صندوقه وحطّيه عالطاولة اللي بالنص`); camTop = [-95, -93]; dimOver(-3.4, 3.4, -98, -86); if (isHost()) pair.x = Math.max(pair.x, .9); else pair.x = Math.min(pair.x, -.9);      // the view sits a little further up the stall, so the ticket card at the top does not cover it
+    roam(-97.6, -86.6, reader ? `احكي لـ${A.to} الطلب بالترتيب، وخد كل مكوّن من الصحن للزبدية` : `اسألي ${A.from} شو الطلب، وحطّي كل مكوّن بالصحن اللي بالنص`); camTop = [-95, -93]; dimOver(-3.4, 3.4, -98, -86); if (isHost()) pair.x = Math.max(pair.x, .9); else pair.x = Math.min(pair.x, -.9);      // the view sits a little further up the stall, so the ticket card at the top does not cover it
     const jb = $('#jump'), jbOld = jb.innerHTML; jb.hidden = false; jumpReq = false; if (d.fail) splash('خلصوا القلوب', 'من أول طلب'); refresh();
     return {
       peek: () => ({ n, lives, bowl: bowl.slice(), slots: slots.slice(), held: { ...held }, order: ord().slice(), left: P() - (hostNow() - at) / 1000 }),      // read-only view, for the test bot
@@ -1842,17 +1888,17 @@ const DEFS = {
         let act = null, idle = '…'; const lit = new Set();
         if (me === 'g') {
           const ci = CZ.findIndex(z => Math.abs(pair.z - z) < .7), si = SZ.findIndex((z, s) => Math.abs(pair.z - z) < .8 && slots[s] < 0);
-          if (held.g >= 0) { gSlotP.forEach((m, s) => { if (slots[s] < 0) lit.add(m); }); idle = 'عالطاولة'; } else { crateP.forEach(m => lit.add(m)); idle = 'عالصناديق'; }
-          if (held.g >= 0 && pair.x > -1.3 && si >= 0) act = ['حطّي عالطاولة', 'put', { s: si }]; else if (pair.x < -1.35 && ci >= 0 && held.g !== ci) act = ['خدي ' + ING[ci][0], 'take', { i: ci }];
+          if (held.g >= 0) { gSlotP.forEach((m, s) => { if (slots[s] < 0) lit.add(m); }); idle = 'عالصحن'; } else { crateP.forEach(m => lit.add(m)); idle = 'عالصناديق'; }
+          if (held.g >= 0 && pair.x > -1.3 && si >= 0) act = ['حطّي بالصحن', 'put', { s: si }]; else if (pair.x < -1.35 && ci >= 0 && held.g !== ci) act = ['خدي ' + ING[ci][0], 'take', { i: ci }];
         } else {
           const si = SZ.findIndex((z, s) => Math.abs(pair.z - z) < .8 && slots[s] >= 0);
           if (held.h >= 0) { lit.add(bowlP); idle = 'عالزبدية'; if (near(BOWL)) act = ['بالزبدية', 'add', { at: hostNow() }]; else if (near(BIN)) act = ['ارمي', 'bin', {}]; }
-          else { hSlotP.forEach((m, s) => { if (slots[s] >= 0) lit.add(m); }); idle = lit.size ? 'عالطاولة' : `استنى ${A.to}`; if (pair.x < 1.3 && si >= 0) act = ['خد ' + ING[slots[si]][0], 'grab', { s: si }]; }
+          else { hSlotP.forEach((m, s) => { if (slots[s] >= 0) lit.add(m); }); idle = lit.size ? 'عالصحن' : `استنى ${A.to}`; if (pair.x < 1.3 && si >= 0) act = ['خد ' + ING[slots[si]][0], 'grab', { s: si }]; }
         }
         for (const m of [...crateP, ...gSlotP, ...hSlotP, bowlP, binP]) { const on = lit.has(m); m.material.opacity = on ? pulse : .1; m.material.color.set(on ? (me === 'g' ? '#ff8fc8' : '#5fe6ff') : '#ffffff'); m.scale.setScalar(on ? 1.12 : 1); }
         const L = act ? act[0] : idle; if (L !== lbl) { lbl = L; jb.innerHTML = `<span>${L}</span>`; jb.style.opacity = act ? 1 : .5; }
         if (jumpReq) { jumpReq = false; if (act && cd <= 0) { cd = .25; ev(act[1], act[2]); } }
-        pill(`طلب ${Math.min(n + 1, N)}/${N}  ·  ${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}  ·  بالزبدية ${bowl.length}/${ord().length}`);
+        pill(`طلب ${Math.min(n + 1, N)}/${N}  ·  ${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}`);
         if (isHost() && !over && left <= 0 && !lateSent) { lateSent = true; ev('late', { at: hostNow() }); }
       },
       cleanup() { camTop = 0; scene.remove(g); BLINK.pop(); /* the customer's eyes */ tk.remove(); jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; }
@@ -2093,10 +2139,9 @@ const DEFS = {
   // the festival drums: a duet. Notes slide to the ring; each of them plays their own line, gold ones are hit by both together. Every note hit sounds the tune, so a clean run is the song.
   // Each phone judges its own taps against the shared clock, so lag never turns a good hit into a miss; the shared gauge is counted from the same list of events on both
   taiko(d) {
-    const g = new THREE.Group(); scene.add(g); const Z = -29, me = ME(), oth = me === 'h' ? 'g' : 'h', E8 = 30000 / d.bpm, WOK = DIFF < 1 ? 165 : DIFF > 1 ? 105 : 135, WP = 45, SEE = DIFF > 1 ? 1750 : 2100, MISS = DIFF < 1 ? 4.5 : DIFF > 1 ? 10 : 7.5;
-    const tOf = n => d.t0 + n.b * E8, mine = d.notes.filter(n => n.w === me || n.w === 'b'), theirs = d.notes.filter(n => n.w === oth || n.w === 'b'), my = {}, their = {}, endT = d.t0 + d.bars * 8 * E8 + 900;
-    const PENT = [293.66, 311.13, 392, 440, 466.16, 587.33, 622.25, 784], pitch = n => PENT[(n.b * 3 + (n.b >> 3) * 2 + n.k) % PENT.length];
-    const gold = {}; let gauge = 55, combo = 0, best = 0, over = false, sched = 0, flashM = 0, flashT = 0, word = '', wordT = 0, wordC = '#fff', wt = 0, say1 = '';
+    const g = new THREE.Group(); scene.add(g); const Z = -29, me = ME(), oth = me === 'h' ? 'g' : 'h', S = TK[d.round], WOK = DIFF < 1 ? 190 : DIFF > 1 ? 140 : 165, WP = 60, SEE = DIFF > 1 ? 2000 : 2300, MISS = DIFF < 1 ? 3.5 : DIFF > 1 ? 7 : 5;
+    const tOf = n => d.t0 + n.t, mine = d.notes.filter(n => n.w === me || n.w === 'b'), theirs = d.notes.filter(n => n.w === oth || n.w === 'b'), my = {}, their = {}, endT = d.t0 + S.end + 500, barT = S.beat.filter((_, i) => i % 4 === 0).map(t => d.t0 + t);
+    let gauge = 60, combo = 0, best = 0, over = false, flashM = 0, flashT = 0, word = '', wordT = 0, wordC = '#fff', wt = 0, say1 = '';
     // the little stage: two drums, the two of them behind, lanterns over their heads
     mode = 'scene'; ctrl.on = false; showJoy(false); rest(him); rest(her); put(him, -1.25, Z, 0); put(her, 1.25, Z, 0); him.gy = her.gy = .3; him.g.position.y = her.g.position.y = .3;
     box(5.6, .3, 2.8, toon('#7a2436'), 0, .15, Z + .2, g).receiveShadow = true; box(5.7, .06, .1, basic('#ffd76a'), 0, .3, Z + 1.6, g);
@@ -2105,19 +2150,27 @@ const DEFS = {
     setCam(new V3(0, 2.5, Z + (portrait() ? 8.6 : 5.9)), new V3(0, portrait() ? 1.9 : 2.3, Z), true, 4);
     // the lanes and the two big pads
     const ui = h(`<div class="tkw"><canvas></canvas><div class="tkp ka"><b>تك</b></div><div class="tkp don"><b>دُم</b></div></div>`), cvs = ui.querySelector('canvas'), X = cvs.getContext('2d'), pads = [ui.querySelector('.don'), ui.querySelector('.ka')]; document.body.appendChild(ui);
-    const KC = ['#ff5a4f', '#4fc3ff', '#ffd34f'];
-    const drumSnd = (k, vol = 1, when = 0) => { if (k === 1) { tone(1250, 760, .06, 'square', .045 * vol, when); hiss(3800, 2200, .05, .1 * vol, 1.4, when); } else { tone(170, 58, .28, 'sine', .3 * vol, when); hiss(420, 160, .09, .14 * vol, .8, when); } };
+    const KC = ['#ff5a4f', '#4fc3ff'];
+    // a hand drum: the deep middle of the skin, and the sharp rim
+    const drumSnd = (k, vol = 1) => { if (k === 1) { tone(640, 560, .08, 'triangle', .2 * vol); tone(1500, 1280, .05, 'sine', .11 * vol); hiss(5200, 3600, .06, .24 * vol, 1); } else { tone(150, 60, .34, 'sine', .55 * vol); tone(290, 140, .07, 'triangle', .14 * vol); hiss(520, 180, .06, .14 * vol, .8); } };
+    // the song itself: his «حلف القمر», the very seconds the notes were taken from, tied to the shared clock so both phones hear the same moment
+    let src = null, gn = null, c0 = 0, fix = 0, tryAt = 0; const buf = () => clip[d.round] && clip[d.round].buf, stopSong = () => { if (src) { try { gn.gain.setTargetAtTime(0, snd.ctx.currentTime, .12); src.stop(snd.ctx.currentTime + .5); } catch (e) {} src = null; } }, songV = () => snd.muted ? 0 : TKV * vf();
+    const songTick = now => {
+      const b = buf(), c = snd.ctx; if (!b) { if (now > tryAt) { tryAt = now + 1000; clips(); } return; } if (!c || c.state !== 'running' || over) return; const lat = c.outputLatency || c.baseLatency || 0, at = (now - d.t0) / 1000 + lat;
+      if (src) { gn.gain.setTargetAtTime(songV(), c.currentTime, .08); if (Math.abs(c.currentTime - c0 - at) < .06 || now < tryAt) return; stopSong(); }      // a phone that was away comes back in on the right beat
+      if (at > b.duration - .5) return; tryAt = now + 1500; fix = clip[d.round].fix || 0; src = c.createBufferSource(); src.buffer = b; gn = c.createGain(); gn.gain.value = 0; src.connect(gn); gn.connect(c.destination); c0 = c.currentTime - at; const o = at + fix, w = o < 0 ? -o : 0; src.start(c.currentTime + w, Math.max(0, o)); gn.gain.setTargetAtTime(songV(), c.currentTime + w, .08);
+    }; clips();
     const shout = (t, c) => { word = t; wordC = c; wordT = .5; };
     function tap(k) {
-      const now = hostNow() - 14; pads[k].classList.add('on'); setTimeout(() => pads[k].classList.remove('on'), 90); arm[me][k] = 1; drumSnd(k); buzz(12); drs[me].t = 1;
-      if (over) return; let n = null, bd = WOK; for (const q of mine) { if (my[q.i] != null) continue; const e = Math.abs(tOf(q) - now); if (e < bd) { bd = e; n = q; } if (tOf(q) - now > WOK) break; }
-      if (!n) { if (now > d.t0 - 300 && now < endT - 900) { combo = 0; ev('x', { w: me }); } return; }
-      const ok = n.k === 2 || n.k === k, q = !ok ? 0 : bd < WP ? 2 : 1; my[n.i] = q; if (q) { if (snd.ctx && !snd.muted) pluck(pitch(n), snd.ctx.currentTime, .12, .7); combo++; best = Math.max(best, combo); shout(q === 2 ? 'ممتاز' : 'منيح', q === 2 ? '#ffe45c' : '#9fe8ff'); } else { combo = 0; shout(k ? 'كانت دُم' : 'كانت تك', '#ff7a7a'); }
+      const now = hostNow() - 14; pads[k].classList.add('on'); setTimeout(() => pads[k].classList.remove('on'), 90); arm[me][k] = 1; drumSnd(k); buzz(12); drs[me].t = 1; flashM = k; flashT = .12;
+      if (over) return; let n = null, bd = WOK; for (const q of mine) { if (tOf(q) - now > WOK) break; if (my[q.i] != null) continue; const e = Math.abs(tOf(q) - now) + (q.k === k ? 0 : 45); if (e < bd) { bd = e; n = q; } }
+      if (!n) { if (now > d.t0 + S.beat[0] - 300 && now < endT - 900) { combo = 0; ev('x', { w: me }); } return; }
+      const ok = n.k === k, q = !ok ? 0 : bd < WP ? 2 : 1; my[n.i] = q; if (q) { combo++; best = Math.max(best, combo); shout(q === 2 ? 'ممتاز' : 'منيح', q === 2 ? '#ffe45c' : '#9fe8ff'); } else { combo = 0; shout(k ? 'كانت دُم' : 'كانت تك', '#ff7a7a'); }
       ev('n', { w: me, i: n.i, q });
     }
     const down = e => { if (e.target.closest && e.target.closest('#mute,#adm,#admP')) return; e.preventDefault(); tap(e.clientX < innerWidth / 2 ? 1 : 0); }, kd = e => { if (e.repeat) return; if (e.code === 'KeyF' || e.code === 'ArrowLeft') tap(1); else if (e.code === 'KeyJ' || e.code === 'ArrowRight' || e.code === 'Space') tap(0); };
     ui.addEventListener('pointerdown', down); addEventListener('keydown', kd);
-    $('#objective').style.visibility = 'hidden'; splash(d.fail ? 'ضاع الإيقاع' : `أغنية ${d.round + 1} من 3`, d.fail ? 'من أول الأغنية' : ['عالهدى', 'سوا', 'المهرجان'][d.round]);
+    $('#objective').style.visibility = 'hidden'; splash(d.fail ? 'ضاع الإيقاع' : `مقطع ${d.round + 1} من 3`, d.fail ? 'من أول المقطع' : ['عالهدى', 'أسرع شوي', 'المهرجان'][d.round]);
     const rr = (x, y, w, q, r) => { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + q, r); X.arcTo(x + w, y + q, x, y + q, r); X.arcTo(x, y + q, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); };
     function draw(now) {
       const W = cvs.clientWidth, H = cvs.clientHeight, dp = Math.min(2, devicePixelRatio || 1); if (!W) return; if (cvs.width !== Math.round(W * dp)) { cvs.width = Math.round(W * dp); cvs.height = Math.round(H * dp); } X.setTransform(dp, 0, 0, dp, 0, 0); X.clearRect(0, 0, W, H);
@@ -2125,50 +2178,47 @@ const DEFS = {
       const lane = (y, q, list, res, c, big) => {
         rr(4, y + 1, W - 8, q - 2, 14); X.fillStyle = big ? 'rgba(16,14,36,.86)' : 'rgba(16,14,36,.6)'; X.fill(); X.lineWidth = big ? 2.5 : 1.5; X.strokeStyle = c; X.stroke();
         const cy = y + q / 2, R0 = q * (big ? .33 : .3);
-        for (let b = Math.ceil((now - d.t0) / (E8 * 8)); b <= d.bars; b++) { const x = hx + (d.t0 + b * 8 * E8 - now) / SEE * L; if (x > W) break; if (x > hx) { X.fillStyle = 'rgba(255,255,255,.16)'; X.fillRect(x, y + 5, 1.5, q - 10); } }
+        for (const bt of barT) { const x = hx + (bt - now) / SEE * L; if (x > W) break; if (x > hx) { X.fillStyle = 'rgba(255,255,255,.16)'; X.fillRect(x, y + 5, 1.5, q - 10); } }
         X.beginPath(); X.arc(hx, cy, R0 * 1.12, 0, 7); X.lineWidth = 3; X.strokeStyle = big && flashT > 0 ? KC[flashM] : 'rgba(255,255,255,.75)'; X.stroke(); X.fillStyle = 'rgba(255,255,255,.08)'; X.fill();
         for (let i = list.length - 1; i >= 0; i--) {
-          const n = list[i], dt2 = tOf(n) - now; if (dt2 > SEE || dt2 < -260) continue; if (res[n.i] > 0) continue; const x = hx + dt2 / SEE * L, r = R0 * (n.k === 2 ? 1.16 : .92);
+          const n = list[i], dt2 = tOf(n) - now; if (dt2 > SEE || dt2 < -260) continue; if (res[n.i] > 0) continue; const x = hx + dt2 / SEE * L, r = R0 * .95;
           X.globalAlpha = (big ? 1 : .8) * (dt2 < 0 ? Math.max(0, 1 + dt2 / 260) : 1) * (res[n.i] === 0 ? .35 : 1); X.beginPath(); X.arc(x, cy, r, 0, 7); X.fillStyle = KC[n.k]; X.fill(); X.lineWidth = 3; X.strokeStyle = '#fff'; X.stroke();
-          if (n.k === 1) { X.beginPath(); X.arc(x, cy, r * .52, 0, 7); X.lineWidth = 3; X.strokeStyle = 'rgba(255,255,255,.9)'; X.stroke(); }
-          if (big || n.k === 2) { X.fillStyle = n.k === 2 ? '#3a2300' : '#fff'; X.font = `800 ${Math.round(r * .74)}px Tajawal,sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(n.k === 2 ? 'سوا' : n.k ? 'تك' : 'دُم', x, cy + 1); } X.globalAlpha = 1;
+          if (big) { X.fillStyle = '#fff'; X.font = `800 ${Math.round(r * .74)}px Tajawal,sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(n.k ? 'تك' : 'دُم', x, cy + 1); } X.globalAlpha = 1;
         }
         X.fillStyle = c; X.font = `800 ${big ? 15 : 12}px Tajawal,sans-serif`; X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillText(big ? mf('إنت', 'إنتِ') : (me === 'h' ? A.to : A.from), 14, cy);
       };
       lane(y1, h1, theirs, their, me === 'h' ? '#ff6fa8' : '#5fe6ff', false); lane(y2, h2, mine, my, me === 'h' ? '#5fe6ff' : '#ff6fa8', true);
-      const gy = h1 + (H - h1 - h2) / 2, gw = W * .5, gx = W * .25; rr(gx, gy - 5, gw, 10, 5); X.fillStyle = 'rgba(255,255,255,.18)'; X.fill(); if (gauge > 1.5) { rr(gx, gy - 5, gw * gauge / 100, 10, 5); X.fillStyle = gauge < 25 ? '#ff5c6f' : gauge < 60 ? '#ffd34f' : '#7dff9a'; X.fill(); }
+      const gy = h1 + (H - h1 - h2) / 2, gw = W * .5, gx = W * .25; rr(gx, gy - 5, gw, 10, 5); X.fillStyle = 'rgba(255,255,255,.18)'; X.fill(); if (gauge > 2.2) { rr(gx, gy - 5, gw * gauge / 100, 10, 5); X.fillStyle = gauge < 25 ? '#ff5c6f' : gauge < 60 ? '#ffd34f' : '#7dff9a'; X.fill(); }
       if (wordT > 0) { X.globalAlpha = Math.min(1, wordT * 3); X.fillStyle = wordC; X.font = '800 19px Tajawal,sans-serif'; X.textAlign = 'center'; X.fillText(word, hx, y2 + 13); X.globalAlpha = 1; }
     }
     return {
-      peek: () => ({ me, now: hostNow(), next: mine.filter(n => my[n.i] == null).slice(0, 6).map(n => ({ i: n.i, k: n.k, t: tOf(n) })), gauge, combo, round: d.round, WOK, done: Object.values(my).filter(q => q > 0).length, miss: Object.values(my).filter(q => !q).length }),
+      peek: () => ({ me, now: hostNow(), next: mine.filter(n => my[n.i] == null).slice(0, 6).map(n => ({ i: n.i, k: n.k, t: tOf(n) })), gauge, combo, round: d.round, WOK, done: Object.values(my).filter(q => q > 0).length, miss: Object.values(my).filter(q => !q).length, song: src ? +(snd.ctx.currentTime - c0 - (hostNow() - d.t0) / 1000).toFixed(3) : null, fix, buf: !!buf() }),
       ghost: true,
       apply(e) {
         if (over) return;
-        if (e.k === 'x') gauge -= 2;
+        if (e.k === 'x') gauge -= 1;
         else if (e.k === 'n') {
-          const n = d.notes[e.i]; if (e.w !== me) { their[e.i] = e.q; if (e.q) { arm[oth][n.k === 1 ? 1 : 0] = 1; drs[oth].t = 1; } }
-          gauge += e.q === 2 ? 1.9 : e.q === 1 ? 1.1 : -MISS; if (n.k === 2 && e.q && (gold[e.i] = (gold[e.i] || 0) + 1) === 2) { gauge += 3; hearts(3); shout('سوا!', '#ffd34f'); }
+          const n = d.notes[e.i]; if (e.w !== me) { their[e.i] = e.q; if (e.q) { arm[oth][n.k] = 1; drs[oth].t = 1; if (BOT) drumSnd(n.k, .5); } }
+          gauge += e.q === 2 ? 2.2 : e.q === 1 ? 1.5 : -MISS;
         }
         gauge = Math.min(100, gauge); if (gauge <= 0) { gauge = 0; if (isHost()) { over = true; setTimeout(() => { if (chal && chal.gen === d.gen) hostBegin('taiko', d.round, true); }, 350); } }
       },
       update(dt) {
-        const now = hostNow(); wt += dt; flashT -= dt; wordT -= dt;
-        // the band: scheduled a little ahead on the sound clock, so it never stutters with the picture
-        if (snd.ctx && !snd.muted) { const c0 = snd.ctx.currentTime; while (d.t0 + sched * E8 < now + 220 && sched < d.bars * 8) { const b = sched++, dl = (d.t0 + b * E8 - now) / 1000; if (dl < -.03) continue; const at2 = c0 + Math.max(0, dl); if (b % 4 === 0) pluck([73.42, 73.42, 98, 110][(b >> 3) % 4] * (b % 8 ? 1.5 : 1), at2, .16, .5); if (b % 2) hiss(6500, 7500, .035, .035, 1, Math.max(0, dl)); if (b % 8 === 6) pluck(PENT[(b >> 3) % 5] * 2, at2, .035, .4); for (const n of theirs) if (n.b === b && n.w === oth) { drumSnd(n.k, .32, Math.max(0, dl)); pluck(pitch(n), at2, .05, .5); } } }
-        { const cd = Math.ceil((d.t0 - now) / (E8 * 2)); if (cd > 0 && cd <= 4) { const s = String(cd); if (say1 !== s) { say1 = s; drumSnd(1, .8); } } }
+        const now = hostNow(); wt += dt; flashT -= dt; wordT -= dt; songTick(now);
+        const left = S.lead.filter(t => d.t0 + t > now).length, cd = now < d.t0 + S.beat[0] ? Math.max(1, left) : 0;
         if (net.fake) for (const n of theirs) if (their[n.i] == null && now >= tOf(n)) { const q = Math.random() < .94 ? (Math.random() < .6 ? 2 : 1) : 0; their[n.i] = q; ev('n', { w: oth, i: n.i, q }); if (over) return; }
         for (const n of mine) { if (tOf(n) > now - WOK) break; if (my[n.i] == null) { my[n.i] = 0; combo = 0; shout('فاتت', '#ff7a7a'); ev('n', { w: me, i: n.i, q: 0 }); if (over) return; } }
-        for (const w of ['h', 'g']) { const P = plr[w], a = arm[w]; for (const k of [0, 1]) { a[k] *= Math.exp(-dt * 13); P.arms[k ? 0 : 1].rotation.set(-1.75 + a[k] * 1.05, 0, (k ? 1 : -1) * .12); } P.body.position.y = Math.abs(Math.sin((now - d.t0) / E8 / 2 * Math.PI)) * .035; drs[w].t *= Math.exp(-dt * 9); drs[w].gl.material.opacity = drs[w].t * .8; drs[w].k.scale.y = 1 - drs[w].t * .07; }
-        draw(now); const cd = Math.ceil((d.t0 - now) / (E8 * 2)); pill(cd > 0 ? `جاهزين… ${Math.min(4, cd)}` : `أغنية ${d.round + 1}/3${combo > 1 ? `  ·  ورا بعض ${combo}` : ""}`);
+        for (const w of ['h', 'g']) { const P = plr[w], a = arm[w]; for (const k of [0, 1]) { a[k] *= Math.exp(-dt * 13); P.arms[k ? 0 : 1].rotation.set(-1.75 + a[k] * 1.05, 0, (k ? 1 : -1) * .12); } P.body.position.y = Math.abs(Math.sin((now - d.t0 - S.beat[0]) / 1020 * Math.PI)) * .035; drs[w].t *= Math.exp(-dt * 9); drs[w].gl.material.opacity = drs[w].t * .8; drs[w].k.scale.y = 1 - drs[w].t * .07; }
+        draw(now); pill(cd ? `جاهزين… ${cd}` : `مقطع ${d.round + 1}/3${combo > 1 ? `  ·  ورا بعض ${combo}` : ''}`);
         if (isHost() && !over && now > endT) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'taiko', g: d.gen }); else hostBegin('taiko', d.round + 1); }
       },
-      cleanup() { removeEventListener('keydown', kd); ui.remove(); scene.remove(g); him.gy = her.gy = 0; him.g.position.y = her.g.position.y = 0; backToWalk(Z); }
+      cleanup() { stopSong(); removeEventListener('keydown', kd); ui.remove(); scene.remove(g); him.gy = her.gy = 0; him.g.position.y = her.g.position.y = 0; backToWalk(Z); }
     };
   },
-  // the river: one boat, two oars. His is on the left and turns it right, hers is on the right and turns it left; pulled together they drive it straight. Blue-lit rocks show on his screen only and pink-lit on hers, until they are close.
+  // the river: one boat, two oars. His is on the left and turns it right, hers is on the right and turns it left; pulled together they drive it straight.
   // The host moves the boat and tells the other phone where it is; strokes are shared as they happen
   boat(d) {
-    const g = new THREE.Group(); scene.add(g); const OX = 600, HW = 4.5, GATES = [66, 132, 198, 262], S0 = d.round ? GATES[d.round - 1] : 0, END = GATES[3], me = ME(), oth = me === 'h' ? 'g' : 'h', LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 4 : 5, CUR = DIFF < 1 ? .8 : DIFF > 1 ? 1.35 : 1.1, COOL = 380, VMAX = 5.2;
+    const g = new THREE.Group(); scene.add(g); const OX = 600, HW = 4.5, GATES = [66, 132, 198, 262], S0 = d.round ? GATES[d.round - 1] : 0, END = GATES[3], me = ME(), oth = me === 'h' ? 'g' : 'h', LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 4 : 5, CUR = DIFF < 1 ? .95 : DIFF > 1 ? 1.6 : 1.3, COOL = 380, VMAX = 5.2;
     const cx = s => 3.4 * Math.sin(s * .05) + 1.5 * Math.sin(s * .12 + 1), slope = s => .17 * Math.cos(s * .05) + .18 * Math.cos(s * .12 + 1);
     let s = S0, x = cx(S0), a = 0, v = 0, w = 0, lives = LIVES, over = false, safe = 0, syncT = 0, wt = 0, sT = null, sAge = 0, myT = 0, bT = 0, wob = 0, nextG = d.round, hitBusy = false; const last = { h: 0, g: 0 }, oarK = { h: 0, g: 0 }, oarD = { h: 1, g: 1 };
     // water, banks, the city beside it
@@ -2191,7 +2241,7 @@ const DEFS = {
     const foam = Array.from({ length: 10 }, () => { const m = glow('#d8f2ff', .9, 0, -5, 0, 0, g); m.userData.t = 1; return m; }); let fi = 0; const spl = (X0, Z0, n = 3) => { for (let i = 0; i < n; i++) { const m = foam[fi++ % 10]; m.position.set(X0 + (Math.random() - .5) * .5, .15, Z0 + (Math.random() - .5) * .5); m.userData.t = 0; } };
     mode = 'scene'; ctrl.on = false; showJoy(false); rest(him); rest(her); tagA.hidden = tagB.hidden = true; const gy0 = [him.gy, her.gy]; him.gy = her.gy = null; for (const P of [him, her]) { P.legs.forEach(l => l.rotation.x = -1.5); P.body.position.y = -.36; }
     const jb = $('#jump'), jbOld = jb.innerHTML; jb.innerHTML = `<span>${mf('جدّف', 'جدّفي')}</span>`; jb.hidden = false; jumpReq = false; const bk = h('<button class="oarb"><span>لورا</span></button>'); document.body.appendChild(bk); let backReq = false; const bkd = e => { e.preventDefault(); backReq = true; }, kd = e => { if (e.code === 'ArrowDown' && !e.repeat) backReq = true; }; bk.addEventListener('pointerdown', bkd); addEventListener('keydown', kd);
-    $('#objective').style.visibility = 'visible'; objective(mf(`مجدافك عالشمال وبيلفّ القارب يمين. الصخور الزرقا إنت بس شايفها: احكي لـ${A.to} وين`, `مجدافك عاليمين وبيلفّ القارب شمال. الصخور الزهرية إنتِ بس شايفتها: احكي لـ${A.from} وين`));
+    $('#objective').style.visibility = 'visible'; objective(mf('مجدافك عالشمال وبيلفّ القارب يمين. اتفقوا من أي جهة تمرقوا', 'مجدافك عاليمين وبيلفّ القارب شمال. اتفقوا من أي جهة تمرقوا'));
     splash(d.fail ? 'غرق القارب' : d.round ? `بوابة ${d.round}` : 'النهر', d.fail ? (d.round ? `من بوابة ${d.round}` : 'من أول') : 'جدّفوا سوا');
     const hearts2 = () => '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(LIVES - Math.max(0, lives)), wx = () => OX + x, camAt = snap => { const pf = portrait(), m = x * .6 + cx(s + 6) * .4; setCam(new V3(OX + m, pf ? 9 : 5.6, -s + (pf ? 8.5 : 6.2)), new V3(OX + m, .2, -s - (pf ? 5 : 5.4)), snap, 5); }; camAt(true); let fr0 = 3;
     const stroke = f => { const now = hostNow(); if (now - myT < COOL || over) return; myT = now; ev('oar', { w: me, f, t: now }); if (!isHost()) { oarK[me] = 1; oarD[me] = f; } };
@@ -2237,62 +2287,62 @@ const DEFS = {
       cleanup() { removeEventListener('keydown', kd); bk.remove(); tagA.hidden = tagB.hidden = false; jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; scene.remove(g); wtx.dispose(); wins.dispose(); him.gy = gy0[0]; her.gy = gy0[1]; him.g.visible = her.g.visible = true; him.g.position.y = her.g.position.y = 0; backToWalk(-66); }
     };
   },
-  // the dark service passage: one walks and sees only a step around them, the other has the whole map, the keys and the guard robots on it, and a button that freezes the robots. Then they swap. In the third passage both walk, and each one's lamp lights the other's surroundings.
-  // Whoever walks decides on their own phone whether a robot reached them; the robots' way depends only on the shared clock
+  // the dark passage: a big maze where a lamp shows only what is straight ahead of whoever walks. One walks while the other has the map, then they swap; in the last one both walk, and each sees from afar only the keys the OTHER one has to pick up.
+  // Whoever walks decides on their own phone when they reached a key or the door
   maze(d) {
-    const g = new THREE.Group(); scene.add(g); const CZ = -96.5, W = 11, H = 7, C0 = .98, X0 = -W * C0 / 2, Z0 = CZ - H * C0 / 2, both = d.round === 2, me = ME(), other = isHost() ? A.to : A.from, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, RAD = (DIFF < 1 ? 2.7 : DIFF > 1 ? 1.9 : 2.2) * C0, FRZ = 2600, SPD = DIFF < 1 ? .85 : DIFF > 1 ? 1.2 : 1.05;
+    const g = new THREE.Group(); scene.add(g); const CZ = -700, W = d.W, H = d.H, C0 = 1.4, X0 = -W * C0 / 2, Z0 = CZ - H * C0 / 2, both = d.round === 2, me = ME(), other = isHost() ? A.to : A.from, SEE = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, TIME = Math.round(d.T / DIFF);
     const walks = net.fake ? me === 'h' : both || (d.round === 0 ? 'h' : 'g') === me, full = net.fake || !walks, ctr = (i, j) => [X0 + (i + .5) * C0, Z0 + (j + .5) * C0], cellOf = (x, z) => [clamp((x - X0) / C0 | 0, 0, W - 1), clamp((z - Z0) / C0 | 0, 0, H - 1)];
-    const rOpen = (i, j) => d.r[j * W + i] === '1', dOpen = (i, j) => d.d[j * W + i] === '1', [sx, sz] = ctr(0, H - 1), [ex, ez] = ctr(W - 1, 0);
-    let lives = LIVES, over = false, frz = [], left = d.fz, wt = 0, busy = 0, outN = new Set(), rec = 0; const got = new Set(), keyAt = []; let outAt = 0;
-    dimOver(X0 - 1.5, -X0 + 1.5, Z0 - 1, Z0 + H * C0 + 1); box(W * C0 + .5, .05, H * C0 + .5, basic('#0b0c1c'), 0, .05, CZ, g); { const tl = basic('#5a66a8', { transparent: true, opacity: full ? .22 : .08 }); for (let i = 1; i < W; i++) box(.02, .01, H * C0, tl, X0 + i * C0, .085, CZ, g); for (let j = 1; j < H; j++) box(W * C0, .01, .02, tl, 0, .085, Z0 + j * C0, g); }
-    // walls, one instanced mesh; the ones out of the light sink into the floor
-    const wl = [], TH = .11; const wall = (x, z, w, q, rim) => wl.push({ x, z, w, q, rim, k: 0 });
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = ctr(i, j); if (i < W - 1 && !rOpen(i, j)) wall(x + C0 / 2, z, TH, C0 + TH); if (j < H - 1 && !dOpen(i, j)) wall(x, z + C0 / 2, C0 + TH, TH); }
-    for (const q of [-1, 1]) { wall(0, CZ + q * H * C0 / 2, W * C0 + TH, TH, 1); wall(q * W * C0 / 2, CZ, TH, H * C0 + TH, 1); }
-    const wm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toon('#7f8cff', { emissive: '#3b46c9', emissiveIntensity: .55 }), wl.length), M4 = new THREE.Object3D(); wm.frustumCulled = false; g.add(wm);
-    const ring = (r, c, x, z, o = .9) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .045, 6, 26), basic(c, { transparent: true, opacity: o })); m.rotation.x = Math.PI / 2; m.position.set(x, .12, z); g.add(m); return m; };
-    ring(.36, '#ffffff', sx, sz, .5); const exG = new THREE.Group(); exG.position.set(ex, 0, ez); g.add(exG); const exR = ring(.38, '#ff5c6f', ex, ez), exL = glow('#ff5c6f', 1.9, 0, .6, 0, .6, exG); box(.5, .7, .08, basic('#262a48'), 0, .4, -.3, exG); const exB = box(.34, .5, .1, basic('#ff5c6f'), 0, .4, -.29, exG);
-    const keysM = d.keys.map(([i, j]) => { const [x, z] = ctr(i, j), G = new THREE.Group(); G.position.set(x, .42, z); g.add(G); const m = basic('#ffd34f'); const o = new THREE.Mesh(new THREE.TorusGeometry(.13, .045, 6, 16), m); o.position.y = .12; G.add(o); box(.05, .3, .05, m, 0, -.12, 0, G); box(.12, .05, .05, m, .06, -.24, 0, G); glow('#ffd34f', 1.3, 0, 0, 0, .7, G); return { G, x, z }; });
-    const bots = d.bots.map(b => { const G = new THREE.Group(); g.add(G); cyl(.25, .29, .3, toon('#3a3f63'), 0, .22, 0, G, 16); ball(.24, toon('#c9d0f2'), 0, .44, 0, G, 14, 10); const eye = box(.26, .08, .1, basic('#ff3b4f'), 0, .48, .19, G), gl = glow('#ff3b4f', 1.5, 0, .5, 0, .7, G), pth = full ? new THREE.Line(new THREE.BufferGeometry().setFromPoints(b.p.map(([i, j]) => { const [x, z] = ctr(i, j); return new THREE.Vector3(x, .11, z); })), new THREE.LineBasicMaterial({ color: '#ff5c6f', transparent: true, opacity: .4 })) : null; if (pth) g.add(pth); return { b, G, eye, gl, x: 0, z: 0 }; });
-    const lamp2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), basic('#ffe2a8', { map: GLOW, transparent: true, opacity: full ? .18 : .5, blending: THREE.AdditiveBlending, depthWrite: false })); lamp2.rotation.x = -Math.PI / 2; lamp2.scale.setScalar(RAD * 2.7); lamp2.position.y = .1; g.add(lamp2);
-    const Tm = now => { let f = 0; for (const t of frz) f += clamp(now - t, 0, FRZ); return Math.max(0, now - d.t0 - f) / 1000; }, frozen = now => frz.some(t => now >= t && now < t + FRZ), botAt = (b, T) => { const L = b.p.length - 1, u = (T * SPD + b.ph) % (2 * L), m = u > L ? 2 * L - u : u, i = Math.min(L - 1, m | 0), k = m - i, [x1, z1] = ctr(...b.p[i]), [x2, z2] = ctr(...b.p[i + 1]); return [x1 + (x2 - x1) * k, z1 + (z2 - z1) * k, u > L ? Math.atan2(x1 - x2, z1 - z2) : Math.atan2(x2 - x1, z2 - z1)]; };
-    const home2 = () => { pair.x = sx + (both && !net.fake ? (me === 'h' ? -.13 : .13) : 0); pair.z = sz; };
-    const jb = $('#jump'), jbOld = jb.innerHTML; jb.innerHTML = '<span></span>'; jb.hidden = false; jumpReq = false; const lab = jb.firstChild;
-    const fN = d.round === 0 ? A.from : A.to; roam(Z0 + .3, Z0 + H * C0 - .3, net.fake ? 'تجربة: شايف كل شي. اجمع المفاتيح وروح عالباب' : both ? `ضوّك عند ${other} وضوّ${isHost() ? 'ها' : 'ه'} عندك! ${mf('دلّها', 'دلّيه')} و${mf('بتدلّك', 'بيدلّك')}. اجمعوا المفاتيح واطلعوا تنيناتكم` : walks ? mf(`معتم! ${other} معها الخريطة. امشي على حكيها: المفاتيح وبعدين الباب`, `معتم! ${other} معه الخريطة. امشي على حكيه: المفاتيح وبعدين الباب`) : mf(`الخريطة معك. دلّ ${other} عالمفاتيح وبعدين الباب، وجمّد الروبوتات إذا قرّبوا منها`, `الخريطة معك. دلّي ${other} عالمفاتيح وبعدين الباب، وجمّدي الروبوتات إذا قرّبوا منه`));
-    ctrl.xMax = -X0 - .3; ctrl.speed = 2.55; camTop = [CZ + 1.15, CZ + 1.15, 10.7]; if (walks) home2(); else { ctrl.on = false; showJoy(false); pair.x = X0 - .75; pair.z = CZ + 1.4; pair.th = Math.PI / 2; } if (!both || net.fake) { const wH = net.fake || d.round === 0; if (wH !== isHost()) { rem.x = rem.tx = sx; rem.z = rem.tz = sz; } else if (net.fake) { rem.x = rem.tx = X0 - .75; rem.z = rem.tz = CZ + 1.4; } } $('#kiss').hidden = true;
-    splash(d.fail ? 'مسكوكم الروبوتات' : `ممر ${d.round + 1} من 3`, d.fail ? 'ممر جديد' : both ? 'كل واحد ضوّه عند التاني' : `${fN} ${d.round ? 'بتمشي' : 'بيمشي'}`);
-    const need = d.keys.length, walkersN = net.fake || !both ? 1 : 2;
+    const rOpen = (i, j) => d.r[j * W + i] === '1', dOpen = (i, j) => d.d[j * W + i] === '1', open = (i, j, a, b) => a === 1 ? i < W - 1 && rOpen(i, j) : a === -1 ? i > 0 && rOpen(i - 1, j) : b === 1 ? j < H - 1 && dOpen(i, j) : j > 0 && dOpen(i, j - 1), [sx, sz] = ctr(0, H - 1), [ex, ez] = ctr(W - 1, 0);
+    let over = false, wt = 0, outAt = 0, fd = [0, -1], late = false; const got = new Set(), keyAt = [], outN = new Set(), owner = i => both && !net.fake ? (i % 2 ? 'g' : 'h') : null;
+    // floor, and one tile a cell that lights up where the lamp reaches
+    box(90, .04, 60, basic('#05060f'), 0, .0, CZ, g); box(W * C0 + .5, .05, H * C0 + .5, basic('#0c0e20'), 0, .03, CZ, g); const M4 = new THREE.Object3D(), tl = new THREE.InstancedMesh(new THREE.BoxGeometry(C0 - .05, .02, C0 - .05), basic('#ffffff'), W * H), lit = new Float32Array(W * H), cD = new THREE.Color(full ? '#1c2145' : '#0a0c1c'), cL = new THREE.Color(full ? '#1c2145' : '#5a5590'), cc = new THREE.Color(); tl.frustumCulled = false; g.add(tl);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = ctr(i, j); M4.position.set(x, .07, z); M4.scale.set(1, 1, 1); M4.rotation.set(0, 0, 0); M4.updateMatrix(); tl.setMatrixAt(j * W + i, M4.matrix); tl.setColorAt(j * W + i, cD); }
+    // walls, one instanced mesh; the ones out of the light sink into the floor. c: the cells a wall can be seen from
+    const wl = [], TH = .14, wall = (x, z, w, q, c, rim) => wl.push({ x, z, w, q, c, rim, k: full ? 1 : 0 });
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = ctr(i, j), n = j * W + i; if (i < W - 1 && !rOpen(i, j)) wall(x + C0 / 2, z, TH, C0 + TH, [n, n + 1]); if (j < H - 1 && !dOpen(i, j)) wall(x, z + C0 / 2, C0 + TH, TH, [n, n + W]); }
+    for (let j = 0; j < H; j++) for (const q of [0, 1]) wall(q ? -X0 : X0, ctr(0, j)[1], TH, C0 + TH, [j * W + q * (W - 1)]); for (let i = 0; i < W; i++) for (const q of [0, 1]) wall(ctr(i, 0)[0], Z0 + q * H * C0, C0 + TH, TH, [q * (H - 1) * W + i]);
+    const wm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toon('#8f9bff', { emissive: '#3b46c9', emissiveIntensity: .6 }), wl.length); wm.frustumCulled = false; g.add(wm);
+    const ring = (r, c, x, z, o = .9) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .05, 6, 26), basic(c, { transparent: true, opacity: o })); m.rotation.x = Math.PI / 2; m.position.set(x, .13, z); g.add(m); return m; };
+    ring(.45, '#ffffff', sx, sz, .5); const exG = new THREE.Group(); exG.position.set(ex, 0, ez); g.add(exG); const exR = ring(.5, '#ff5c6f', ex, ez), exL = glow('#ff5c6f', 2.6, 0, .6, 0, .6, exG); box(.7, .8, .1, basic('#262a48'), 0, .45, -.45, exG); const exB = box(.5, .6, .12, basic('#ff5c6f'), 0, .45, -.44, exG);
+    const KC = i => owner(i) === 'h' ? '#5fe6ff' : owner(i) === 'g' ? '#ff6fa8' : '#ffd34f';
+    const keysM = d.keys.map(([i, j], n) => { const [x, z] = ctr(i, j), G = new THREE.Group(); G.position.set(x, .5, z); g.add(G); const m = basic(KC(n)), o = new THREE.Mesh(new THREE.TorusGeometry(.17, .055, 6, 16), m); o.position.y = .14; G.add(o); box(.06, .36, .06, m, 0, -.14, 0, G); box(.15, .06, .06, m, .07, -.28, 0, G); glow(KC(n), full || (owner(n) && owner(n) !== me) ? 2.4 : 1.6, 0, 0, 0, .75, G); return { G, x, z, n: j * W + i }; });
+    const spots = [glow('#ffe2a8', 2.6, 0, 1, 0, .5, g), glow('#ff8fc8', 2.6, 0, 1, 0, .5, g)];      // the two of them stay findable in the dark
+    const seen = new Set(), look = () => {      // the cell underfoot, and the straight run ahead of it until a wall
+      seen.clear(); let [i, j] = cellOf(pair.x, pair.z); seen.add(j * W + i); for (let n = 0; n < SEE && open(i, j, fd[0], fd[1]); n++) { i += fd[0]; j += fd[1]; seen.add(j * W + i); } };
+    const jb = $('#jump'); jb.hidden = true; jumpReq = false; const need = d.keys.length, walkersN = net.fake || !both ? 1 : 2, near = both || !walks ? 0 : 1;
+    roam(Z0 + .3, Z0 + H * C0 - .3, net.fake ? 'تجربة: اجمع المفاتيح وروح عالباب' : both ? mf(`خد المفاتيح الزرقا، وهي الزهرية. إنت شايف مفاتيح ${other} من بعيد وهي شايفة مفاتيحك: دلّها ودلّك`, `خدي المفاتيح الزهرية، وهو الزرقا. إنتِ شايفة مفاتيح ${other} من بعيد وهو شايف مفاتيحك: دلّيه ودلّك`) : walks ? mf(`بتشوف بس اللي قدّامك. ${other} معها الخريطة: امشي على حكيها`, `بتشوفي بس اللي قدّامك. ${other} معه الخريطة: امشي على حكيه`) : mf(`الخريطة معك: دلّ ${other} عالمفاتيح وبعدين عالباب`, `الخريطة معك: دلّي ${other} عالمفاتيح وبعدين عالباب`));
+    ctrl.xMax = -X0 - .3; ctrl.speed = 3.3; const fit = Math.max(H * C0 * 1.32, W * C0 * .98 / Math.min(2.1, aspect)) + 1; camTop = walks && !net.fake ? [Z0 + 2.5, Z0 + H * C0 - 2.5, 9.6] : [CZ + .6, CZ + .6, fit]; camTop.fx = walks && !net.fake ? .9 : 0; camTop.flat = 1;
+    const P0 = both && !net.fake ? .22 : 0; if (walks) { pair.x = sx + (me === 'h' ? -P0 : P0); pair.z = sz; pair.th = pair.h = Math.PI; } else { ctrl.on = false; showJoy(false); pair.x = X0 - 1; pair.z = CZ + 1.4; pair.th = Math.PI / 2; } pair.y = 0;
+    { const ow = net.fake ? false : both || !walks; rem.x = rem.tx = ow ? sx + (me === 'h' ? P0 : -P0) : X0 - 1; rem.z = rem.tz = ow ? sz : CZ + 1.4; rem.y = rem.ty = 0; } $('#kiss').hidden = true; followCam(true);
+    splash(d.fail ? 'خلص الوقت' : `ممر ${d.round + 1} من 3`, d.fail ? 'ممر جديد' : both ? 'كل واحد بيدلّ التاني' : `${d.round === 0 ? A.from : A.to} ${d.round ? 'بتمشي' : 'بيمشي'}`);
+    const left = () => TIME - (hostNow() - d.t0) / 1000;
     return {
-      peek: () => ({ round: d.round, walks, full, both, got: [...got], keys: d.keys, W, H, rOpen, dOpen, ctr, cellOf, bots: bots.map(b => ({ x: b.x, z: b.z, on: full || b.G.visible })), left, lives, frozen: frozen(hostNow()), out: outN.has(me), need, exit: [W - 1, 0] }),
+      peek: () => ({ round: d.round, walks, full, both, got: [...got], keys: d.keys, owner: d.keys.map((_, i) => owner(i)), W, H, rOpen, dOpen, ctr, cellOf, left: left(), out: outN.has(me), need, exit: [W - 1, 0], seen: [...seen] }),
       ghost: true,
       apply(e) {
         if (over) return;
-        if (e.k === 'key') { if (got.has(e.i)) return; got.add(e.i); const k = keysM[e.i]; k.G.visible = false; pop('مفتاح!', k.x, 1.2, k.z, '#ffd76a'); chime(); if (got.size >= need) { sfx.open(); exR.material.color.set('#7dff9a'); exL.material.color.set('#7dff9a'); exB.material.color.set('#7dff9a'); splash('انفتح الباب', 'عالمخرج!'); } }
-        else if (e.k === 'frz') { if (left <= 0 || frz.some(t => Math.abs(e.t - t) < FRZ)) return; left--; frz.push(e.t); tone(1200, 300, .4, 'triangle', .1); hiss(5000, 1500, .4, .06); pop('جمّدهم!', 0, 1.5, CZ, '#9fe8ff'); }
-        else if (e.k === 'hit') { lives--; flashFail(); pop('−♥', e.x, 1.4, e.z, '#ff5c6f'); if (e.w === me) { home2(); busy = .6; } if (lives <= 0 && isHost()) { over = true; hostBegin('maze', d.round, true); } }
+        if (e.k === 'key') { if (got.has(e.i)) return; got.add(e.i); const k = keysM[e.i]; k.G.visible = false; pop('مفتاح!', k.x, 1.2, k.z, '#ffd76a'); chime(); if (got.size >= need) { sfx.open(); for (const m of [exR, exL, exB]) m.material.color.set('#7dff9a'); splash('انفتح الباب', 'عالمخرج!'); } }
         else if (e.k === 'out') { outN.add(e.w); chime(); if (e.w === me) { ctrl.on = false; showJoy(false); } if (outN.size >= walkersN && isHost()) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'maze', g: d.gen }); else hostBegin('maze', d.round + 1); } }
       },
       update(dt) {
-        const now = hostNow(), T = Tm(now), fr = frozen(now); wt += dt; busy -= dt;
+        const now = hostNow(), L = left(); wt += dt;
         if (walks && !outN.has(me)) {      // slide along the walls
-          for (let n = 0; n < 2; n++) for (const q of wl) { const dx = pair.x - q.x, dz = pair.z - q.z, hw = q.w / 2, hd = q.q / 2; if (Math.abs(dx) > hw + .23 || Math.abs(dz) > hd + .23) continue; const nx = clamp(dx, -hw, hw), nz = clamp(dz, -hd, hd), ax = dx - nx, az = dz - nz, l = Math.hypot(ax, az); if (l >= .23) continue; if (l > .001) { pair.x = q.x + nx + ax / l * .23; pair.z = q.z + nz + az / l * .23; } else if (hw - Math.abs(dx) < hd - Math.abs(dz)) pair.x = q.x + Math.sign(dx || 1) * (hw + .23); else pair.z = q.z + Math.sign(dz || 1) * (hd + .23); }
-        } else if (!walks) { pair.x = X0 - .75; pair.z = CZ + 1.4; }
-        const W1 = walks ? pair : rem, L1 = both && !net.fake ? rem : W1, vis = (x, z) => full ? 1 : clamp((RAD - Math.hypot(x - L1.x, z - L1.z)) / (.45 * C0) + .5, 0, 1); lamp2.position.x = L1.x; lamp2.position.z = L1.z;
-        wl.forEach((q, i) => { const nx = clamp(L1.x - q.x, -q.w / 2, q.w / 2), nz = clamp(L1.z - q.z, -q.q / 2, q.q / 2), t = q.rim ? 1 : vis(q.x + nx, q.z + nz); q.k += (t - q.k) * Math.min(1, dt * 9); const hh = q.rim ? .3 : .02 + .5 * q.k; M4.position.set(q.x, .06 + hh / 2, q.z); M4.scale.set(q.k < .03 && !q.rim ? 0 : q.w, hh, q.k < .03 && !q.rim ? 0 : q.q); M4.updateMatrix(); wm.setMatrixAt(i, M4.matrix); }); wm.instanceMatrix.needsUpdate = true;
-        keysM.forEach((k, i) => { if (got.has(i)) return; k.G.visible = vis(k.x, k.z) > .3; k.G.rotation.y = wt * 2; k.G.position.y = .42 + Math.sin(wt * 3 + i) * .05; });
-        exG.visible = exR.visible = vis(ex, ez) > .3; exR.scale.setScalar(1 + (got.size >= need ? Math.sin(wt * 6) * .12 : 0));
-        for (const b of bots) { const [x, z, ry] = botAt(b.b, T); b.x = x; b.z = z; b.G.position.set(x, 0, z); b.G.rotation.y = ry; b.G.visible = vis(x, z) > .25; const c = fr ? '#8fd8ff' : '#ff3b4f'; b.eye.material.color.set(c); b.gl.material.color.set(c); b.gl.material.opacity = fr ? .9 : .55 + Math.sin(wt * 7) * .2; }
-        if (net.fake && left > 0 && !fr && bots.some(b => Math.hypot(b.x - pair.x, b.z - pair.z) < 1.05)) ev('frz', { t: now });      // the stand-in partner minds the freeze button
-        if (jumpReq) { jumpReq = false; if (left > 0 && !fr && (full || both)) ev('frz', { t: now }); }
+          for (let n = 0; n < 2; n++) for (const q of wl) { const dx = pair.x - q.x, dz = pair.z - q.z, hw = q.w / 2, hd = q.q / 2, R1 = .27; if (Math.abs(dx) > hw + R1 || Math.abs(dz) > hd + R1) continue; const nx = clamp(dx, -hw, hw), nz = clamp(dz, -hd, hd), ax = dx - nx, az = dz - nz, l = Math.hypot(ax, az); if (l >= R1) continue; if (l > .001) { pair.x = q.x + nx + ax / l * R1; pair.z = q.z + nz + az / l * R1; } else if (hw - Math.abs(dx) < hd - Math.abs(dz)) pair.x = q.x + Math.sign(dx || 1) * (hw + R1); else pair.z = q.z + Math.sign(dz || 1) * (hd + R1); }
+          const s = Math.sin(pair.th), c = Math.cos(pair.th); if (Math.abs(s) > Math.abs(c) + .15) fd = [Math.sign(s), 0]; else if (Math.abs(c) > Math.abs(s) + .15) fd = [0, Math.sign(c)]; look();
+        } else if (!walks) { pair.x = X0 - 1; pair.z = CZ + 1.4; }
+        const k9 = Math.min(1, dt * 10); let ch = false; if (!full) for (let n = 0; n < W * H; n++) { const t = seen.has(n) ? 1 : 0; if (Math.abs(t - lit[n]) < .004) continue; lit[n] += (t - lit[n]) * k9; tl.setColorAt(n, cc.copy(cD).lerp(cL, lit[n])); ch = true; } if (ch) tl.instanceColor.needsUpdate = true;
+        if (!full || wt < .3) { wl.forEach((q, i) => { const t = full || q.c.some(n => seen.has(n)) ? 1 : 0; q.k += (t - q.k) * k9; const v = q.k > .03, hh = .02 + .62 * q.k; M4.position.set(q.x, .06 + hh / 2, q.z); M4.scale.set(v ? q.w : 0, hh, v ? q.q : 0); M4.updateMatrix(); wm.setMatrixAt(i, M4.matrix); }); wm.instanceMatrix.needsUpdate = true; }
+        keysM.forEach((k, i) => { if (got.has(i)) return; k.G.visible = full || seen.has(k.n) || (owner(i) != null && owner(i) !== me); k.G.rotation.y = wt * 2; k.G.position.y = .5 + Math.sin(wt * 3 + i) * .06; });
+        exG.visible = exR.visible = full || seen.has(W - 1) || (both && got.size >= need); exR.scale.setScalar(1 + (got.size >= need ? Math.sin(wt * 6) * .12 : 0));
+        spots[0].position.set(pair.x, .9, pair.z); spots[1].position.set(rem.x, .9, rem.z); spots[0].material.color.set(me === 'h' ? '#5fe6ff' : '#ff6fa8'); spots[1].material.color.set(me === 'h' ? '#ff6fa8' : '#5fe6ff'); jumpReq = false;
         if (walks && !outN.has(me) && !over) {
-          keysM.forEach((k, i) => { if (!got.has(i) && now >= (keyAt[i] || 0) && Math.hypot(k.x - pair.x, k.z - pair.z) < .42) { keyAt[i] = now + 1500; ev('key', { i }); } });
-          if (now >= outAt && got.size >= need && Math.hypot(ex - pair.x, ez - pair.z) < .42) { outAt = now + 1500; ev('out', { w: me }); if (over) return; }
-          if (busy <= 0 && !fr && bots.some(b => Math.hypot(b.x - pair.x, b.z - pair.z) < .46)) { busy = 1.5; ev('hit', { w: me, x: +pair.x.toFixed(2), z: +pair.z.toFixed(2) }); if (over) return; }
+          keysM.forEach((k, i) => { if (!got.has(i) && (owner(i) == null || owner(i) === me) && now >= (keyAt[i] || 0) && Math.hypot(k.x - pair.x, k.z - pair.z) < .6) { keyAt[i] = now + 1500; ev('key', { i }); } });
+          if (now >= outAt && got.size >= need && Math.hypot(ex - pair.x, ez - pair.z) < .6) { outAt = now + 1500; ev('out', { w: me }); if (over) return; }
         }
-        rec -= dt; const can = full || both; jb.style.opacity = can && left > 0 && !fr ? 1 : .4; const tx = can ? `${mf('جمّد', 'جمّدي')} ${left}` : '…'; if (lab.textContent !== tx) lab.textContent = tx; jb.hidden = !can;
-        pill(`ممر ${d.round + 1}/3  ·  مفاتيح ${got.size}/${need}  ·  ${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(LIVES - Math.max(0, lives))}` + (fr ? '  ·  مجمّدين' : ''));
+        pill(`ممر ${d.round + 1}/3  ·  مفاتيح ${got.size}/${need}  ·  ${Math.max(0, Math.ceil(L))} ث`);
+        if (isHost() && !over && !late && L <= 0) { late = over = true; hostBegin('maze', d.round, true); }
       },
-      cleanup() { camTop = 0; ctrl.xMax = 2.6; ctrl.speed = 3.5; pair.x = clamp(pair.x, -2.6, 2.6); jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; scene.remove(g); }
+      cleanup() { camTop = 0; ctrl.xMax = 2.6; ctrl.speed = 3.5; jumpReq = false; scene.remove(g); backToWalk(-96.5); }
     };
   },
   // the last floors: a short sky parkour from where the lift stops up to the rooftop where she is held. A flag after each stage is a checkpoint, and the bridge after a flag opens only when both have reached it. A fall costs nothing but the walk back from the last flag
@@ -2460,7 +2510,7 @@ async function lobby() {
       const code = useBC ? 'local' : fixed ? q.get('malek') : okCode(q.get('room')) ? q.get('room') : okCode(stored()) ? stored() : 'tk' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
       if (!useBC) { try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} if (!fixed) { q.set('room', code); history.replaceState(null, '', location.pathname + '?' + q); } }
       let chosen = null, joined, seen = false; const herHere = () => { if (seen || !extra.isConnected) return; seen = true; st.textContent = `وصلت ${A.to}! عم نوصلكم ببعض…`; }, inRoom = new Promise(res => joined = res), hello = tx => tx({ t: 'hello', now: Date.now() });
-      const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOL }); joined(); };
+      const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOLG }); joined(); };
       if (useBC) { const bc = new BroadcastChannel('trip-' + (BOT ? parent.__id : code)), tx = o => bc.postMessage(o); bc.onmessage = e => onData(e.data); net.tx = tx; net.onHi = () => { net.onHi = null; hello(tx); take(bc, tx); }; }
       else {
         const viaPeer = lib.then(async () => {
@@ -2488,15 +2538,14 @@ async function lobby() {
       const hello = new Promise(res => net.onHello = res);
       if (useBC) { const bc = new BroadcastChannel('trip-' + (BOT ? parent.__id : join)); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
       else {      // she decides which way they talk: straight to his phone if that opens, and through the relay when he is there but it does not. She keeps knocking for as long as the page is open
-        let got = false, viaRelay = false, here = 0, first = 0, none = false; const t0 = Date.now(), him2 = h('<div class="row"><button class="btn ghost"></button></div>'); hello.then(() => got = true);
-        him2.firstChild.textContent = `أنا ${A.from}، افتحها من عندي`; him2.firstChild.addEventListener('click', () => location.replace(location.pathname + (q.has('malak') ? '?malek=' : '?room=') + join));      // he tapped the link he had sent to her
+        let got = false, viaRelay = false, here = 0, first = 0, none = false; const t0 = Date.now(); hello.then(() => got = true);
         net.onPeerErr = e => { if (e.type === 'peer-unavailable') none = true; };
         relayLink(join, 'g').then(L => { relay = L; if (got) { L.stop(); relay = null; return; }
           L.on = d => { if (d.t === 'here') { if (Date.now() - here > 6000) { first = Date.now(); none = true; } here = Date.now(); }      /* he has just turned up: drop the try that was sent into an empty room and knock afresh */
             else if (d.t === 'gone') { if (net.tx === L.tx) lost(); }
             else if (viaRelay) { if (d.t === 'hello' && !net.tx) net.tx = L.tx; if (net.tx === L.tx) rx(d); } };
           const knock = () => { if (got) return; if (!viaRelay && first && Date.now() - first > 7000 && Date.now() - here < 5000) viaRelay = true; L.tx({ t: viaRelay ? 'pick' : 'hi' }); setTimeout(knock, 1500); }; knock(); }).catch(() => {});
-        const say2 = () => { if (got) return; const there = Date.now() - here < 6000; st.textContent = there ? `${A.from} فاتح، عم نوصلكم ببعض…` : Date.now() - t0 < 5000 ? `عم نتصل بـ ${A.from}…` : `بانتظار ${A.from} يفتح اللعبة…`; if (!there && Date.now() - t0 > 5000) { if (!him2.isConnected) extra.append(him2); } else him2.remove(); setTimeout(say2, 500); }; say2();
+        const say2 = () => { if (got) return; const there = Date.now() - here < 6000; st.textContent = there ? `${A.from} فاتح، عم نوصلكم ببعض…` : Date.now() - t0 < 5000 ? `عم نتصل بـ ${A.from}…` : `بانتظار ${A.from} يفتح اللعبة…`; setTimeout(say2, 500); }; say2();
         (async () => {
           await lib.catch(() => {}); if (!window.Peer) return;
           while (!got && !viaRelay) {
@@ -2803,7 +2852,7 @@ async function run() {
   }
   if (q.has('try')) { q.delete('try'); if (location.pathname.endsWith('dev.html')) q.set('p', 'dev.html'); location.replace('bot.html?' + q); return; }      // ?try : the whole game alone, with the bot
   await lobby();
-  if (BOT) { const s = document.createElement('script'); s.src = 'bot.js?v=5'; document.body.append(s); }
+  if (BOT) { const s = document.createElement('script'); s.src = 'bot6.js?v=1'; document.body.append(s); }
   if (net.on) {      // two players online: every leg has a challenge they solve together
     if (!isHost()) { const j = $('#jump'); j.innerHTML = j.innerHTML.replace('نط', 'نطّي'); }
     if (isHost()) $('#adm').hidden = false;
@@ -2815,8 +2864,8 @@ async function run() {
       objective('خلصت!'); $('#objective').style.visibility = 'visible'; return;
     }
     const sv = await resumeGate(); skyWorld(false);
-    if (!sv.s && !sv.n) { await intro(); await travel(); }
-    else { document.body.classList.remove('blur'); backToWalk([0, Z_CAFE, Z_FLOWER, -87, -96, -96.5, -96.5, -96.5][sv.s]); kept = Math.min(3, sv.s); resumeCp = sv.cp || 0; drinkName = sv.dn || drinkName; armSound(); }
+    if (!sv.s && !sv.n && !sv.d) { await intro(); await travel(); }
+    else { document.body.classList.remove('blur'); backToWalk(sv.z != null ? sv.z : [0, Z_CAFE, Z_FLOWER, -87, -96, -96.5, -96.5, -96.5, -96.5][sv.s]); kept = Math.min(3, sv.s); resumeCp = sv.cp || 0; drinkName = sv.dn || drinkName; armSound(); }
     $('#hud').hidden = false; $('#tagA').hidden = $('#tagB').hidden = false; setKeeps();
     $('#hint').textContent = mf('اسحب الدائرة لتمشي', 'اسحبي الدائرة لتمشي'); $('#hint').hidden = false; setTimeout(() => $('#hint').style.opacity = 0, 6000);
     // inside a part, every finished game is remembered too: a dropped line never costs more than the game being played
@@ -2835,7 +2884,7 @@ async function run() {
     if (sv.s < 5) { await walkTo(-96.5, 0, 'انفتحت البوابة! بس في درون حراسة واقف قدّام المصعد', 6); await challenge('guard'); saveGame({ s: 5 }); }      // the rally against the guard drone
     if (sv.s < 6) { sec(5); await part(async () => { await say('', 'المصعد بلا كهربا! القاطع بآخر ممر الصيانة… بس الممر معتم وفيه روبوتات حراسة.', 'يلا ندخل'); await challenge('maze'); }); await challenge('tilt'); saveGame({ s: 6 }); }      // power the lift
     if (sv.s < 7) { await liftScene(); await challenge('sky'); saveGame({ s: 7 }); }      // it stops half way: the last floors are the platforms
-    await roofScene(); splash('القفص مقفول', 'أربع أقفال'); await challenge('lock');      // the talk-it-out lock on the cage
+    if (sv.s < 8) { await roofScene(); splash('القفص مقفول', 'أربع أقفال'); await challenge('lock'); saveGame({ s: 8 }); } else await roofScene();      // the talk-it-out lock on the cage
     await rescueScene(); await finale(GOAL); saveGame(null);      /* kept until the very end, so a dropped line during the wedding does not send them back to the start */
     return;
   }
@@ -2906,7 +2955,8 @@ function step(now) {
   dayT += (clamp((Z_START - pair.z) / (Z_START - Z_CROSS), 0, 1) - dayT) * Math.min(1, dt * 1.5); applyDay(dayT);
 
   overhead.visible = !camTop;
-  if (camMode === 'follow' && camTop) { const pf = portrait(), wd = aspect > 1.6 && camTop[1] - camTop[0] > 1, cz = clamp(pair.z, camTop[0], camTop[1] + (wd ? 3.5 : 0)); camPos.set(pair.x * .25, pf ? 19 : wd ? 10.6 : aspect > 1.6 && camTop[2] ? camTop[2] : 14.6, cz + (pf ? 9 : wd ? 4.6 : aspect > 1.6 && camTop[2] ? camTop[2] * .5 : 7.5)); camLook.set(pair.x * .25, 0, cz + (wd ? -1 : .4)); }   // on a wide phone the camera comes down and follows; a court that must fit whole (range 0) keeps the high view   // looking down on the road, for the street game
+  if (camMode === 'follow' && camTop && camTop.flat) { const cz = clamp(pair.z, camTop[0], camTop[1]); camPos.set(pair.x * camTop.fx, camTop[2], cz + camTop[2] * .34); camLook.set(pair.x * camTop.fx, 0, cz - .1); }      // the maze: high over the whole map, or low over the one who walks
+  else if (camMode === 'follow' && camTop) { const pf = portrait(), wd = aspect > 1.6 && camTop[1] - camTop[0] > 1, cz = clamp(pair.z, camTop[0], camTop[1] + (wd ? 3.5 : 0)); camPos.set(pair.x * .25, pf ? 19 : wd ? 10.6 : aspect > 1.6 && camTop[2] ? camTop[2] : 14.6, cz + (pf ? 9 : wd ? 4.6 : aspect > 1.6 && camTop[2] ? camTop[2] * .5 : 7.5)); camLook.set(pair.x * .25, 0, cz + (wd ? -1 : .4)); }   // on a wide phone the camera comes down and follows; a court that must fit whole (range 0) keeps the high view   // looking down on the road, for the street game
   else if (camMode === 'follow') { const pf = portrait(), hi = camYK === 1 ? 1 : 0; camPos.set(pair.x * (hi ? .85 : .55), (pf ? 4.1 : 3.3) + hi * 1.5 + pair.y * camYK, pair.z + (pf ? 8.8 : 7) + hi * .8); camLook.set(pair.x * (hi ? .95 : .8), 1.6 - hi * .9 + pair.y * camYK, pair.z - 3 - hi); }
   else if (camMode === 'intro') { camPos.set(Math.sin(time * .15) * 1.4, 5 + Math.sin(time * .2) * .4, 15); camLook.set(0, 4.5, -30); }
   const k = snapCam ? 1 : 1 - Math.exp(-dt * camK); snapCam = false;
@@ -2928,7 +2978,7 @@ function step(now) {
     f.geo.attributes.position.needsUpdate = true; f.mat.opacity = Math.max(0, 1 - (f.age / f.life) ** 2);
   }
   scrT -= dt; if (scrT <= 0 && pair.z < -36) { drawScreens(time); scrT = .08; }
-  tickSound();
+  tickSound(); tickMix(dt);
   tagAt(tagA, him, 2.02 + him.body.position.y); tagAt(tagB, her, 1.94 + her.body.position.y);
 
   for (const P of [him, her, npc, rival]) {      // soft shadow under each character (shows where a jump will land)

@@ -26,7 +26,7 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
 (() => {
   const q = new URLSearchParams(location.search), page = q.get('p') === 'dev.html' ? 'dev.html' : './', F = {}, b = document.getElementById('sw'), hit = document.getElementById('hit');
   window.__me = 'h'; window.__id = Math.random().toString(36).slice(2);      // its own private line, so two open tabs never mix
-  for (const [k, s] of [['h', '?bot=h'], ['g', '?bot=g&join=local']]) { const f = F[k] = document.createElement('iframe'); f.allow = 'autoplay; screen-wake-lock; fullscreen'; f.src = page + s + '&r=' + Date.now().toString(36) + (      /* always the newest version */ q.has('only') ? '&only=' + encodeURIComponent(q.get('only')) : ''); document.body.appendChild(f); }
+  for (const [k, s] of [['h', '?bot=h'], ['g', '?bot=g&join=local']]) { const f = F[k] = document.createElement('iframe'); f.allow = 'autoplay; screen-wake-lock; fullscreen'; f.src = page + s + '&r=' + Date.now().toString(36) + (      /* always the newest version */ q.has('only') ? '&only=' + encodeURIComponent(q.get('only')) : '') + (q.has('jump') ? '&jump=' + encodeURIComponent(q.get('jump')) : ''); document.body.appendChild(f); }
   let own = null, at = '', drag = null;
   // where the small screen sits: clear of what each game needs, until he drags it somewhere himself
   const place = () => {
@@ -34,7 +34,7 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
     const W = innerWidth, H = innerHeight, f = F[window.__me === 'h' ? 'g' : 'h'], r = F[window.__me].getBoundingClientRect(); let id = '';
     try { const c = F[window.__me].contentWindow.__trip.chal; id = c ? c.id : ''; } catch (e) {}
     const s = Math.min(.26, (W > H ? 92 : 190) / H) * (id === 'lock' ? .8 : 1), w = r.width * s, h = r.height * s; let x = r.left + 72, y = 62;
-    if (id === 'taiko') { x = W / 2 - w / 2; y = H - h - 8; } else if (id === 'ramen' || id === 'simon') x = r.right - w - 14; else if (id === 'lock') { x = r.left + 6; y = H - h - 6; }
+    if (id === 'taiko') { x = W / 2 - w / 2; y = H - h - 8; } else if (id === 'simon' || (id === 'ramen' && window.__me === 'g')) x = r.right - w - 14; else if (id === 'lock') { x = r.left + 6; y = H - h - 6; }
     else if (!id && W > H) try { const D = F[window.__me].contentDocument; if (D.querySelector('#cards > *')) { x = r.left + 6; y = H - h - 6; } } catch (e) {}      // a card is up: out of its way
     if (own) { x = own.x * W; y = own.y * H; }
     x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(4, Math.min(H - h - 4, y));
@@ -47,7 +47,8 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
     try { F[window.__me].contentWindow.focus(); } catch (e) {} place();
   };
   window.__sw = () => { window.__me = window.__me === 'h' ? 'g' : 'h'; try { F.h.contentWindow.dispatchEvent(new Event('click')); } catch (e) {} show(); };      // the sound always comes from his copy: wake it with this tap
-  window.__end = () => { q.delete('p'); q.delete('only'); const s = q.toString(); location.assign(page + (s ? '?' + s : '')); };
+  window.__jump = v => { q.set('jump', v); q.delete('only'); location.replace(location.pathname + '?' + q); };      // he picked a stage from his panel
+  window.__end = () => { q.delete('p'); q.delete('only'); q.delete('jump'); const s = q.toString(); location.assign(page + (s ? '?' + s : '')); };
   hit.addEventListener('pointerdown', e => { const r = hit.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false }; try { hit.setPointerCapture(e.pointerId); } catch (x) {} });
   hit.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) drag.moved = true; if (drag.moved) { own = { x: (e.clientX - drag.dx) / innerWidth, y: (e.clientY - drag.dy) / innerHeight }; place(); } });
   hit.addEventListener('click', () => { const m = drag && drag.moved; drag = null; if (!m) window.__sw(); });
