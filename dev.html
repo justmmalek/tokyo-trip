@@ -2159,13 +2159,16 @@ async function relayLink(code, me) {
   await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js');
   const enc = new TextEncoder(), dec = new TextDecoder(), sha = s => crypto.subtle.digest('SHA-256', enc.encode(s));
   const top = 'tt/' + [...new Uint8Array(await sha('room|' + code))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''), key = await crypto.subtle.importKey('raw', await sha('key|' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
-  const cl = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 1500, connectTimeout: 8000, keepalive: 20 }), L = { on: null, stop: () => cl.end(true), wake: () => cl.reconnect() };
+  let cl = null, up; const ready = new Promise(res => up = res), L = { on: null, stop: () => cl.end(true) };
   let out = Promise.resolve(), inn = Promise.resolve();      // one after the other, so nothing overtakes anything
   L.tx = o => { out = out.then(async () => { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(o)))), b = new Uint8Array(12 + ct.length); b.set(iv); b.set(ct, 12); cl.publish(top + '/' + me, b); }).catch(() => {}); };
-  cl.on('message', (_, m) => { const b = new Uint8Array(m); inn = inn.then(async () => { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); if (L.on) L.on(o); }).catch(() => {}); });
-  cl.on('error', () => {});
-  await new Promise(res => cl.on('connect', () => cl.subscribe(top + '/' + (me === 'h' ? 'g' : 'h'), () => res())));
-  return L;
+  const got = (_, m) => { const b = new Uint8Array(m); inn = inn.then(async () => { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); if (L.on) L.on(o); }).catch(() => {}); };
+  L.wake = () => {      // a line that slept is not to be trusted: always a new one
+    if (cl) { cl.off('message', got); cl.end(true); }
+    const c = cl = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 1500, connectTimeout: 8000, keepalive: 20 });
+    c.on('message', got); c.on('error', () => {}); c.on('connect', () => c.subscribe(top + '/' + (me === 'h' ? 'g' : 'h'), () => up()));
+  };
+  L.wake(); await ready; return L;
 }
 async function lobby() {
   const q = new URLSearchParams(location.search), join = q.get('join'), useBC = q.has('bc'), okCode = c => /^tk[a-z0-9]{6,10}$/.test(c || ''), stored = () => { try { return localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { return ''; } };
