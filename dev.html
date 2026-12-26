@@ -2539,7 +2539,7 @@ async function intro() {
   await gate('yes', clicked(yes)); await unmount(inv);
 }
 async function travel() {
-  const tr = $('#travel'), path = $('#tpath'), plane = $('#tplane'), love = $('#tlove'), len = path.getTotalLength(); love.textContent = C.travelLove || ''; love.style.opacity = 0;
+  const tr = $('#travel'), path = $('#tpath'), plane = $('#tplane'), love = $('#tlove'), len = path.getTotalLength(); love.textContent = C.travelLove || ''; love.style.opacity = 0; { const p = path.getPointAtLength(0), q = path.getPointAtLength(2); plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 57.3 + 180})`); }
   tr.querySelector('.line').textContent = C.travelLine; tr.hidden = false; await wait(30); tr.classList.add('on'); await wait(700);
   document.body.classList.remove('blur'); backToWalk(Z_START);
   await tween(3.6, k => { const p = path.getPointAtLength(len * k), q = path.getPointAtLength(Math.min(len, len * k + 2)); plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 57.3 + 180})`); love.style.opacity = clamp((k - .2) / .3, 0, 1); });      // the word comes up as the plane crosses the middle

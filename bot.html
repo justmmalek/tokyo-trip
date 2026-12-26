@@ -30,10 +30,12 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
   let own = null, at = '', drag = null;
   // where the small screen sits: clear of what each game needs, until he drags it somewhere himself
   const place = () => {
+    let pn = null; try { pn = F[window.__me].contentDocument.getElementById('admP'); } catch (e) {} const open = !!pn && !pn.hidden; b.style.display = open ? 'none' : ''; hit.style.visibility = open ? 'hidden' : ''; F[window.__me === 'h' ? 'g' : 'h'].style.visibility = open ? 'hidden' : ''; F[window.__me].style.visibility = ''; if (open) { at = ''; return; }      // his panel is open: nothing on top of it
     const W = innerWidth, H = innerHeight, f = F[window.__me === 'h' ? 'g' : 'h'], r = F[window.__me].getBoundingClientRect(); let id = '';
     try { const c = F[window.__me].contentWindow.__trip.chal; id = c ? c.id : ''; } catch (e) {}
     const s = Math.min(.26, (W > H ? 92 : 190) / H) * (id === 'lock' ? .8 : 1), w = r.width * s, h = r.height * s; let x = r.left + 72, y = 62;
     if (id === 'taiko') { x = W / 2 - w / 2; y = H - h - 8; } else if (id === 'ramen' || id === 'simon') x = r.right - w - 14; else if (id === 'lock') { x = r.left + 6; y = H - h - 6; }
+    else if (!id && W > H) try { const D = F[window.__me].contentDocument; if (D.querySelector('#cards > *')) { x = r.left + 6; y = H - h - 6; } } catch (e) {}      // a card is up: out of its way
     if (own) { x = own.x * W; y = own.y * H; }
     x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(4, Math.min(H - h - 4, y));
     const key = [window.__me, x, y, w, h, r.left].join(); if (key === at) return; at = key;
@@ -50,7 +52,7 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
   hit.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) drag.moved = true; if (drag.moved) { own = { x: (e.clientX - drag.dx) / innerWidth, y: (e.clientY - drag.dy) / innerHeight }; place(); } });
   hit.addEventListener('click', () => { const m = drag && drag.moved; drag = null; if (!m) window.__sw(); });
   hit.addEventListener('pointercancel', () => { drag = null; });
-  b.addEventListener('click', window.__sw); setInterval(place, 400); addEventListener('resize', place); show();
+  b.addEventListener('click', window.__sw); setInterval(place, 150); addEventListener('resize', place); show();
 })();
 </script>
 </body>
