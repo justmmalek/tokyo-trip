@@ -1348,7 +1348,7 @@ function winChal() {
 // what each game asks of the two of them: shown on a card before it starts, and it starts once both have tapped ready
 const HOW = id => ({
   thread: ['الخيط الأحمر', '~بيقولوا إنه في خيط أحمر بيربط كل تنين مكتوبين لبعض.', 'وقفوا واحد من كل جهة من الفانوس وثبّتوا لحد ما يضوّي ويطير.', 'الخط الأحمر عالأرض طريق المقص، والخيط بيصفرّ لما يقرّب.', `ابعدوا الخيط عن المقصّات: بيتحمّل ${DIFF > 1 ? 'قصّتين' : (DIFF < 1 ? 4 : 3) + ' قصّات'} بس.`],
-  claw: ['ماكينة الألعاب', `${A.from}: الخط الأزرق، يمين وشمال. ${A.to}: الخط الزهري، قدّام وورا.`, 'واحد منكم بس شايف أي دبدوب مطلوب: احكوا لبعض.', 'وقّفوا الملقط فوقه واكبسوا «نزّل» تنيناتكم بنفس اللحظة.', `معكم ${DIFF < 1 ? 13 : DIFF > 1 ? 8 : 10} محاولات لـ5 دباديب. الدبدوب بيتحرّك: نزّلوا قبله بشوي.`, 'الكرة الشوكية بتاكل محاولتين.'],
+  claw: ['ماكينة الألعاب', `${A.from}: الخط الأزرق، يمين وشمال. ${A.to}: الخط الزهري، قدّام وورا.`, 'واحد منكم بس شايف أي دبدوب مطلوب: احكوا لبعض.', 'وقّفوا الملقط فوقه واكبسوا «نزّل» تنيناتكم بنفس اللحظة.', `معكم ${DIFF < 1 ? 13 : DIFF > 1 ? 8 : 10} محاولات لـ5 دباديب. لما تخضرّ الدائرة اكبسوا فوراً.`, 'الكرة الشوكية بتاكل محاولتين.'],
   simon: ['ترتيب الألوان', `${A.to}: احفظي الترتيب واحكيه.`, `${A.from}: وقف عاللون واكبس «دوس».`, 'من الجولة التانية البلاطات بتتبدّل وبتطفي: احفظ أماكنها.'],
   stars: ['سباق النجوم', `~${C.rival} بيقول إنه هو اللي بيجيب النجوم.`, 'احملوا النجمة سوا لسلّتكم الزهرية.', 'حاصروه من الجهتين لتوقع نجمته.', 'إذا ما لقى نجمة بيجي يخبط نجمتكم: اهربوا منه.', `5 نجوم قبل ما يجمع ${LIM()}.`],
   cars: ['قطع الشارع', 'نطّوا حارة حارة لقدّام، 4 شوارع.', 'الرصيف الأخضر نقطة حفظ: اللي بيوصله أول بيسحب التاني.', 'صدمة وحدة بترجّعكم تنيناتكم لآخر رصيف.'],
@@ -1823,11 +1823,11 @@ const DEFS = {
     const crane = new THREE.Group(); g.add(crane); cyl(.03, .03, 3, basic('#cfd6ff'), 0, 3.7, 0, crane, 6); glow('#ffffff', 1.4, 0, 2.2, 0, .6, crane);
     for (let k = 0; k < 3; k++) { const f = box(.05, .5, .05, basic('#cfd6ff'), Math.cos(k * 2.094) * .2, 1.95, Math.sin(k * 2.094) * .2, crane); f.rotation.z = Math.cos(k * 2.094) * .5; f.rotation.x = -Math.sin(k * 2.094) * .5; }
     const mark = new THREE.Mesh(new THREE.TorusGeometry(.44, .06, 8, 24), basic('#ffd76a')); mark.rotation.x = Math.PI / 2; g.add(mark); const arrow = new THREE.Mesh(new THREE.ConeGeometry(.17, .36, 10), basic('#ffd76a')); arrow.rotation.x = Math.PI; g.add(arrow);      // the wanted plush: only the one whose turn it is to see it gets these
-    let coins = d.coins, n = 0, over = false, phase = 'aim', land = 0, dX = 0, dZ = 0, judged = false, rise = 0, held = -1, fz = ZC, fx2 = 0, bT = 0, bErr = 0, kS = 1, base = 0, tAt = 0;
-    const rdy = { h: 0, g: 0 }, WIN = 900 / DIFF, DROP = 420, RISE = .5, SPD = .64, GRAB = .56, swap = net.fake && TRYG, jb = $('#jump'), jbOld = jb.innerHTML, other = isHost() ? A.to : A.from, me = ME(), oth = me === 'h' ? 'g' : 'h', mine = swap ? 'g' : me;      /* ?as=g with the stand-in: he plays her side and the stand-in plays his */
-    const Tof = ms => base + ((ms - d.t0) / 1000 * DIFF * SPD - tAt) * kS, at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
+    let coins = d.coins, n = 0, over = false, phase = 'aim', land = 0, dX = 0, dZ = 0, judged = false, rise = 0, held = -1, fz = ZC, fx2 = 0, bT = 0, bErr = 0, kS = 1, base = 0, tAt = 0, frzT = 0;
+    const rdy = { h: 0, g: 0 }, WIN = 900 / DIFF, DROP = 420, RISE = .5, SPD = .7, GRAB = .5, swap = net.fake && TRYG, jb = $('#jump'), jbOld = jb.innerHTML, other = isHost() ? A.to : A.from, me = ME(), oth = me === 'h' ? 'g' : 'h', mine = swap ? 'g' : me;      /* ?as=g with the stand-in: he plays her side and the stand-in plays his */
+    const tn = ms => (ms - d.t0) / 1000 * DIFF * SPD, Tof = ms => base + (tn(ms) - tAt) * kS, at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
     const iSee = () => net.fake || (n % 2 ? 'h' : 'g') === me;
-    const tell = () => { const w = d.want[n]; if (w == null) return; objective(iSee() ? mf(`المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنت بس شايفه). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`, `المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنتِ بس شايفته). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`) : mf(`اسأل ${other} أي دبدوب المطلوب. وقّفوا الملقط فوقه واكبسوا «نزّل» سوا بنفس اللحظة`, `اسألي ${other} أي دبدوب المطلوب. وقّفوا الملقط فوقه واكبسوا «نزّل» سوا بنفس اللحظة`)); };
+    const tell = () => { const w = d.want[n]; if (w == null) return; objective(iSee() ? mf(`المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنت بس شايفه). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`, `المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنتِ بس شايفته). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`) : mf(`اسأل ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`, `اسألي ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`)); };
     roam(Z0, ZF, ''); ctrl.xMax = XS; tell(); camTop = [ZC - .1, ZC - .1, 11.2]; jb.innerHTML = '<span>نزّل</span>'; jb.hidden = false; jumpReq = false;
     if (mine === 'h') { pair.x = 0; pair.z = ZF; } else { pair.x = XS; pair.z = ZC; }
     if (d.fail) splash('خلصت المحاولات', 'من أول وجديد');
@@ -1837,21 +1837,21 @@ const DEFS = {
       apply(e) {
         if (e.k === 'rdy') {
           if (phase !== 'aim') return; rdy[e.w] = e.t; if (snd.ctx && !snd.muted) pluck(e.w === 'h' ? 520 : 660, snd.ctx.currentTime, .08, .3);
-          if (isHost() && rdy.h && rdy.g && Math.abs(rdy.h - rdy.g) < WIN && !over) ev('drop', { x: +ring.position.x.toFixed(2), z: +ring.position.z.toFixed(2), t: hostNow() + 100 });      // both pressed together: it drops where it is right now
+          if (isHost() && rdy.h && rdy.g && Math.abs(rdy.h - rdy.g) < WIN && !over) ev('drop', { x: +ring.position.x.toFixed(2), z: +ring.position.z.toFixed(2), t: hostNow() });      // both pressed together: everything freezes and it drops on whatever is under it right now
           return;
         }
-        if (e.k === 'drop') { phase = 'drop'; dX = e.x; dZ = e.z; land = e.t + DROP; judged = false; rdy.h = rdy.g = 0; sfx.whoosh(); return; }
+        if (e.k === 'drop') { phase = 'drop'; frzT = Tof(e.t); dX = e.x; dZ = e.z; land = e.t + DROP; judged = false; rdy.h = rdy.g = 0; sfx.whoosh(); return; }
         if (e.k !== 'res') return;
-        coins--; phase = 'aim'; rise = RISE; const i = e.i, p = i >= 0 ? toys[i].position : null;
+        coins--; phase = 'aim'; rise = RISE; base = frzT; tAt = tn(e.t); /* the plushes start moving again from where they stopped */ const i = e.i, p = i >= 0 ? toys[i].position : null;
         if (i >= 0 && d.pr[i].bad) { coins--; flashFail(); pop('شوكة! راحت محاولتين', dX, 1.8, dZ, '#ff3b6b'); }
-        else if (i >= 0 && i === d.want[n]) { const Tn = (e.t - d.t0) / 1000 * DIFF * SPD; base += (Tn - tAt) * kS; tAt = Tn; kS += .09; /* every plush caught makes the rest a little quicker */ left.delete(i); held = i; n++; pop('+1', p.x, 1.7, p.z, '#ffd76a'); hearts(5); if (snd.ctx && !snd.muted) pluck(700 + n * 80, snd.ctx.currentTime, .09, .6); tell(); }
+        else if (i >= 0 && i === d.want[n]) { kS += .09; /* every plush caught makes the rest a little quicker */ left.delete(i); held = i; n++; pop('+1', p.x, 1.7, p.z, '#ffd76a'); hearts(5); if (snd.ctx && !snd.muted) pluck(700 + n * 80, snd.ctx.currentTime, .09, .6); tell(); }
         else if (i >= 0) { pop('مش هاد المطلوب', p.x, 1.7, p.z, '#ffb38a'); sfx.fail(); }
         else { pop('فاضي', dX, 1.6, dZ, '#cfd6ff'); sfx.land(); }
         coins = Math.max(0, coins);
         if (isHost() && !over) { if (n >= NEED) { over = true; emit({ k: 'win', id: 'claw', g: d.gen }); } else if (coins <= 0) { over = true; setTimeout(() => { if (chal && chal.gen === d.gen) hostBegin('claw', 0, true); }, 900); } }
       },
       update(dt) {
-        const now = hostNow(), T = Tof(now), w = d.want[n];
+        const now = hostNow(), T = phase === 'drop' ? frzT : Tof(now), w = d.want[n];
         if (mine === 'h') pair.z = ZF; else pair.x = XS;      // each of them walks one line only, outside the glass
         const pz = clamp(pair.z, Z0, Z1);
         for (const i of left) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, Math.abs(Math.sin(T * 2 + i)) * .06, z); toys[i].rotation.y = T + i; }
@@ -1865,11 +1865,11 @@ const DEFS = {
         let cx = clamp(swap ? fx2 : isHost() ? pair.x : rem.x, -X1, X1), cz = swap ? pz : clamp(net.fake ? fz : isHost() ? rem.z : pair.z, Z0, Z1), k = 0;
         if (phase === 'drop') {
           cx = dX; cz = dZ; k = clamp((now - (land - DROP)) / DROP, 0, 1);
-          if (isHost() && now >= land && !judged && !over) { judged = true; const Tl = Tof(land); let best = -1, bd = GRAB; for (const i of [...left, ...bads]) { const [x, z] = at(d.pr[i], Tl), dd = Math.hypot(x - dX, z - dZ); if (dd < bd) { bd = dd; best = i; } } ev('res', { i: best, t: now }); }      // whatever is under the claw when it lands
+          if (isHost() && now >= land && !judged && !over) { judged = true; const Tl = frzT; let best = -1, bd = GRAB; for (const i of [...left, ...bads]) { const [x, z] = at(d.pr[i], Tl), dd = Math.hypot(x - dX, z - dZ); if (dd < bd) { bd = dd; best = i; } } ev('res', { i: best, t: now }); }      // whatever is under the claw when it lands
         } else if (rise > 0) { rise -= dt; k = clamp(rise / RISE, 0, 1); cx = dX; cz = dZ; }
         if (held >= 0) { if (rise > 0) toys[held].position.set(dX, .2 + (1 - k) * 1.2, dZ); else { toys[held].visible = false; held = -1; } }      // the caught plush goes up with the claw
         railX.position.x = cx; railZ.position.z = cz; ring.position.x = cx; ring.position.z = cz; crane.position.set(cx, -k * 1.1, cz); ring.scale.setScalar(1 - k * .45); bridge.position.z = cz; trolley.position.set(cx, TOP, cz);
-        const near = tg && Math.hypot(tg.x - cx, tg.z - cz) < GRAB; ring.material.color.set(phase === 'drop' ? '#ffd76a' : iSee() && near ? '#8dff8a' : '#ffffff');
+        const near = tg && Math.hypot(tg.x - cx, tg.z - cz) < GRAB; ring.material.color.set(phase === 'drop' ? '#ffd76a' : near ? '#8dff8a' : '#ffffff');      // green for both of them the moment it is over the wanted one
         mark.visible = arrow.visible = !!tg && iSee(); if (tg) { mark.position.set(tg.x, .1, tg.z); arrow.position.set(tg.x, 1.6 + Math.sin(T * 4) * .08, tg.z); }
         for (const q of ['h', 'g']) if (rdy[q] && now - rdy[q] > WIN) rdy[q] = 0;      // a press only counts for a moment: they have to press together
         pill(`محاولات ${coins}  ·  ${n}/${NEED}` + (phase !== 'aim' ? '' : rdy[oth] && !rdy[me] ? `  ·  ${other} ${isHost() ? 'كبست' : 'كبس'}: نزّل هلأ!` : rdy[me] ? `  ·  بانتظار ${other}` : ''));
