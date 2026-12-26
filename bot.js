@@ -317,7 +317,7 @@
   setInterval(() => {
     try {
       const c = T.chal; if (was !== hands()) { was = hands(); T.keys.clear(); for (const k in mem) delete mem[k]; mem.gl = {}; bub.style.opacity = 0; }      // the person took this copy, or gave it back
-      if (c && c.gen !== lastGen) { lastGen = c.gen; mem.gl = {}; heard = heard.filter(m => m.k !== 'gl'); if (c.id !== lastId) { lastId = c.id; began = Date.now(); B.stats[c.id] = { fails: 0, rounds: 0 }; } B.stats[c.id].rounds++; if (c.d.fail) B.stats[c.id].fails++; log('BEGIN ' + c.id + (c.d.round != null ? ' r' + c.d.round : '') + (c.d.fail ? ' AFTER-FAIL' : ''));
+      if (c && c.gen !== lastGen) { lastGen = c.gen; mem.gl = {}; heard = heard.filter(m => m.k !== 'gl'); if (c.id !== lastId) { lastId = c.id; began = Date.now(); B.stats[c.id] = { fails: 0, rounds: 0 }; } B.stats[c.id].rounds++; if (c.d.fail) B.stats[c.id].fails++; log('BEGIN ' + c.id + (c.d.round != null ? ' r' + c.d.round : '') + (c.d.fail ? ' AFTER-FAIL' : '')); }
       if (!c && lastId) { const st = B.stats[lastId]; st.sec = Math.round((Date.now() - began) / 1000); B.runs.push({ id: lastId, ...st }); log('WON ' + lastId + ' ' + JSON.stringify(st)); lastId = ''; lastGen = -1; hold(0, 0); }
       if (hands() && cards()) { if (!c) { hold(0, 0); return; } }
       if (c) { let s = c.peek ? c.peek() : {}; const lag = LAG[c.id] || 0; if (lag) { hist.push({ t: Date.now(), g: c.gen, s }); while (hist.length > 1 && Date.now() - hist[1].t >= lag) hist.shift(); if (hist[0].g === c.gen) s = hist[0].s; } if (G[c.id]) G[c.id](c, s); return; }      // eyes and thumbs are not instant: act on what the screen showed a moment ago

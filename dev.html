@@ -2790,7 +2790,7 @@ async function run() {
   }
   if (q.has('try')) { q.delete('try'); if (location.pathname.endsWith('dev.html')) q.set('p', 'dev.html'); location.replace('bot.html?' + q); return; }      // ?try : the whole game alone, with the bot
   await lobby();
-  if (BOT) { const s = document.createElement('script'); s.src = 'bot.js?v=1'; document.body.append(s); }
+  if (BOT) { const s = document.createElement('script'); s.src = 'bot.js?v=2'; document.body.append(s); }
   if (net.on) {      // two players online: every leg has a challenge they solve together
     if (isHost()) $('#adm').hidden = false;
     const only = q.get('only');      // (testing) ?only=<game>&n=3 on both devices: just that game, n times in a row
