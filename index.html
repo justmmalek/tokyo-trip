@@ -2154,47 +2154,111 @@ async function quiz() {
   }
 }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+// the second way through, for when the two networks will not let the phones talk directly: a public message relay. Everything is locked with a key made from the room name, so the relay only ever carries scrambled bytes
+async function relayLink(code, me) {
+  await loadScript('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js');
+  const enc = new TextEncoder(), dec = new TextDecoder(), sha = s => crypto.subtle.digest('SHA-256', enc.encode(s));
+  const top = 'tt/' + [...new Uint8Array(await sha('room|' + code))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''), key = await crypto.subtle.importKey('raw', await sha('key|' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  let cl = null, up; const ready = new Promise(res => up = res), L = { on: null, stop: () => cl.end(true) };
+  let out = Promise.resolve(), inn = Promise.resolve();      // one after the other, so nothing overtakes anything
+  L.tx = o => { out = out.then(async () => { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(o)))), b = new Uint8Array(12 + ct.length); b.set(iv); b.set(ct, 12); cl.publish(top + '/' + me, b); }).catch(() => {}); };
+  const got = (_, m) => { const b = new Uint8Array(m); inn = inn.then(async () => { const o = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); if (L.on) L.on(o); }).catch(() => {}); };
+  L.wake = () => {      // a line that slept is not to be trusted: always a new one
+    if (cl) { cl.off('message', got); cl.end(true); }
+    const c = cl = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 1500, connectTimeout: 8000, keepalive: 20 });
+    c.on('message', got); c.on('error', () => {}); c.on('connect', () => c.subscribe(top + '/' + (me === 'h' ? 'g' : 'h'), () => up()));
+  };
+  L.wake(); await ready; return L;
+}
 async function lobby() {
-  const q = new URLSearchParams(location.search), join = q.get('join'), useBC = q.has('bc');
+  const q = new URLSearchParams(location.search), join = q.get('join'), useBC = q.has('bc'), okCode = c => /^tk[a-z0-9]{6,10}$/.test(c || ''), stored = () => { try { return localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { return ''; } };
   if (q.has('solo') || q.has('at') || q.has('try')) return;
   const card = mount(h(`<div class="card glass"><div class="eyebrow">مشوار لتنين</div><div class="q st" style="font-size:1.12rem"></div><div class="extra"></div></div>`)), st = card.querySelector('.st'), extra = card.querySelector('.extra');
   armSound();
-  const lost = () => toast('انقطع الاتصال. حدّثوا الصفحة تنيناتكم: نفس الرابط بيضل شغّال وبتكمّلوا من آخر حفظ.');
+  // cut off: both pages open again by themselves, find each other and carry on from the last save
+  const lost = () => {
+    if (net.done || net.gone || !net.on) return; net.gone = true; toast('انقطع الاتصال… عم نرجّعكم لآخر حفظ');
+    const go = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', go); setTimeout(() => location.reload(), 1500); }; document.addEventListener('visibilitychange', go); go();
+  };
+  const rx = d => { net.rx = Date.now(); onData(d); }, quietFor = ms => Date.now() - net.rx > ms;
+  const cfg = { config: q.has('relay') ? { iceServers: [], iceTransportPolicy: 'relay' } : { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };      // ?relay on both devices: (testing) the direct way is shut
+  let peer = null, relay = null, hidAt = 0;
+  // an iPhone cuts the line of a page it puts to sleep (he leaves to send her the link!): keep the room open whatever happens
+  const keep = p => { p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && p.disconnected) try { p.reconnect(); } catch (e) {} }, 1000)); return p; };
+  const openPeer = id => new Promise((res, rej) => { const p = id ? new Peer(id, { ...cfg, token: 'k' + id }) : new Peer(cfg); let up = false; p.on('open', () => { if (!up) { up = true; res(keep(p)); } }); p.on('error', e => { if (!up) { p.destroy(); rej(e); } else if (net.onPeerErr) net.onPeerErr(e); }); });
+  const wake = () => { net.rx = Date.now(); if (peer && !peer.destroyed && !peer.disconnected) peer.disconnect(); if (relay) relay.wake(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt > 1500) wake(); hidAt = 0; });
+  addEventListener('online', wake); addEventListener('pageshow', e => { if (e.persisted) wake(); });
   try {
     st.textContent = 'عم نجهّز الاتصال…';
-    if (!useBC) await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
-    const cfg = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] } };
-    const openPeer = id => new Promise((res, rej) => { const p = id ? new Peer(id, cfg) : new Peer(cfg); p.on('open', () => res(p)); p.on('error', rej); });
+    if (!join && okCode(q.get('room')) && q.get('room') !== stored()) {      // the address bar link opened on a phone that has never hosted: ask once who it is
+      st.textContent = 'مين ماسك هالتلفون؟'; const row = h('<div class="row"><button class="btn"></button><button class="btn"></button></div>'); row.firstChild.textContent = A.from; row.lastChild.textContent = A.to; extra.append(row);
+      row.lastChild.addEventListener('click', () => location.replace(location.pathname + '?join=' + q.get('room'))); await clicked(row.firstChild); extra.textContent = ''; st.textContent = 'عم نجهّز الاتصال…';
+    }
+    const lib = useBC ? null : loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
     if (!join) {
-      net.role = 'host'; const fresh = () => 'tk' + Math.random().toString(36).slice(2, 10);
-      let code = 'local', peer = null;      // the room keeps its name on this phone, so the link he sent once (and the icon she saved from it) keeps working
-      if (!useBC) { try { code = localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { code = ''; } if (!/^tk[a-z0-9]{6,10}$/.test(code)) code = fresh(); for (let i = 0; i < 4 && !peer; i++) try { peer = await openPeer(code); } catch (e) { await wait(1500); }      /* right after a refresh the old name can still be held for a moment: ask again before giving up on it */ if (!peer) { code = fresh(); peer = await openPeer(code); } try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} }
-      const link = location.origin + location.pathname + '?join=' + code + (useBC ? '&bc' : '');
-      st.textContent = `ابعت هالرابط لـ ${A.to}، وخليك فاتح الصفحة:`;
+      net.role = 'host';      // the room keeps its name on this phone and in the address, so the link he sent once, and an icon saved from this page, all lead to the same room
+      const code = useBC ? 'local' : okCode(q.get('room')) ? q.get('room') : okCode(stored()) ? stored() : 'tk' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+      if (!useBC) { try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} q.set('room', code); history.replaceState(null, '', location.pathname + '?' + q); }
+      let chosen = null, joined, seen = false; const herHere = () => { if (seen || !extra.isConnected) return; seen = true; st.textContent = `وصلت ${A.to}! عم نوصلكم ببعض…`; }, inRoom = new Promise(res => joined = res), hello = tx => tx({ t: 'hello', now: Date.now() });
+      const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOL }); joined(); };
+      if (useBC) { const bc = new BroadcastChannel('trip-' + code), tx = o => bc.postMessage(o); bc.onmessage = e => onData(e.data); net.tx = tx; net.onHi = () => { net.onHi = null; hello(tx); take(bc, tx); }; }
+      else {
+        const viaPeer = lib.then(async () => {
+          while (!peer) try { peer = await openPeer(code); } catch (e) { await wait(2500); }
+          peer.on('connection', c => {
+            const tx = o => { if (c.open) c.send(o); };
+            c.on('open', () => { if (!chosen) hello(tx); else if (quietFor(5000)) lost(); });      // somebody knocks while the old line is silent: she has opened her page again
+            c.on('data', d => { if (!chosen) { take(c, tx); c.on('close', lost); } if (chosen === c) rx(d); });
+          });
+        });
+        const viaRelay = relayLink(code, 'h').then(L => { relay = L; L.on = d => {
+          if (d.t === 'hi') { if (!chosen) { L.tx({ t: 'here' }); herHere(); } else if (quietFor(5000)) lost(); }
+          else if (d.t === 'pick') { if (!chosen || chosen === L) { hello(L.tx); if (!chosen) take(L, L.tx); } }
+          else if (chosen === L) rx(d); else if (!chosen) L.tx({ t: 'gone' });      // she is still in the game he has just refreshed
+        }; });
+        await Promise.race([Promise.any([viaPeer, viaRelay]), wait(25000).then(() => { throw new Error('timeout'); })]);
+      }
+      const link = location.origin + location.pathname + '?join=' + code + (useBC ? '&bc' : '') + (q.has('relay') ? '&relay' : '');
+      if (!seen) st.textContent = `ابعت هالرابط لـ ${A.to}، وارجع لهون:`;
       const lb = h('<div class="linkbox"></div>'), b = h('<button class="btn">انسخ الرابط</button>'); lb.textContent = link;
-      b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); b.textContent = 'انتسخ'; } catch { getSelection().selectAllChildren(lb); } });
-      extra.append(lb, b);
-      if (useBC) { const bc = new BroadcastChannel('trip-' + code); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); await new Promise(res => net.onHi = res); }
-      else { const conn = await new Promise(res => peer.on('connection', c => c.on('open', () => res(c)))); conn.on('data', onData); conn.on('close', lost); net.tx = o => { if (conn.open) conn.send(o); }; }
-      send({ t: 'hello', now: Date.now() }); send({ t: 'adm', d: DIFF, v: VOL });
+      b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); b.textContent = 'انتسخ ✓'; if (!seen) st.textContent = `ابعته لـ ${A.to} وارجع لهون. عم نستنّاها تدخل…`; setTimeout(() => b.textContent = 'انسخ الرابط', 2000); } catch { getSelection().selectAllChildren(lb); } });
+      extra.append(lb, b); await inRoom;
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
-      const hello = new Promise((res, rej) => { net.onHello = res; if (useBC) setTimeout(() => rej(new Error('timeout')), 20000); });
+      const hello = new Promise(res => net.onHello = res);
       if (useBC) { const bc = new BroadcastChannel('trip-' + join); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
-      else {      // he may still be opening the game (or refreshing it): keep knocking for about two minutes instead of giving up
-        const peer = await openPeer(); let ok = false, got = false; hello.then(() => { got = true; });
-        for (let i = 0; i < 30 && !ok; i++) {
-          const conn = peer.connect(join, { reliable: true }); conn.on('data', onData); net.tx = o => { if (conn.open) conn.send(o); };
-          for (let k = 0; k < 16 && !got; k++) await wait(250);
-          ok = got; if (ok) conn.on('close', lost); else { try { conn.close(); } catch (e) {} st.textContent = `بانتظار ${A.from} يفتح اللعبة…`; }
-        }
-        if (!ok) throw new Error('timeout');
+      else {      // she decides which way they talk: straight to his phone if that opens, and through the relay when he is there but it does not. She keeps knocking for as long as the page is open
+        let got = false, viaRelay = false, here = 0, first = 0, none = false; const t0 = Date.now(), him2 = h('<div class="row"><button class="btn ghost"></button></div>'); hello.then(() => got = true);
+        him2.firstChild.textContent = `أنا ${A.from}، افتحها من عندي`; him2.firstChild.addEventListener('click', () => location.replace(location.pathname + '?room=' + join));      // he tapped the link he had sent to her
+        net.onPeerErr = e => { if (e.type === 'peer-unavailable') none = true; };
+        relayLink(join, 'g').then(L => { relay = L; if (got) { L.stop(); relay = null; return; }
+          L.on = d => { if (d.t === 'here') { if (Date.now() - here > 6000) { first = Date.now(); none = true; } here = Date.now(); }      /* he has just turned up: drop the try that was sent into an empty room and knock afresh */
+            else if (d.t === 'gone') { if (net.tx === L.tx) lost(); }
+            else if (viaRelay) { if (d.t === 'hello' && !net.tx) net.tx = L.tx; if (net.tx === L.tx) rx(d); } };
+          const knock = () => { if (got) return; if (!viaRelay && first && Date.now() - first > 7000 && Date.now() - here < 5000) viaRelay = true; L.tx({ t: viaRelay ? 'pick' : 'hi' }); setTimeout(knock, 1500); }; knock(); }).catch(() => {});
+        const say2 = () => { if (got) return; const there = Date.now() - here < 6000; st.textContent = there ? `${A.from} فاتح، عم نوصلكم ببعض…` : Date.now() - t0 < 5000 ? `عم نتصل بـ ${A.from}…` : `بانتظار ${A.from} يفتح اللعبة…`; if (!there && Date.now() - t0 > 5000) { if (!him2.isConnected) extra.append(him2); } else him2.remove(); setTimeout(say2, 500); }; say2();
+        (async () => {
+          await lib.catch(() => {}); if (!window.Peer) return;
+          while (!got && !viaRelay) {
+            try {
+              if (!peer || peer.destroyed) peer = await openPeer(); if (peer.disconnected) { await wait(1200); continue; }
+              none = false; const c = peer.connect(join, { reliable: true }), tx = o => { if (c.open) c.send(o); }; if (!c) { await wait(1000); continue; }
+              c.on('data', d => { if (viaRelay) return; if (!net.tx) { if (d.t !== 'hello') return; net.tx = tx; tx({ t: 'pick' }); c.on('close', lost); } if (net.tx === tx) rx(d); });
+              for (let k = 0; k < 48 && !got && !viaRelay && !none; k++) { await wait(250); if (k > 18 && !net.tx && (!c.peerConnection || c.peerConnection.iceConnectionState === 'new')) break; }
+              if (!got) { try { c.close(); } catch (e) {} await wait(none && Date.now() - here < 3000 ? 150 : 1200); }
+            } catch (e) { await wait(2000); }
+          }
+          if (got && !viaRelay && relay) { relay.stop(); relay = null; }
+        })();
       }
       await hello;
     }
-    net.on = true; meP = isHost() ? him : her; otP = isHost() ? her : him; await unmount(card);
+    net.rx = Date.now(); net.on = true; meP = isHost() ? him : her; otP = isHost() ? her : him; net.way = relay && net.tx === relay.tx ? 'relay' : 'direct';
+    if (!useBC) setInterval(() => { if (!document.hidden && quietFor(25000)) lost(); }, 3000);
+    await unmount(card);
   } catch (e) {
-    net.role = null; net.tx = null; st.textContent = 'ما زبط الاتصال. تأكدوا إنه التاني فاتح الصفحة وجرّبوا كمان مرة.'; extra.textContent = '';
+    net.role = null; net.tx = null; st.textContent = 'ما زبط الاتصال. تأكدوا من النت وجرّبوا كمان مرة.'; extra.textContent = '';
     const row = h('<div class="row"><button class="btn">جرّب كمان مرة</button><button class="btn ghost">كمّل لحالي</button></div>'); extra.append(row);
     row.firstChild.addEventListener('click', () => location.reload()); await clicked(row.lastChild); await unmount(card);
   }
@@ -2446,7 +2510,7 @@ async function finale(G) {
   if (!G) await glideTo(Z_VIEW);
   fwOn = true; await wait(4600);
   await weddingScene(py, G ? pz : pz + 4.5); await homeScene();
-  try { localStorage.setItem('tokyo-trip-part1-done', '1'); } catch (e) {}
+  net.done = true; try { localStorage.setItem('tokyo-trip-part1-done', '1'); } catch (e) {}
   const f = h(`<div class="card glass final"><div class="part"></div><h2></h2><p class="msg"></p><div class="list"></div><div class="sig"></div><div class="next"></div><button class="btn ghost">نعيد المشوار؟</button></div>`);
   f.querySelector('.part').textContent = `نهاية ${C.part}`; f.querySelector('.next').textContent = C.part2;
   f.querySelector('h2').textContent = C.ending; f.querySelector('.msg').textContent = C.finalMessage; f.querySelector('.sig').textContent = `${C.from} ♥ ${C.to}`;
@@ -2509,7 +2573,7 @@ async function run() {
     if (sv.s < 6) { await challenge('tilt'); saveGame({ s: 6 }); }      // power the lift
     if (sv.s < 7) { await liftScene(); await challenge('sky'); saveGame({ s: 7 }); }      // it stops half way: the last floors are the platforms
     await roofScene(); splash('القفص مقفول', 'أربع أقفال'); await challenge('lock');      // the talk-it-out lock on the cage
-    saveGame(null); await rescueScene(); await finale(GOAL);
+    await rescueScene(); await finale(GOAL); saveGame(null);      /* kept until the very end, so a dropped line during the wedding does not send them back to the start */
     return;
   }
   if (!start) { await intro(); await travel(); }
