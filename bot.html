@@ -26,7 +26,7 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
 (() => {
   const q = new URLSearchParams(location.search), page = q.get('p') === 'dev.html' ? 'dev.html' : './', F = {}, b = document.getElementById('sw'), hit = document.getElementById('hit');
   window.__me = 'h';
-  for (const [k, s] of [['h', '?bot=h'], ['g', '?bot=g&join=local']]) { const f = F[k] = document.createElement('iframe'); f.allow = 'autoplay; screen-wake-lock; fullscreen'; f.src = page + s + (q.has('only') ? '&only=' + encodeURIComponent(q.get('only')) : ''); document.body.appendChild(f); }
+  for (const [k, s] of [['h', '?bot=h'], ['g', '?bot=g&join=local']]) { const f = F[k] = document.createElement('iframe'); f.allow = 'autoplay; screen-wake-lock; fullscreen'; f.src = page + s + '&r=' + Date.now().toString(36) + (      /* always the newest version */ q.has('only') ? '&only=' + encodeURIComponent(q.get('only')) : ''); document.body.appendChild(f); }
   let own = null, at = '', drag = null;
   // where the small screen sits: clear of what each game needs, until he drags it somewhere himself
   const place = () => {
@@ -36,7 +36,7 @@ iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40p
     if (id === 'taiko') { x = W / 2 - w / 2; y = H - h - 8; } else if (id === 'ramen' || id === 'simon') x = r.right - w - 14; else if (id === 'lock') { x = r.left + 6; y = H - h - 6; }
     if (own) { x = own.x * W; y = own.y * H; }
     x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(4, Math.min(H - h - 4, y));
-    const key = [window.__me, x, y, s, W].join(); if (key === at) return; at = key;
+    const key = [window.__me, x, y, w, h, r.left].join(); if (key === at) return; at = key;
     f.style.transform = `translate(${x - r.left}px,${y}px) scale(${s})`; hit.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
   };
   const show = () => {
