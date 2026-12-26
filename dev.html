@@ -1358,7 +1358,7 @@ const HOW = id => ({
   ramen: ['كشك الرامن', '~بيقولوا مفتاح البرج مع صاحب الكشك.', `${A.from}: الطلب معك. احكيه لـ${A.to} بالترتيب.`, `${A.to}: جيبي كل مكوّن من صندوقه عالطاولة.`, `${A.from}: خده وحطّه بالزبدية بنفس الترتيب.`, 'مكوّن غلط أو زبون زهق = قلب.'],
   guard: ['درون الحراسة', '~بيقولوا المصعد ما بيتحرّك وهالدرون واقف قدّامه.', 'كل واحد بيحرس خطّه: ردّوا الكرة لبعض.', 'كل ما تمرق الكرة بالدرون بتضربه. بدكم 9 ضربات، والكرة بتسرع.', 'إذا فاتت الكرة من خطّك بيروح قلب.'],
   tilt: ['كرة المصعد', '~بيقولوا المصعد بيشتغل لما كرته تقعد بمقابسها.', 'الأرض بتميل لجهة وقفتكم: وقفوا بنفس الجهة.', 'ثبّتوا الكرة بالحلقة الدهبية، 5 مرات.', 'الحفر والحافة = قلب.'],
-  sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا من منصّة لمنصّة لحد العلم الأصفر.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
+  sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا لحد العلم الأصفر. واحد يوقف عالدائرة: جسر التاني بيضوي وبيفتح.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
   lock: ['قفل القفص', 'واحد بيوصف القفل، والتاني بيقرأ الكتيّب وبيحكي الحل.', 'كل قفل بتتبادلوا الأدوار: مرة بتحكي ومرة بتقطع.', 'حلّوا 4 أقفال ورا بعض.', 'غلطة وحدة بترجّعكم لأول قفل.']
 })[id];
 async function howTo(id) {
@@ -1935,7 +1935,7 @@ const DEFS = {
   // the guard drone at the lift: a rally. The ball goes back and forth between the two of them, each guarding their own line; every time it passes through the drone on its way across, the drone takes a hit. Let it past your line and a heart is gone.
   // The ball flies in straight legs {n, x, z, vx, vz, t}; whoever owns the line it is flying to decides, on their own screen, whether it was returned, so lag never costs anyone a ball
   guard(d) {
-    const g = new THREE.Group(); scene.add(g); const XW = 3.7, ZH = -92.3, ZG = -100.7, ZM = (ZH + ZG) / 2, HP = 9, LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 3 : 4, V0 = 5 * (DIFF < 1 ? .85 : DIFF > 1 ? 1.16 : 1), HIT = DIFF > 1 ? 1.1 : 1.2, me = ME(), myZ = me === 'h' ? ZH : ZG;
+    const g = new THREE.Group(); scene.add(g); const XW = 3.7, ZH = -92.3, ZG = -100.7, ZM = (ZH + ZG) / 2, HP = 9, LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 3 : 4, V0 = 5 * (DIFF < 1 ? .85 : DIFF > 1 ? 1.22 : 1), HIT = DIFF > 1 ? 1.1 : 1.2, me = ME(), myZ = me === 'h' ? ZH : ZG;
     let hp = HP, lives = LIVES, over = false, leg = null, decided = 0, dmgFor = 0, lastN = 0, serveAt = hostNow() + 1700, serveTo = 'h', guess = null, shown = null, px0 = 0, pz0 = 0, ex = 0, ez = 0, gx = 0, gErr = 0, wt = 0, hurt = 0, rally = 0;
     arena(g, -XW - .3, XW + .3, ZG - .9, ZH + .9, '#5fe6ff'); box(XW * 2 + .6, .02, .06, basic('#ffffff', { transparent: true, opacity: .35 }), 0, .06, ZM, g);
     const bar = c => { const m = box(HIT * 2 - .5, .1, .3, basic(c), 0, .12, 0, g); glow(c, 2.4, 0, .2, 0, .55, m); return m; }, barH = bar('#5fe6ff'), barG = bar('#ff6fa8');
@@ -2055,7 +2055,7 @@ const DEFS = {
       { const ed = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.w, .09, p.d)), line); ed.position.y = -.04; p.m.add(ed); }
       box(p.w, .08, p.d, top, 0, -.04, 0, p.m); box(p.w - .14, .26, p.d - .14, body, 0, -.21, 0, p.m);
       if (p.cp != null) { cyl(.04, .04, 2.2, basic('#ffffff'), -p.w / 2 + .3, 1.1, -p.d / 2 + .3, p.m, 6); box(.7, .42, .03, basic('#ffe45c'), -p.w / 2 + .68, 1.95, -p.d / 2 + .3, p.m); glow(col, 2.4, -p.w / 2 + .5, 2, -p.d / 2 + .3, .7, p.m); }
-      if (p.pad != null) cyl(.55, .55, .05, basic(DRVP.has(p.pad) ? '#ff8a1f' : '#ffffff'), 0, .03, 0, p.m, 20);
+      if (p.pad != null) { p.padC = DRVP.has(p.pad) ? '#ff8a1f' : '#ffffff'; p.padM = basic(p.padC); cyl(.55, .55, .05, p.padM, 0, .03, 0, p.m, 20); p.padG = glow('#8dff8a', 2.6, 0, .4, 0, 0, p.m); }
       if (p.drv) { const D = p.drv, rm = basic('#ff8a1f', { transparent: true, opacity: .55 }), n = Math.abs(D.len);      /* its track, so the two can see where it goes */
         if (D.ax === 'y') for (const sx of [-1, 1]) box(.06, n, .06, rm, p.x0 + sx * (p.w / 2 + .1), p.y0 + D.len / 2 - .2, p.z0, g); else box(.1, .04, n, rm, p.x0, p.y0 - .38, p.z0 + D.len / 2, g); }
       if (p.bounce) { const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .06, 8, 24), basic('#ffffff')); r.rotation.x = Math.PI / 2; r.position.y = .05; p.m.add(r); }
@@ -2076,7 +2076,8 @@ const DEFS = {
       },
       update(dt) {
         const T = (hostNow() - d.t0) / 1000, bothCp = Math.min(cpOf.h, cpOf.g), pressed = new Set(), ry = rem.y || 0;
-        for (const p of L.plats) if (p.pad != null) for (const q of [pair, rem]) if (net.fake || (Math.abs((q.y || 0) - p.y) < .25 && inb(p, q.x, q.z, 0))) pressed.add(p.pad);
+        for (const p of L.plats) if (p.pad != null) for (const q of [pair, rem]) if (net.fake || (Math.abs((q.y || 0) - p.y) < .3 && inb(p, q.x, q.z, .16))) pressed.add(p.pad);
+        for (const p of L.plats) if (p.padM) { const on = pressed.has(p.pad) && !net.fake; p.padM.color.set(on ? '#8dff8a' : p.padC); p.padG.material.opacity = on ? .7 : 0; }      // the circle turns green while somebody is holding it
         for (const p of L.plats) {
           let nx = p.x0, ny = p.y0, nz = p.z0, solid = true, vis = 1;
           if (p.mv) { const s = Math.sin(T * p.spd + (p.ph || 0)) * p.amp; if (p.mv === 'x') nx += s; else if (p.mv === 'y') ny += s; else nz += s; }
@@ -2087,10 +2088,15 @@ const DEFS = {
             const sv = p.u * D.len; if (D.ax === 'x') nx += sv; else if (D.ax === 'y') ny += sv; else nz += sv;
           }
           p.dx = nx - p.x; p.dy = ny - p.y; p.dz = nz - p.z; p.x = nx; p.y = ny; p.z = nz;
-          if (p.need != null) { if (Array.isArray(p.need) ? p.need.some(n => pressed.has(n)) : pressed.has(p.need)) { if (!p.open && !net.fake) { pop('✦ انفتح', nx, ny + 1.2, nz, '#ffffff'); sfx.open(); } p.open = true; } solid = !!p.open; vis = solid ? 1 : .13; }      /* a step the two of them opened stays open: nobody has to walk back after a fall */
+          if (p.need != null) {      /* one stands on the circle: the other one's step lights up and is really there. Step off before it was used and it goes dark again; once somebody has crossed it, it stays, so nobody has to walk back after a fall */
+            if (Array.isArray(p.need) ? p.need.some(n => pressed.has(n)) : pressed.has(p.need)) { if (!p.open) { p.flash = 1; if (!net.fake) { pop('✦ انفتح', nx, ny + 1.2, nz, '#8dff8a'); sfx.open(); } } p.open = true; p.offT = 0; }
+            else if (p.open && !p.used && (p.offT += dt) > .6) p.open = false;
+            if (p.open && !p.used && [pair, rem].some(q => Math.abs((q.y || 0) - ny) < .2 && inb(p, q.x, q.z, .1))) p.used = true;
+            solid = !!p.open; vis = solid ? 1 : .13; p.flash = Math.max(0, (p.flash || 0) - dt * 1.4); if (p.mats) p.mats[0].emissiveIntensity = solid ? 1 + p.flash * 1.6 : .4;
+          }
           if (p.both != null) { solid = bothCp >= p.both; vis = solid ? 1 : .13; }
           if (p.gl) { solid = p.gl.safe; vis = net.fake || p.gl.see === role ? (solid ? 1 : .3) : p.known ? .08 : .8; }
-          if (p.only && p.only !== role) { solid = false; vis = Math.min(vis, .22); }
+          if (p.only && p.only !== role) { vis = p.need != null ? (solid ? .95 : .13) : .4; solid = false; }      // the partner's own steps: not for me to stand on, but I have to see the one I just opened
           p.solid = solid; if (p.m) { p.m.position.set(nx, ny, nz); for (const m of p.mats) m.opacity = vis; }
         }
         buf = jumpReq ? .16 : Math.max(0, buf - dt); jumpReq = false; grace -= dt;
