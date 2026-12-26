@@ -234,7 +234,7 @@ body.play #objective.fold{opacity:0;transform:translateY(-8px)}
 #admP .hd b{font-size:1.05rem}
 #admP .x{width:46px;height:46px;margin:-6px;border-radius:50%;background:rgba(255,79,147,.85);color:#fff;font-size:1.25rem;font-weight:800;flex:none;touch-action:manipulation}
 #admP .vol label{min-width:58px;text-align:right;direction:rtl}
-#admP #admL{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#admP #admL[hidden],#admP #admM[hidden]{display:none}#admP #admM{display:flex;flex-direction:column;gap:9px}
+#admP.wide{width:min(90vw,540px)}#admP{scrollbar-width:none}#admP::-webkit-scrollbar{display:none}#admP #admL{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#admP #admL[hidden],#admP #admM[hidden]{display:none}#admP #admM{display:flex;flex-direction:column;gap:9px}
 #admP #admL button{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:.84rem;touch-action:manipulation}#admP #admL button:active{background:rgba(255,79,147,.5)}#admP #admL .bk{grid-column:1/-1;background:none}
 #admP .vol{align-items:center;justify-content:center;gap:8px;direction:ltr}
 #admP .vol button{width:42px;height:38px;flex:none;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:1.3rem;font-weight:800}
@@ -1246,7 +1246,7 @@ let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') ===
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
 const volRow = (w, t) => `<div class="row vol" data-w="${w}"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(10)}</span><button data-v="1" aria-label="علّي">+</button><label>${t}</label></div>`;
 const admP = h(`<div id="admP" hidden><div class="hd"><b>لوحة ${A.from}</b><button class="x" aria-label="سكّر">✕</button></div><div id="admM"><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div>${volRow('h', 'صوتك')}${volRow('g', 'صوت ' + A.to)}<div class="row"><button class="btn" id="admGo">اختار مرحلة</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">العب بدال ${A.to}</button><button class="btn ghost">خلص التجربة</button></div></div><div id="admL" hidden></div></div>`), admB = h('<div id="admB" hidden></div>'); document.body.append(admB, admP);
-const admOpen = on => { admP.hidden = admB.hidden = !on; $('#admM').hidden = false; $('#admL').hidden = true; };      // closes from the ✕, from the gear, and from a tap anywhere outside it
+const admOpen = on => { admP.hidden = admB.hidden = !on; $('#admM').hidden = false; $('#admL').hidden = true; admP.classList.remove('wide'); };      // closes from the ✕, from the gear, and from a tap anywhere outside it
 // any stage, from his panel only: both phones open again at the one he picked. z: where the two of them stand when it starts
 const STG = [['الخيط الأحمر', { s: 0, d: 1, z: 6 }], ['الكافيه', { s: 0, n: 1, z: -14.5 }], ['ماكينة الألعاب', { s: 1, z: -19.5 }], ['الطبول', { s: 1, n: 1, z: -24.8 }], ['ترتيب الألوان', { s: 1, n: 2, z: -28.6 }], ['محل الورد', { s: 1, n: 3, z: -39 }], ['قطع الشارع', { s: 2, z: -59.5 }], ['قارب النهر', { s: 3, z: -87 }], ['كشك الرامن', { s: 3, n: 1, z: -87.2 }], ['سباق النجوم', { s: 4, z: -90 }], ['درون الحراسة', { s: 4, n: 1, z: -93.6 }], ['الممر المعتم', { s: 5, z: -96.5 }], ['كرة المصعد', { s: 5, n: 1, z: -96.5 }], ['طريق السطح', { s: 6, z: -96.5 }], ['قفل القفص', { s: 7, z: -96.5 }], ['الإنقاذ والعرس', { s: 8, z: -96.5 }]];
 function jumpTo(v) {
@@ -1254,7 +1254,7 @@ function jumpTo(v) {
   try { sessionStorage.setItem('tokyo-trip-jump', JSON.stringify(v)); } catch (e) {} saveGame({ s: v.s, n: v.n || 0 }); net.gone = true; toast('عم ننتقل للمرحلة…'); send({ t: 'jump' }); setTimeout(() => location.reload(), 900);
 }
 STG.forEach(([t, v]) => { const b = h('<button></button>'); b.textContent = t; b.addEventListener('click', () => jumpTo(v)); $('#admL').append(b); }); { const b = h('<button class="bk">رجوع</button>'); b.addEventListener('click', () => admOpen(true)); $('#admL').append(b); }
-$('#admGo').addEventListener('click', () => { $('#admM').hidden = true; $('#admL').hidden = false; }); admP.querySelector('.x').addEventListener('click', () => admOpen(false)); admB.addEventListener('click', () => admOpen(false));
+$('#admGo').addEventListener('click', () => { $('#admM').hidden = true; $('#admL').hidden = false; admP.classList.add('wide'); }); admP.querySelector('.x').addEventListener('click', () => admOpen(false)); admB.addEventListener('click', () => admOpen(false));
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
   if (tell) { send({ t: 'adm', d: DIFF, v: VOLG }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
@@ -2311,7 +2311,7 @@ const DEFS = {
       seen.clear(); let [i, j] = cellOf(pair.x, pair.z); seen.add(j * W + i); for (let n = 0; n < SEE && open(i, j, fd[0], fd[1]); n++) { i += fd[0]; j += fd[1]; seen.add(j * W + i); } };
     const jb = $('#jump'); jb.hidden = true; jumpReq = false; const need = d.keys.length, walkersN = net.fake || !both ? 1 : 2, near = both || !walks ? 0 : 1;
     roam(Z0 + .3, Z0 + H * C0 - .3, net.fake ? 'تجربة: اجمع المفاتيح وروح عالباب' : both ? mf(`خد المفاتيح الزرقا، وهي الزهرية. إنت شايف مفاتيح ${other} من بعيد وهي شايفة مفاتيحك: دلّها ودلّك`, `خدي المفاتيح الزهرية، وهو الزرقا. إنتِ شايفة مفاتيح ${other} من بعيد وهو شايف مفاتيحك: دلّيه ودلّك`) : walks ? mf(`بتشوف بس اللي قدّامك. ${other} معها الخريطة: امشي على حكيها`, `بتشوفي بس اللي قدّامك. ${other} معه الخريطة: امشي على حكيه`) : mf(`الخريطة معك: دلّ ${other} عالمفاتيح وبعدين عالباب`, `الخريطة معك: دلّي ${other} عالمفاتيح وبعدين عالباب`));
-    ctrl.xMax = -X0 - .3; ctrl.speed = 3.3; const fit = Math.max(H * C0 * 1.32, W * C0 * .98 / Math.min(2.1, aspect)) + 1; camTop = walks && !net.fake ? [Z0 + 2.5, Z0 + H * C0 - 2.5, 9.6] : [CZ + .6, CZ + .6, fit]; camTop.fx = walks && !net.fake ? .9 : 0; camTop.flat = 1;
+    ctrl.xMax = -X0 - .3; ctrl.speed = 3.3; const fit = Math.max(H * C0 * 1.32, W * C0 * .98 / Math.min(2.1, aspect)) + 1; camTop = walks && !net.fake ? [Z0 + 2.5, Z0 + H * C0 - 2.5, 9.6] : [CZ + .6, CZ + .6, fit]; camTop.fx = walks && !net.fake ? .9 : 0; camTop.high = 1;
     const P0 = both && !net.fake ? .22 : 0; if (walks) { pair.x = sx + (me === 'h' ? -P0 : P0); pair.z = sz; pair.th = pair.h = Math.PI; } else { ctrl.on = false; showJoy(false); pair.x = X0 - 1; pair.z = CZ + 1.4; pair.th = Math.PI / 2; } pair.y = 0;
     { const ow = net.fake ? false : both || !walks; rem.x = rem.tx = ow ? sx + (me === 'h' ? P0 : -P0) : X0 - 1; rem.z = rem.tz = ow ? sz : CZ + 1.4; rem.y = rem.ty = 0; } $('#kiss').hidden = true; followCam(true);
     splash(d.fail ? 'خلص الوقت' : `ممر ${d.round + 1} من 3`, d.fail ? 'ممر جديد' : both ? 'كل واحد بيدلّ التاني' : `${d.round === 0 ? A.from : A.to} ${d.round ? 'بتمشي' : 'بيمشي'}`);
@@ -2852,7 +2852,7 @@ async function run() {
   }
   if (q.has('try')) { q.delete('try'); if (location.pathname.endsWith('dev.html')) q.set('p', 'dev.html'); location.replace('bot.html?' + q); return; }      // ?try : the whole game alone, with the bot
   await lobby();
-  if (BOT) { const s = document.createElement('script'); s.src = 'bot6.js?v=1'; document.body.append(s); }
+  if (BOT) { const s = document.createElement('script'); s.src = 'bot6.js?v=2'; document.body.append(s); }
   if (net.on) {      // two players online: every leg has a challenge they solve together
     if (!isHost()) { const j = $('#jump'); j.innerHTML = j.innerHTML.replace('نط', 'نطّي'); }
     if (isHost()) $('#adm').hidden = false;
@@ -2955,7 +2955,7 @@ function step(now) {
   dayT += (clamp((Z_START - pair.z) / (Z_START - Z_CROSS), 0, 1) - dayT) * Math.min(1, dt * 1.5); applyDay(dayT);
 
   overhead.visible = !camTop;
-  if (camMode === 'follow' && camTop && camTop.flat) { const cz = clamp(pair.z, camTop[0], camTop[1]); camPos.set(pair.x * camTop.fx, camTop[2], cz + camTop[2] * .34); camLook.set(pair.x * camTop.fx, 0, cz - .1); }      // the maze: high over the whole map, or low over the one who walks
+  if (camMode === 'follow' && camTop && camTop.high) { const cz = clamp(pair.z, camTop[0], camTop[1]); camPos.set(pair.x * camTop.fx, camTop[2], cz + camTop[2] * .34); camLook.set(pair.x * camTop.fx, 0, cz - .1); }      // the maze: high over the whole map, or low over the one who walks
   else if (camMode === 'follow' && camTop) { const pf = portrait(), wd = aspect > 1.6 && camTop[1] - camTop[0] > 1, cz = clamp(pair.z, camTop[0], camTop[1] + (wd ? 3.5 : 0)); camPos.set(pair.x * .25, pf ? 19 : wd ? 10.6 : aspect > 1.6 && camTop[2] ? camTop[2] : 14.6, cz + (pf ? 9 : wd ? 4.6 : aspect > 1.6 && camTop[2] ? camTop[2] * .5 : 7.5)); camLook.set(pair.x * .25, 0, cz + (wd ? -1 : .4)); }   // on a wide phone the camera comes down and follows; a court that must fit whole (range 0) keeps the high view   // looking down on the road, for the street game
   else if (camMode === 'follow') { const pf = portrait(), hi = camYK === 1 ? 1 : 0; camPos.set(pair.x * (hi ? .85 : .55), (pf ? 4.1 : 3.3) + hi * 1.5 + pair.y * camYK, pair.z + (pf ? 8.8 : 7) + hi * .8); camLook.set(pair.x * (hi ? .95 : .8), 1.6 - hi * .9 + pair.y * camYK, pair.z - 3 - hi); }
   else if (camMode === 'intro') { camPos.set(Math.sin(time * .15) * 1.4, 5 + Math.sin(time * .2) * .4, 15); camLook.set(0, 4.5, -30); }

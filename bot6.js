@@ -162,11 +162,11 @@
       if (mem.carRow != null && mem.carGen === c.gen && s.row < mem.carRow && s.row === STRIP[s.cp] && Date.now() > (mem.carBack || 0)) { stat('cars').hits = (stat('cars').hits || 0) + 1; log('HIT (street ' + (s.cp + 1) + ', was on lane row ' + mem.carRow + ')'); mem.carAt = Date.now() + rnd(700, 1200); }
       mem.carRow = s.row; mem.carGen = c.gen;
       if (s.hop || s.cool > 0 || Date.now() < (mem.carAt || 0)) return; if (nextStrip == null || s.row >= nextStrip) return;
-      const M = 1.8, lane = r => s.lanes.find(L => L.r === r), xs = (L, t) => { const Tt = s.T + t * s.DIFF, out = []; for (let i = 0; i < L.n; i++) out.push((((Tt * L.v + L.off + i * L.gap) % L.span) + L.span) % L.span - L.span / 2); return out; };
+      const M = s.cp > 1 ? 1.64 : 1.75, lane = r => s.lanes.find(L => L.r === r), xs = (L, t) => { const Tt = s.T + t * s.DIFF, out = []; for (let i = 0; i < L.n; i++) out.push((((Tt * L.v + L.off + i * L.gap) % L.span) + L.span) % L.span - L.span / 2); return out; };
       const clear = (r, a, b, m = M) => { const L = lane(r); if (!L) return true; for (let t = a; t <= b + .001; t += .04) if (xs(L, t).some(x => Math.abs(x - myx) < m)) return false; return true; };
       const until = (r, t) => { const L = lane(r); if (!L) return 99; for (let q = t; q < t + 2.4; q += .04) if (xs(L, q).some(x => Math.abs(x - myx) < M)) return q; return t + 2.4; };      // how long that lane stays empty at my column
       // step in right behind a car, and only if the next lane will open while this one is still empty (a person judges two lanes ahead, not the whole street)
-      const canGo = (r, t, depth) => { if (!lane(r)) return true; const su = until(r, t); if (su - t < .45) return false; if (depth <= 0) return true; for (let t2 = t + .3; t2 <= su - .3; t2 += .1) if (canGo(r + 1, t2, depth - 1)) return true; return false; };
+      const canGo = (r, t, depth) => { if (!lane(r)) return true; const su = until(r, t); if (su - t < .38) return false; if (depth <= 0) return true; for (let t2 = t + .3; t2 <= su - .26; t2 += .1) if (canGo(r + 1, t2, depth - 1)) return true; return false; };
       if (canGo(s.row + 1, .12 + rnd(-.06, .1), 1)) { if (press(170)) mem.carAt = Date.now() + rnd(90, 240); return; }
       if (lane(s.row) && !clear(s.row, 0, .5, 1.7) && s.row - 1 >= STRIP[s.cp] && clear(s.row - 1, .08, .7)) { K.add('ArrowDown'); setTimeout(() => K.delete('ArrowDown'), 110); mem.carAt = Date.now() + 260; mem.carBack = Date.now() + 600; }
     },
