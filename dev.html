@@ -1312,10 +1312,13 @@ function onData(d) {
   else if (d.t === 'hi') { if (net.onHi) net.onHi(); }
   else if (d.t === 'adm') { if (!isHost()) { setDiff(+d.d); if (d.v != null) setVol(+d.v); } }
   else if (d.t === 'k') kissFx();
-  else if (d.t === 'hello') { net.off = d.now - Date.now(); if (net.onHello) net.onHello(); }
+  else if (d.t === 'hello') { if (!net.sync) { net.off = d.now - Date.now(); syncClock(); } if (net.onHello) net.onHello(); }
+  else if (d.t === 'tq') { if (isHost()) send({ t: 'ta', c: d.c, s: Date.now() }); }
+  else if (d.t === 'ta') { const now = Date.now(), rt = now - d.c; net.rt += 3; if (rt <= net.rt) { net.rt = rt; net.off = d.s + rt / 2 - now; } }      // the quickest round trip gives the truest clock
   else if (d.t === 'ev' && isHost()) emit(d.e);
   else if (d.t === 'ap' && !isHost()) applyEv(d.e);
 }
+function syncClock() { net.sync = true; net.rt = Infinity; let n = 0; const ask = () => { if (!net.tx) return; send({ t: 'tq', c: Date.now() }); n++; setTimeout(ask, n < 10 ? 150 : 8000); }; ask(); }      // her phone sets its clock to his, so both screens show the same moment
 let chal = null, chalDone = null, chalWon = false, genN = 0;
 function pill(t) { const p = $('#chal'); p.hidden = !t; if (p.textContent !== t) p.textContent = t; const m = /(\d+(?:\.\d+)?) ث/.exec(t); p.classList.toggle('hot', !!m && +m[1] <= 10); }      // the clock turns red for the last ten seconds
 // a short word that floats up from a spot in the world: +1, a tick, lost seconds
@@ -1827,7 +1830,7 @@ const DEFS = {
     const rdy = { h: 0, g: 0 }, WIN = 900 / DIFF, DROP = 420, RISE = .5, SPD = .7, GRAB = .5, swap = net.fake && TRYG, jb = $('#jump'), jbOld = jb.innerHTML, other = isHost() ? A.to : A.from, me = ME(), oth = me === 'h' ? 'g' : 'h', mine = swap ? 'g' : me;      /* ?as=g with the stand-in: he plays her side and the stand-in plays his */
     const tn = ms => (ms - d.t0) / 1000 * DIFF * SPD, Tof = ms => base + (tn(ms) - tAt) * kS, at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
     const iSee = () => net.fake || (n % 2 ? 'h' : 'g') === me;
-    const tell = () => { const w = d.want[n]; if (w == null) return; objective(iSee() ? mf(`المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنت بس شايفه). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`, `المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنتِ بس شايفته). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`) : mf(`اسأل ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`, `اسألي ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`)); };
+    const tell = () => { const w = d.want[n]; if (w == null) return; objective(iSee() ? mf(`المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنت بس شايفه). احكي لـ${other}، ولما تخضرّ الدائرة اكبسوا «نزّل» سوا`, `المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنتِ بس شايفته). احكي لـ${other}، ولما تخضرّ الدائرة اكبسوا «نزّل» سوا`) : mf(`اسأل ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`, `اسألي ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`)); };
     roam(Z0, ZF, ''); ctrl.xMax = XS; tell(); camTop = [ZC - .1, ZC - .1, 11.2]; jb.innerHTML = '<span>نزّل</span>'; jb.hidden = false; jumpReq = false;
     if (mine === 'h') { pair.x = 0; pair.z = ZF; } else { pair.x = XS; pair.z = ZC; }
     if (d.fail) splash('خلصت المحاولات', 'من أول وجديد');
@@ -1932,8 +1935,8 @@ const DEFS = {
   // the guard drone at the lift: a rally. The ball goes back and forth between the two of them, each guarding their own line; every time it passes through the drone on its way across, the drone takes a hit. Let it past your line and a heart is gone.
   // The ball flies in straight legs {n, x, z, vx, vz, t}; whoever owns the line it is flying to decides, on their own screen, whether it was returned, so lag never costs anyone a ball
   guard(d) {
-    const g = new THREE.Group(); scene.add(g); const XW = 3.7, ZH = -92.3, ZG = -100.7, ZM = (ZH + ZG) / 2, HP = 9, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, V0 = 5 * (DIFF < 1 ? .85 : DIFF > 1 ? 1.15 : 1), HIT = 1.05, me = ME(), myZ = me === 'h' ? ZH : ZG;
-    let hp = HP, lives = LIVES, over = false, leg = null, decided = 0, dmgFor = 0, lastN = 0, serveAt = hostNow() + 2200, serveTo = 'h', gx = 0, gErr = 0, wt = 0, hurt = 0, rally = 0;
+    const g = new THREE.Group(); scene.add(g); const XW = 3.7, ZH = -92.3, ZG = -100.7, ZM = (ZH + ZG) / 2, HP = 9, LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 4 : 5, V0 = 5 * (DIFF < 1 ? .85 : DIFF > 1 ? 1.12 : 1), HIT = 1.2, me = ME(), myZ = me === 'h' ? ZH : ZG;
+    let hp = HP, lives = LIVES, over = false, leg = null, decided = 0, dmgFor = 0, lastN = 0, serveAt = hostNow() + 1700, serveTo = 'h', guess = null, shown = null, px0 = 0, pz0 = 0, ex = 0, ez = 0, gx = 0, gErr = 0, wt = 0, hurt = 0, rally = 0;
     arena(g, -XW - .3, XW + .3, ZG - .9, ZH + .9, '#5fe6ff'); box(XW * 2 + .6, .02, .06, basic('#ffffff', { transparent: true, opacity: .35 }), 0, .06, ZM, g);
     const bar = c => { const m = box(HIT * 2 - .5, .1, .3, basic(c), 0, .12, 0, g); glow(c, 2.4, 0, .2, 0, .55, m); return m; }, barH = bar('#5fe6ff'), barG = bar('#ff6fa8');
     const bm = new THREE.Mesh(new THREE.SphereGeometry(.27, 16, 12), basic('#fff6d0')); g.add(bm); glow('#ffe27a', 2.6, 0, 0, 0, .9, bm); const sh = cyl(.3, .3, .01, basic('#000000', { transparent: true, opacity: .4 }), 0, .07, 0, g, 16);
@@ -1943,7 +1946,8 @@ const DEFS = {
     const fold = u => { const w = XW * 2, m = ((u + XW) % (2 * w) + 2 * w) % (2 * w); return (m > w ? 2 * w - m : m) - XW; };      // straight flight, bouncing off the two side walls
     const droneX = now => { const T = (now - d.t0) / 1000 * (DIFF > 1 ? 1.15 : 1); return Math.sin(T * 1.05) * 2.3 + Math.sin(T * 2.3 + 1) * .7; };
     const posOf = w => (w === 'h') === isHost() ? pair : rem, hearts2 = () => '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(LIVES - Math.max(0, lives));
-    roam(ZG, ZH, mf('إنت عالخط الأزرق تحت. ردّ الكرة، وصوّبها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها', 'إنتِ عالخط الزهري فوق. ردّي الكرة، وصوّبيها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها')); ctrl.xMax = XW - .2; ctrl.speed = 4.6; pair.x = 0; pair.z = myZ; camTop = [ZM - .6, ZM - .6];
+    const back = (L, px) => { const dest = L.vz > 0 ? ZH : ZG, tEnd = (dest - L.z) / L.vz, x = fold(L.x + L.vx * tEnd), off = x - px; if (Math.abs(off) >= HIT) return null; const sp = clamp(Math.abs(L.vz) * 1.04, V0, V0 * 1.45); return { n: L.n + 1, x: +x.toFixed(3), z: dest, vx: +(clamp(off / HIT, -1, 1) * sp * .6).toFixed(3), vz: +(-Math.sign(L.vz) * sp).toFixed(3), t: Math.round(L.t + tEnd * 1000) }; };      // the leg that comes off a bat standing at px, or nothing if it is out of reach
+    roam(ZG, ZH, mf('إنت عالخط الأزرق تحت. ردّ الكرة، وصوّبها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها', 'إنتِ عالخط الزهري فوق. ردّي الكرة، وصوّبيها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها')); ctrl.xMax = XW - .2; ctrl.speed = 5.4; pair.x = 0; pair.z = myZ; camTop = [ZM - .6, ZM - .6];
     if (d.fail) splash('الدرون صدّكم', 'كمان مرة');
     return {
       peek: () => ({ hp, lives, leg, rally, dx: droneX(hostNow()), now: hostNow(), droneX, fold, ZH, ZG, ZM, HIT, V0 }),      // read-only view, for the test bot
@@ -1951,22 +1955,29 @@ const DEFS = {
       apply(e) {
         if (over) return;
         if (e.k === 'leg') { if (e.n <= lastN) return; lastN = e.n; leg = e; if (e.z !== ZM) rally++; if (snd.ctx && !snd.muted) pluck(e.z === ZM ? 330 : 440 + Math.min(12, rally) * 30, snd.ctx.currentTime, .09, .25); }
-        else if (e.k === 'miss') { if (!leg || e.n !== leg.n) return; const x = leg.x; leg = null; lives--; rally = 0; flashFail(); pop('−♥', 0, 1.6, e.w === 'h' ? ZH : ZG, '#ff5c6f'); if (lives <= 0) { if (isHost()) { over = true; hostBegin('guard', 0, true); } } else { serveAt = hostNow() + 1500; serveTo = e.w === 'h' ? 'g' : 'h'; } }
+        else if (e.k === 'miss') { if (!leg || e.n !== leg.n) return; leg = null; lives--; rally = 0; flashFail(); pop('−♥', 0, 1.6, e.w === 'h' ? ZH : ZG, '#ff5c6f'); if (lives <= 0) { if (isHost()) { over = true; hostBegin('guard', 0, true); } } else { serveAt = hostNow() + 1000; serveTo = e.w === 'h' ? 'g' : 'h'; } }
         else if (e.k === 'dmg') { hp--; hurt = .5; shake = .2; pop('ضربة!', droneX(hostNow()), 2.6, ZM, '#ffd76a'); hearts(3); boom(); if (hp <= 0 && isHost()) { over = true; emit({ k: 'win', id: 'guard', g: d.gen }); } }
       },
       update(dt) {
         const now = hostNow(), dx = droneX(now); wt += dt; hurt -= dt; pair.z = myZ;
         dr.position.set(dx, 1.5 + Math.sin(wt * 3) * .12, ZM); dr.rotation.y += dt * 4; dr.rotation.z = hurt > 0 ? Math.sin(wt * 40) * .35 : 0; eye.material.opacity = hurt > 0 ? .3 : 1; ringD.position.set(dx, .07, ZM); ringD.material.color.set(hurt > 0 ? '#ffd76a' : '#ff2d55');
         barH.position.set(posOf('h').x, .12, ZH); barG.position.set(posOf('g').x, .12, ZG);
-        bm.visible = sh.visible = !!leg;
+        if (!leg) {      // the next ball glows up on the drone before it is served, so nobody waits at an empty court
+          shown = guess = null; const w = clamp(1 - (serveAt - now) / 900, 0, 1); bm.visible = sh.visible = w > 0 && !over; bm.scale.setScalar(.3 + w * .7); bm.position.set(dx, .9, ZM); sh.position.set(dx, .07, ZM);
+        } else {      // what is drawn: the real leg, or, while the other phone's answer is still on its way, the return we can already see coming. The ball never stops at the far line
+          let L = leg; const far = (leg.vz > 0 ? 'h' : 'g') !== me && !net.fake, e0 = ((leg.vz > 0 ? ZH : ZG) - leg.z) / leg.vz;
+          if (far && (now - leg.t) / 1000 > e0) { if (!guess || guess.n !== leg.n + 1) guess = back(leg, rem.x); if (guess) L = guess; }
+          const t2 = Math.max(0, Math.min((now - L.t) / 1000, ((L.vz > 0 ? ZH : ZG) - L.z) / L.vz + .3)), x2 = fold(L.x + L.vx * t2), z2 = L.z + L.vz * t2;
+          if (shown !== L) { if (shown) { ex = clamp(px0 - x2, -1.5, 1.5); ez = clamp(pz0 - z2, -1.5, 1.5); } else ex = ez = 0; shown = L; }
+          const k = Math.exp(-dt * 14); ex *= k; ez *= k; px0 = x2 + ex; pz0 = z2 + ez; bm.visible = sh.visible = true; bm.scale.setScalar(1); bm.position.set(px0, .55 + Math.abs(Math.sin(t2 * 5)) * .12, pz0); sh.position.set(px0, .07, pz0);
+        }
         if (leg) {
-          const dest = leg.vz > 0 ? ZH : ZG, owner = leg.vz > 0 ? 'h' : 'g', tEnd = (dest - leg.z) / leg.vz, tMid = (ZM - leg.z) / leg.vz, tau = Math.min(tEnd, (now - leg.t) / 1000), x = fold(leg.x + leg.vx * tau), z = leg.z + leg.vz * tau;
-          bm.position.set(x, .55 + Math.abs(Math.sin(tau * 5)) * .12, z); sh.position.set(x, .07, z);
-          if (net.fake) { let want = 0; if (owner === 'g') { const xa = fold(leg.x + leg.vx * tEnd), sp = clamp(Math.abs(leg.vz) * 1.045, V0, V0 * 1.5), tM = (ZM - ZG) / sp, vxN = (droneX(leg.t + (tEnd + tM) * 1000) - xa) / tM; want = clamp(xa - clamp(vxN / (sp * .6), -.8, .8) * HIT + gErr, -XW + .2, XW - .2); } gx += clamp(want - gx, -dt * 4.6, dt * 4.6); }      /* she stands where her return will cross the drone */
+          const dest = leg.vz > 0 ? ZH : ZG, owner = leg.vz > 0 ? 'h' : 'g', tEnd = (dest - leg.z) / leg.vz, tMid = (ZM - leg.z) / leg.vz, tau = Math.min(tEnd, (now - leg.t) / 1000);
+          if (net.fake) { let want = 0; if (owner === 'g') { const xa = fold(leg.x + leg.vx * tEnd), sp = clamp(Math.abs(leg.vz) * 1.04, V0, V0 * 1.45), tM = (ZM - ZG) / sp, vxN = (droneX(leg.t + (tEnd + tM) * 1000) - xa) / tM; want = clamp(xa - clamp(vxN / (sp * .6), -.8, .8) * HIT + gErr, -XW + .2, XW - .2); } gx += clamp(want - gx, -dt * 4.6, dt * 4.6); }      /* she stands where her return will cross the drone */
           if (isHost() && dmgFor < leg.n && tMid > .05 && tau >= tMid) { dmgFor = leg.n; if (Math.abs(fold(leg.x + leg.vx * tMid) - droneX(leg.t + tMid * 1000)) < .82) ev('dmg', { n: leg.n }); if (over) return; }
           if ((owner === me || net.fake) && decided < leg.n && (now - leg.t) / 1000 >= tEnd) {      // it reached my line: did I get to it?
-            decided = leg.n; const px = owner === me ? pair.x : gx, off = x - px;
-            if (Math.abs(off) < HIT) { const sp = clamp(Math.abs(leg.vz) * 1.045, V0, V0 * 1.5); gErr = (Math.random() - .5) * .5; ev('leg', { n: leg.n + 1, x: +x.toFixed(3), z: dest, vx: +(clamp(off / HIT, -1, 1) * sp * .6).toFixed(3), vz: +(-Math.sign(leg.vz) * sp).toFixed(3), t: Math.round(leg.t + tEnd * 1000) }); }
+            decided = leg.n; const nx = back(leg, owner === me ? pair.x : gx);
+            if (nx) { gErr = (Math.random() - .5) * .5; ev('leg', nx); }
             else ev('miss', { n: leg.n, w: owner });
             if (over) return;
           }
