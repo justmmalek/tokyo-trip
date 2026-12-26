@@ -417,7 +417,7 @@ addEventListener('orientationchange', () => { setTimeout(resize, 120); setTimeou
 for (const k of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.card, #admP'))) e.preventDefault(); }, { passive: false });
 {      // a phone held upright: ask for it to be turned (Safari cannot be locked to landscape from a page)
-  const rot = $('#rot'), her = new URLSearchParams(location.search).has('join'), phone = () => (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches) || new URLSearchParams(location.search).has('phone');
+  const rot = $('#rot'), her = /[?&](join|malak)=/.test(location.search), phone = () => (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches) || new URLSearchParams(location.search).has('phone');
   rot.querySelector('b').textContent = her ? 'اقلبي الهاتف' : 'اقلب الهاتف';
   const chk = () => { rot.hidden = !(phone() && innerHeight > innerWidth); }; chk(); addEventListener('resize', chk); addEventListener('orientationchange', () => { setTimeout(chk, 150); setTimeout(chk, 600); });
   addEventListener('pointerup', () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} }, { once: true });
@@ -431,7 +431,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.ta
     li[0].innerHTML = (her ? 'اكبسي زر المشاركة ' : 'اكبس زر المشاركة ') + `<span>${SH}</span> بشريط سفاري`;
     li[1].innerHTML = (her ? 'انزلي لتحت واختاري ' : 'انزل لتحت واختار ') + '<span>Add to Home Screen</span> (إضافة إلى الشاشة الرئيسية)';
     li[2].innerHTML = (her ? 'افتحي اللعبة من أيقونتها ' : 'افتح اللعبة من أيقونتها ') + '«مشوار بطوكيو» عالشاشة الرئيسية';
-    tip.querySelector('small').textContent = 'هيك بتفتح شاشة كاملة بدون شريط سفاري. ' + (her ? 'والأيقونة بتضل تدخّلك على نفس المشوار كل مرة.' : 'وبعدها ابعت الرابط من اللعبة المفتوحة من الأيقونة.');
+    tip.querySelector('small').textContent = 'هيك بتفتح شاشة كاملة بدون شريط سفاري. ' + (her || qs.has('malek') ? 'والأيقونة بتضل تدخّلك على نفس المشوار كل مرة.' : 'وبعدها ابعت الرابط من اللعبة المفتوحة من الأيقونة.');
     tip.hidden = false; tip.querySelector('button').addEventListener('click', () => { tip.hidden = true; try { localStorage.setItem('tokyo-trip-tip', '1'); } catch (e) {} });
   }
 }
@@ -2171,7 +2171,7 @@ async function relayLink(code, me) {
   L.wake(); await ready; return L;
 }
 async function lobby() {
-  const q = new URLSearchParams(location.search), join = q.get('join'), useBC = q.has('bc'), okCode = c => /^tk[a-z0-9]{6,10}$/.test(c || ''), stored = () => { try { return localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { return ''; } };
+  const q = new URLSearchParams(location.search), join = q.get('join') || q.get('malak'), useBC = q.has('bc'), okCode = c => /^tk[a-z0-9]{6,10}$/.test(c || ''), fixed = !join && okCode(q.get('malek')),      /* ?malek=<code> and ?malak=<code>: the two links that never change, one each */ stored = () => { try { return localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { return ''; } };
   if (q.has('solo') || q.has('at') || q.has('try')) return;
   const card = mount(h(`<div class="card glass"><div class="eyebrow">مشوار لتنين</div><div class="q st" style="font-size:1.12rem"></div><div class="extra"></div></div>`)), st = card.querySelector('.st'), extra = card.querySelector('.extra');
   armSound();
@@ -2191,15 +2191,15 @@ async function lobby() {
   addEventListener('online', wake); addEventListener('pageshow', e => { if (e.persisted) wake(); });
   try {
     st.textContent = 'عم نجهّز الاتصال…';
-    if (!join && okCode(q.get('room')) && q.get('room') !== stored()) {      // the address bar link opened on a phone that has never hosted: ask once who it is
+    if (!join && !fixed && okCode(q.get('room')) && q.get('room') !== stored()) {      // the address bar link opened on a phone that has never hosted: ask once who it is
       st.textContent = 'مين ماسك هالتلفون؟'; const row = h('<div class="row"><button class="btn"></button><button class="btn"></button></div>'); row.firstChild.textContent = A.from; row.lastChild.textContent = A.to; extra.append(row);
       row.lastChild.addEventListener('click', () => location.replace(location.pathname + '?join=' + q.get('room'))); await clicked(row.firstChild); extra.textContent = ''; st.textContent = 'عم نجهّز الاتصال…';
     }
     const lib = useBC ? null : loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
     if (!join) {
       net.role = 'host';      // the room keeps its name on this phone and in the address, so the link he sent once, and an icon saved from this page, all lead to the same room
-      const code = useBC ? 'local' : okCode(q.get('room')) ? q.get('room') : okCode(stored()) ? stored() : 'tk' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
-      if (!useBC) { try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} q.set('room', code); history.replaceState(null, '', location.pathname + '?' + q); }
+      const code = useBC ? 'local' : fixed ? q.get('malek') : okCode(q.get('room')) ? q.get('room') : okCode(stored()) ? stored() : 'tk' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+      if (!useBC) { try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} if (!fixed) { q.set('room', code); history.replaceState(null, '', location.pathname + '?' + q); } }
       let chosen = null, joined, seen = false; const herHere = () => { if (seen || !extra.isConnected) return; seen = true; st.textContent = `وصلت ${A.to}! عم نوصلكم ببعض…`; }, inRoom = new Promise(res => joined = res), hello = tx => tx({ t: 'hello', now: Date.now() });
       const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOL }); joined(); };
       if (useBC) { const bc = new BroadcastChannel('trip-' + code), tx = o => bc.postMessage(o); bc.onmessage = e => onData(e.data); net.tx = tx; net.onHi = () => { net.onHi = null; hello(tx); take(bc, tx); }; }
@@ -2220,17 +2220,17 @@ async function lobby() {
         await Promise.race([Promise.any([viaPeer, viaRelay]), wait(25000).then(() => { throw new Error('timeout'); })]);
       }
       const link = location.origin + location.pathname + '?join=' + code + (useBC ? '&bc' : '') + (q.has('relay') ? '&relay' : '');
-      if (!seen) st.textContent = `ابعت هالرابط لـ ${A.to}، وارجع لهون:`;
+      if (!seen) st.textContent = fixed ? `بانتظار ${A.to} تفتح رابطها…` : `ابعت هالرابط لـ ${A.to}، وارجع لهون:`;
       const lb = h('<div class="linkbox"></div>'), b = h('<button class="btn">انسخ الرابط</button>'); lb.textContent = link;
       b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); b.textContent = 'انتسخ ✓'; if (!seen) st.textContent = `ابعته لـ ${A.to} وارجع لهون. عم نستنّاها تدخل…`; setTimeout(() => b.textContent = 'انسخ الرابط', 2000); } catch { getSelection().selectAllChildren(lb); } });
-      extra.append(lb, b); await inRoom;
+      if (!fixed) extra.append(lb, b); await inRoom;
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
       const hello = new Promise(res => net.onHello = res);
       if (useBC) { const bc = new BroadcastChannel('trip-' + join); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
       else {      // she decides which way they talk: straight to his phone if that opens, and through the relay when he is there but it does not. She keeps knocking for as long as the page is open
         let got = false, viaRelay = false, here = 0, first = 0, none = false; const t0 = Date.now(), him2 = h('<div class="row"><button class="btn ghost"></button></div>'); hello.then(() => got = true);
-        him2.firstChild.textContent = `أنا ${A.from}، افتحها من عندي`; him2.firstChild.addEventListener('click', () => location.replace(location.pathname + '?room=' + join));      // he tapped the link he had sent to her
+        him2.firstChild.textContent = `أنا ${A.from}، افتحها من عندي`; him2.firstChild.addEventListener('click', () => location.replace(location.pathname + (q.has('malak') ? '?malek=' : '?room=') + join));      // he tapped the link he had sent to her
         net.onPeerErr = e => { if (e.type === 'peer-unavailable') none = true; };
         relayLink(join, 'g').then(L => { relay = L; if (got) { L.stop(); relay = null; return; }
           L.on = d => { if (d.t === 'here') { if (Date.now() - here > 6000) { first = Date.now(); none = true; } here = Date.now(); }      /* he has just turned up: drop the try that was sent into an empty room and knock afresh */
