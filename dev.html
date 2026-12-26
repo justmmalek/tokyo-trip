@@ -225,7 +225,7 @@ body.pk #joy{left:24px;margin-left:0}
 #admP .vol span{display:flex;gap:4px;align-items:flex-end;height:26px}
 #admP .vol span i{width:9px;border-radius:3px;background:rgba(255,255,255,.2)}
 #admP .vol span i.on{background:#ff4f93}
-#admP label{font-size:.82rem;opacity:.85}
+#admP label{font-size:.82rem;opacity:.85}#admP .row .btn{flex:1;min-width:0;padding:10px 6px;font-size:.88rem}
 #admP{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 122px);left:14px;z-index:31;width:min(78vw,270px);padding:14px;border-radius:18px;background:rgba(14,15,34,.94);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #admP[hidden],#adm[hidden]{display:none}
 #admP .row{display:flex;gap:6px}#admP .opt{min-width:0;padding:10px 4px;font-size:.9rem}#admP .opt.sel{background:rgba(255,79,147,.45);border-color:#ff4f93}
@@ -1198,7 +1198,7 @@ async function resumeGate() {      // the host has the save and decides; both st
 // ---- the host's panel (Malek only): difficulty for both players, and skipping a stage that turns out too hard
 let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') === 'g', LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6, DNAME = () => DIFF < 1 ? 'سهلة' : DIFF > 1 ? 'صعبة' : 'عادية';
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
-const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><button class="btn ghost" id="admSkip">تخطّي هالمرحلة</button><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
+const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
   if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
@@ -1216,6 +1216,7 @@ $('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; });
 admP.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDiff(+b.dataset.d, true)));
 admP.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setVol(VOL + +b.dataset.v, true)));
 try { const sv = localStorage.getItem('tokyo-trip-vol'); setVol(sv == null ? 3 : +sv); } catch (e) { setVol(3); }
+$('#admRe').addEventListener('click', () => { if (!chal || !isHost()) return; admP.hidden = true; hostBegin(chal.id, 0); });      // the current game from its start, on both phones at once
 $('#admSkip').addEventListener('click', () => { if (!chal || !isHost()) return; admP.hidden = true; emit({ k: 'win', id: chal.id, g: chal.gen }); });
 try { setDiff(+localStorage.getItem('tokyo-trip-diff-v2') || 1.25); } catch (e) { setDiff(1.25); }      // hard by default; the host can ease it from the panel
 let sayN = 0;async function say(who, text, btn = 'كمّل') {      // a line of dialogue; either of the two can tap to go on
@@ -2107,7 +2108,7 @@ async function lobby() {
   if (q.has('solo') || q.has('at') || q.has('try')) return;
   const card = mount(h(`<div class="card glass"><div class="eyebrow">مشوار لتنين</div><div class="q st" style="font-size:1.12rem"></div><div class="extra"></div></div>`)), st = card.querySelector('.st'), extra = card.querySelector('.extra');
   armSound();
-  const lost = () => toast('انقطع الاتصال. حدّثوا الصفحة وافتحوا رابط جديد.');
+  const lost = () => toast('انقطع الاتصال. حدّثوا الصفحة تنيناتكم: نفس الرابط بيضل شغّال وبتكمّلوا من آخر حفظ.');
   try {
     st.textContent = 'عم نجهّز الاتصال…';
     if (!useBC) await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
@@ -2116,7 +2117,7 @@ async function lobby() {
     if (!join) {
       net.role = 'host'; const fresh = () => 'tk' + Math.random().toString(36).slice(2, 10);
       let code = 'local', peer = null;      // the room keeps its name on this phone, so the link he sent once (and the icon she saved from it) keeps working
-      if (!useBC) { try { code = localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { code = ''; } if (!/^tk[a-z0-9]{6,10}$/.test(code)) code = fresh(); try { peer = await openPeer(code); } catch (e) { code = fresh(); peer = await openPeer(code); } try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} }
+      if (!useBC) { try { code = localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { code = ''; } if (!/^tk[a-z0-9]{6,10}$/.test(code)) code = fresh(); for (let i = 0; i < 4 && !peer; i++) try { peer = await openPeer(code); } catch (e) { await wait(1500); }      /* right after a refresh the old name can still be held for a moment: ask again before giving up on it */ if (!peer) { code = fresh(); peer = await openPeer(code); } try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} }
       const link = location.origin + location.pathname + '?join=' + code + (useBC ? '&bc' : '');
       st.textContent = `ابعت هالرابط لـ ${A.to}، وخليك فاتح الصفحة:`;
       const lb = h('<div class="linkbox"></div>'), b = h('<button class="btn">انسخ الرابط</button>'); lb.textContent = link;
@@ -2127,9 +2128,17 @@ async function lobby() {
       send({ t: 'hello', now: Date.now() }); send({ t: 'adm', d: DIFF, v: VOL });
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
-      const hello = new Promise((res, rej) => { net.onHello = res; setTimeout(() => rej(new Error('timeout')), 20000); });
+      const hello = new Promise((res, rej) => { net.onHello = res; if (useBC) setTimeout(() => rej(new Error('timeout')), 20000); });
       if (useBC) { const bc = new BroadcastChannel('trip-' + join); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
-      else { const peer = await openPeer(), conn = peer.connect(join, { reliable: true }); conn.on('data', onData); conn.on('close', lost); net.tx = o => { if (conn.open) conn.send(o); }; }
+      else {      // he may still be opening the game (or refreshing it): keep knocking for about two minutes instead of giving up
+        const peer = await openPeer(); let ok = false, got = false; hello.then(() => { got = true; });
+        for (let i = 0; i < 30 && !ok; i++) {
+          const conn = peer.connect(join, { reliable: true }); conn.on('data', onData); net.tx = o => { if (conn.open) conn.send(o); };
+          for (let k = 0; k < 16 && !got; k++) await wait(250);
+          ok = got; if (ok) conn.on('close', lost); else { try { conn.close(); } catch (e) {} st.textContent = `بانتظار ${A.from} يفتح اللعبة…`; }
+        }
+        if (!ok) throw new Error('timeout');
+      }
       await hello;
     }
     net.on = true; meP = isHost() ? him : her; otP = isHost() ? her : him; await unmount(card);
@@ -2193,7 +2202,7 @@ async function flowerScene() {
   { const c0 = camPos.clone(), l0 = camLook.clone(); let hb = 0; await tween(6.5, k => { camPos.set(c0.x + 1.5 * k, c0.y + .08 * k, c0.z + .5 * k); camLook.set(l0.x - .4 * k, l0.y + .2 * k, l0.z); if (k * 6.5 > hb) { hb += 1.1; hearts(3); } }); }      /* a breath with the song before the street calls */
   await fade(true);
   her.arms[0].add(flower); flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true;
-  backToWalk(Z_FLOWER); await fade(false);
+  backToWalk(Z_FLOWER); songAt(false); await fade(false);      /* the song belongs to the flower: it fades as they step back onto the street */
 }
 async function crossScene() {
   await glideTo(Z_CROSS);
