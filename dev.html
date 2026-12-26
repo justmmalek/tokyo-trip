@@ -225,6 +225,7 @@ body.play #keeps{display:none}
 body.play #hud{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px}
 body.play #chal{order:-1;pointer-events:auto;cursor:pointer;touch-action:manipulation;background:rgba(14,15,34,.82);border-color:rgba(255,120,175,.55)}
 body.play #chal::after{content:"؟";display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(255,79,147,.75);font-size:.78rem;line-height:1}
+body.play #chal.plain::after{display:none}
 body.play #chal.hot{background:rgba(200,40,64,.9)}
 body.play #objective{max-width:min(62vw,520px);font-size:.86rem;padding:6px 14px;background:rgba(14,15,34,.66);transition:opacity .35s,transform .35s;animation:none}
 body.play #objective .dot{display:none}
@@ -319,7 +320,7 @@ body.play #objective.fold{opacity:0;transform:translateY(-8px)}
   .env{width:min(42vw,290px)}.tap{margin-top:10px}
   .paper{padding:14px 22px 12px}.paper p{font-size:1.22rem;line-height:1.5}.paper .btn{margin-top:8px}
   .howc{width:min(78vw,640px)}.howc ul{font-size:.96rem;line-height:1.5;margin:.25em 0 .6em}.howc li{margin:.12em 0}.howc .lore{font-size:1.12rem;line-height:1.4;margin:.15em 0 .3em}
-  .tick{margin-top:44px;justify-self:end;margin-inline-end:calc(max(12px,env(safe-area-inset-left)) + 46px);width:min(29vw,226px);padding:6px 8px}.tick .ord{margin-top:5px}.tick .ord span{font-size:1rem;padding:4px 10px}
+  .tick{margin-top:44px;justify-self:end;margin-inline-end:calc(max(12px,env(safe-area-inset-left)) + 46px);width:max-content;min-width:104px;padding:6px 7px;background:rgba(12,12,30,.5);-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:10px!important}.tick .ord{margin-top:0;flex-direction:column;gap:3px}.tick .ord span{font-size:.92rem;line-height:1.25;padding:3px 9px;text-align:right}.tick .tbar{margin:5px 0 0}
   .seqc.up{margin-top:44px;justify-self:end;margin-inline-end:calc(max(12px,env(safe-area-inset-left)) + 46px);width:min(37vw,292px);padding:7px 9px}.seqc .seq{gap:5px;margin-top:5px}.seqc .seq span{width:40px;padding:4px 0 3px}.seqc button{margin-top:6px;padding:6px 12px}
   .lockc{width:min(84vw,680px);align-self:start;margin-top:36px;max-height:calc(100vh - 46px);max-height:calc(100dvh - 46px)}.lockc .wires svg{max-height:128px}.lockc .sym{width:50px;height:50px;font-size:1.5rem}.lockc .lp{margin:.3em 0;line-height:1.5}.lockc .lr{line-height:1.55}
   .final{width:min(78vw,620px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.final h2{font-size:1.25rem}
@@ -347,7 +348,7 @@ body.play #objective.fold{opacity:0;transform:translateY(-8px)}
 <span class="tag" id="tagA" hidden></span><span class="tag" id="tagB" hidden></span>
 
 <div id="hud" hidden>
-  <div class="pill" id="objective"><i class="dot"></i><span></span></div>
+  <div class="pill" id="objective" style="display:none"><i class="dot"></i><span></span></div>
   <div class="pill" id="keeps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>0/3</span></div>
   <div class="pill" id="chal" hidden></div>
 </div>
@@ -1287,7 +1288,7 @@ let sayN = 0;async function say(who, text, btn = mf('كمّل', 'كمّلي')) {
   c.querySelector('.q').textContent = who; c.querySelector('p').textContent = text; c.querySelector('button').textContent = btn;
   mount(c); await gate('say' + (sayN++), clicked(c.querySelector('button'))); await unmount(c);
 }
-function objective(text) { const o = $('#objective'); o.querySelector('span').textContent = text; o.classList.remove('swap'); void o.offsetWidth; o.classList.add('swap'); if (playing()) tipShow(6500, splashEnd - Date.now()); else { clearTimeout(objT); objWait = false; o.classList.remove('fold'); } }
+function objective(text) { const o = $('#objective'); o.querySelector('span').textContent = text; o.style.display = text ? '' : 'none'; o.classList.remove('swap'); void o.offsetWidth; o.classList.add('swap'); if (playing()) tipShow(6500, splashEnd - Date.now()); else { clearTimeout(objT); objWait = false; o.classList.remove('fold'); } }
 function hearts(n = 26) {
   const fx = $('#fx');
   for (let i = 0; i < n; i++) {
@@ -2170,7 +2171,7 @@ const DEFS = {
     }
     const down = e => { if (e.target.closest && e.target.closest('#mute,#adm,#admP')) return; e.preventDefault(); tap(e.clientX < innerWidth / 2 ? 1 : 0); }, kd = e => { if (e.repeat) return; if (e.code === 'KeyF' || e.code === 'ArrowLeft') tap(1); else if (e.code === 'KeyJ' || e.code === 'ArrowRight' || e.code === 'Space') tap(0); };
     ui.addEventListener('pointerdown', down); addEventListener('keydown', kd);
-    $('#objective').style.visibility = 'hidden'; splash(d.fail ? 'ضاع الإيقاع' : `مقطع ${d.round + 1} من 3`, d.fail ? 'من أول المقطع' : ['عالهدى', 'أسرع شوي', 'المهرجان'][d.round]);
+    $('#objective').style.visibility = 'hidden'; $('#chal').classList.add('plain'); splash(d.fail ? 'ضاع الإيقاع' : `مقطع ${d.round + 1} من 3`, d.fail ? 'من أول المقطع' : ['عالهدى', 'أسرع شوي', 'المهرجان'][d.round]);
     const rr = (x, y, w, q, r) => { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + q, r); X.arcTo(x + w, y + q, x, y + q, r); X.arcTo(x, y + q, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); };
     function draw(now) {
       const W = cvs.clientWidth, H = cvs.clientHeight, dp = Math.min(2, devicePixelRatio || 1); if (!W) return; if (cvs.width !== Math.round(W * dp)) { cvs.width = Math.round(W * dp); cvs.height = Math.round(H * dp); } X.setTransform(dp, 0, 0, dp, 0, 0); X.clearRect(0, 0, W, H);
@@ -2212,7 +2213,7 @@ const DEFS = {
         draw(now); pill(cd ? `جاهزين… ${cd}` : `مقطع ${d.round + 1}/3${combo > 1 ? `  ·  ورا بعض ${combo}` : ''}`);
         if (isHost() && !over && now > endT) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'taiko', g: d.gen }); else hostBegin('taiko', d.round + 1); }
       },
-      cleanup() { stopSong(); removeEventListener('keydown', kd); ui.remove(); scene.remove(g); him.gy = her.gy = 0; him.g.position.y = her.g.position.y = 0; backToWalk(Z); }
+      cleanup() { stopSong(); $('#chal').classList.remove('plain'); removeEventListener('keydown', kd); ui.remove(); scene.remove(g); him.gy = her.gy = 0; him.g.position.y = her.g.position.y = 0; backToWalk(Z); }
     };
   },
   // the river: one boat, two oars. His is on the left and turns it right, hers is on the right and turns it left; pulled together they drive it straight.
