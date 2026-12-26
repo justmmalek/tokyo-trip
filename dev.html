@@ -1804,27 +1804,32 @@ const DEFS = {
       cleanup() { camTop = 0; scene.remove(g); tk.remove(); jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; }
     };
   },
-  // the claw machine: he owns left-right, she owns forward-back. Only one of them is shown which plush is wanted (it alternates), so they talk; the claw drops only when both press «نزّل» at the same moment, and every drop costs one of a few tries
+  // the claw machine: he stands in front and owns left-right (the trolley), she stands at the side and owns forward-back (the bridge). Only one of them is shown which plush is wanted (it alternates), so they talk; the claw drops only when both press «نزّل» at the same moment, and every drop costs one of a few tries
   claw(d) {
     const g = new THREE.Group(); scene.add(g); const NEED = d.want.length, left = new Set([...d.pr.keys()].filter(i => !d.pr[i].bad)), bads = [...d.pr.keys()].filter(i => d.pr[i].bad), PC = ['#ff8fb8', '#8fd3ff', '#ffe08a', '#b9a2ff', '#9ff0b0', '#ffb38a', '#ffffff'], PN = ['الزهري', 'الأزرق', 'الأصفر', 'البنفسجي', 'الأخضر', 'البرتقالي', 'الأبيض'];
+    const X1 = 2.6, Z0 = -28.4, Z1 = -22.2, ZC = (Z0 + Z1) / 2, ZF = -21.3, XS = 3.4, TOP = 3.3;      // the floor of the machine, where he stands (in front) and where she stands (at the side)
     const toys = d.pr.map((p, i) => {
       const t = new THREE.Group(), m = toon(PC[i % PC.length]), sph = (r, x, y, z, mat = m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); o.position.set(x, y, z); t.add(o); return o; };
       if (p.bad) { const sm = basic('#3b1d5e'); sph(.3, 0, .42, 0, sm); for (let k = 0; k < 10; k++) { const a = k * 2.4, e = (k % 5 - 2) * .5, cn = new THREE.Mesh(new THREE.ConeGeometry(.07, .3, 5), basic('#ff3b6b')); cn.position.set(Math.cos(a) * Math.cos(e) * .36, .42 + Math.sin(e) * .36, Math.sin(a) * Math.cos(e) * .36); cn.lookAt(cn.position.x * 3, .42 + (cn.position.y - .42) * 3, cn.position.z * 3); cn.rotateX(Math.PI / 2); t.add(cn); } glow('#ff3b6b', 1.5, 0, .42, 0, .5, t); g.add(t); return t; }      // a spiky ball: not a plush, grabbing it wastes two tries
       sph(.3, 0, .34, 0).castShadow = true; sph(.22, 0, .78, 0); for (const s of [-1, 1]) { sph(.09, s * .17, .98, 0); sph(.03, s * .08, .82, .2, basic('#2a2233')); }
       g.add(t); return t;
     });
-    box(5.8, .02, 10.6, basic('#1a1440', { transparent: true, opacity: .45 }), 0, .05, -25.3, g);
-    const railX = box(.07, .03, 10.4, basic('#5fe6ff', { transparent: true, opacity: .85 }), 0, .09, -25.3, g), railZ = box(5.6, .03, .07, basic('#ff4f93', { transparent: true, opacity: .85 }), 0, .09, -25.3, g);
+    box(X1 * 2 + .4, .02, Z1 - Z0 + .4, basic('#1a1440', { transparent: true, opacity: .55 }), 0, .05, ZC, g);
+    const fr = basic('#cfd6ff', { transparent: true, opacity: .5 }); for (const sx of [-1, 1]) { for (const z of [Z0 - .2, Z1 + .2]) box(.09, TOP, .09, fr, sx * (X1 + .2), TOP / 2, z, g); box(.07, .07, Z1 - Z0 + .4, fr, sx * (X1 + .2), TOP, ZC, g); }      // the cabinet: four posts and the two rails the bridge rides on
+    box(X1 * 2, .02, .5, basic('#5fe6ff', { transparent: true, opacity: .28 }), 0, .06, ZF, g); box(.5, .02, Z1 - Z0, basic('#ff4f93', { transparent: true, opacity: .28 }), XS, .06, ZC, g);      // his strip and her strip
+    const railX = box(.06, .03, Z1 - Z0, basic('#5fe6ff', { transparent: true, opacity: .8 }), 0, .09, ZC, g), railZ = box(X1 * 2, .03, .06, basic('#ff4f93', { transparent: true, opacity: .8 }), 0, .09, ZC, g);
+    const bridge = box(X1 * 2 + .4, .08, .14, basic('#ff4f93'), 0, TOP, ZC, g), trolley = box(.34, .16, .34, basic('#5fe6ff'), 0, TOP, ZC, g);      // she moves the bridge, he moves the trolley on it
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.5, .05, 8, 28), basic('#ffffff')); ring.rotation.x = Math.PI / 2; ring.position.y = .12; g.add(ring);
     const crane = new THREE.Group(); g.add(crane); cyl(.03, .03, 3, basic('#cfd6ff'), 0, 3.7, 0, crane, 6); glow('#ffffff', 1.4, 0, 2.2, 0, .6, crane);
     for (let k = 0; k < 3; k++) { const f = box(.05, .5, .05, basic('#cfd6ff'), Math.cos(k * 2.094) * .2, 1.95, Math.sin(k * 2.094) * .2, crane); f.rotation.z = Math.cos(k * 2.094) * .5; f.rotation.x = -Math.sin(k * 2.094) * .5; }
     const mark = new THREE.Mesh(new THREE.TorusGeometry(.44, .06, 8, 24), basic('#ffd76a')); mark.rotation.x = Math.PI / 2; g.add(mark); const arrow = new THREE.Mesh(new THREE.ConeGeometry(.17, .36, 10), basic('#ffd76a')); arrow.rotation.x = Math.PI; g.add(arrow);      // the wanted plush: only the one whose turn it is to see it gets these
-    let coins = d.coins, n = 0, over = false, phase = 'aim', land = 0, dX = 0, dZ = 0, judged = false, rise = 0, fz = -25.3, fx2 = 0, bT = 0, bErr = 0, kS = 1, base = 0, tAt = 0;
-    const rdy = { h: 0, g: 0 }, WIN = 1600 / DIFF, DROP = 800, swap = net.fake && TRYG, jb = $('#jump'), jbOld = jb.innerHTML, other = isHost() ? A.to : A.from, me = ME(), oth = me === 'h' ? 'g' : 'h';      /* ?as=g with the stand-in: he plays her rail and the stand-in plays his */
-    const Tof = ms => base + ((ms - d.t0) / 1000 * DIFF - tAt) * kS, at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
+    let coins = d.coins, n = 0, over = false, phase = 'aim', land = 0, dX = 0, dZ = 0, judged = false, rise = 0, held = -1, fz = ZC, fx2 = 0, bT = 0, bErr = 0, kS = 1, base = 0, tAt = 0;
+    const rdy = { h: 0, g: 0 }, WIN = 900 / DIFF, DROP = 520, RISE = .5, SPD = .6, swap = net.fake && TRYG, jb = $('#jump'), jbOld = jb.innerHTML, other = isHost() ? A.to : A.from, me = ME(), oth = me === 'h' ? 'g' : 'h', mine = swap ? 'g' : me;      /* ?as=g with the stand-in: he plays her side and the stand-in plays his */
+    const Tof = ms => base + ((ms - d.t0) / 1000 * DIFF * SPD - tAt) * kS, at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
     const iSee = () => net.fake || (n % 2 ? 'h' : 'g') === me;
     const tell = () => { const w = d.want[n]; if (w == null) return; objective(iSee() ? mf(`المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنت بس شايفه). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`, `المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنتِ بس شايفته). احكي لـ${other}، وقّفوا الملقط فوقه، واكبسوا «نزّل» سوا`) : mf(`اسأل ${other} أي دبدوب المطلوب. وقّفوا الملقط فوقه واكبسوا «نزّل» سوا بنفس اللحظة`, `اسألي ${other} أي دبدوب المطلوب. وقّفوا الملقط فوقه واكبسوا «نزّل» سوا بنفس اللحظة`)); };
-    roam(-30.2, -20.4, ''); tell(); camTop = [-25.3, -25.3, 11]; jb.innerHTML = '<span>نزّل</span>'; jb.hidden = false; jumpReq = false;
+    roam(Z0, ZF, ''); ctrl.xMax = XS; tell(); camTop = [ZC + .9, ZC + .9, 9.6]; jb.innerHTML = '<span>نزّل</span>'; jb.hidden = false; jumpReq = false;
+    if (mine === 'h') { pair.x = 0; pair.z = ZF; } else { pair.x = XS; pair.z = ZC; }
     if (d.fail) splash('خلصت المحاولات', 'من أول وجديد');
     return {
       peek: () => ({ coins, n, NEED, want: d.want[n], sees: iSee(), left: [...left], toys: toys.map(o => ({ x: o.position.x, z: o.position.z })), cx: ring.position.x, cz: ring.position.z, phase, rdy: { ...rdy } }),
@@ -1832,42 +1837,45 @@ const DEFS = {
       apply(e) {
         if (e.k === 'rdy') {
           if (phase !== 'aim') return; rdy[e.w] = e.t; if (snd.ctx && !snd.muted) pluck(e.w === 'h' ? 520 : 660, snd.ctx.currentTime, .08, .3);
-          if (isHost() && rdy.h && rdy.g && Math.abs(rdy.h - rdy.g) < WIN && !over) ev('drop', { x: +ring.position.x.toFixed(2), z: +ring.position.z.toFixed(2), t: hostNow() + 120 });      // both pressed together: it drops where it is right now
+          if (isHost() && rdy.h && rdy.g && Math.abs(rdy.h - rdy.g) < WIN && !over) ev('drop', { x: +ring.position.x.toFixed(2), z: +ring.position.z.toFixed(2), t: hostNow() + 100 });      // both pressed together: it drops where it is right now
           return;
         }
         if (e.k === 'drop') { phase = 'drop'; dX = e.x; dZ = e.z; land = e.t + DROP; judged = false; rdy.h = rdy.g = 0; sfx.whoosh(); return; }
         if (e.k !== 'res') return;
-        coins--; phase = 'aim'; rise = .35; const i = e.i, p = i >= 0 ? toys[i].position : null;
+        coins--; phase = 'aim'; rise = RISE; const i = e.i, p = i >= 0 ? toys[i].position : null;
         if (i >= 0 && d.pr[i].bad) { coins--; flashFail(); pop('شوكة! راحت محاولتين', dX, 1.8, dZ, '#ff3b6b'); }
-        else if (i >= 0 && i === d.want[n]) { const Tn = (e.t - d.t0) / 1000 * DIFF; base += (Tn - tAt) * kS; tAt = Tn; kS += .07; /* every plush caught makes the rest a little quicker */ left.delete(i); toys[i].visible = false; n++; pop('+1', p.x, 1.7, p.z, '#ffd76a'); hearts(5); if (snd.ctx && !snd.muted) pluck(700 + n * 80, snd.ctx.currentTime, .09, .6); tell(); }
+        else if (i >= 0 && i === d.want[n]) { const Tn = (e.t - d.t0) / 1000 * DIFF * SPD; base += (Tn - tAt) * kS; tAt = Tn; kS += .07; /* every plush caught makes the rest a little quicker */ left.delete(i); held = i; n++; pop('+1', p.x, 1.7, p.z, '#ffd76a'); hearts(5); if (snd.ctx && !snd.muted) pluck(700 + n * 80, snd.ctx.currentTime, .09, .6); tell(); }
         else if (i >= 0) { pop('مش هاد المطلوب', p.x, 1.7, p.z, '#ffb38a'); sfx.fail(); }
         else { pop('فاضي', dX, 1.6, dZ, '#cfd6ff'); sfx.land(); }
         coins = Math.max(0, coins);
         if (isHost() && !over) { if (n >= NEED) { over = true; emit({ k: 'win', id: 'claw', g: d.gen }); } else if (coins <= 0) { over = true; setTimeout(() => { if (chal && chal.gen === d.gen) hostBegin('claw', 0, true); }, 900); } }
       },
       update(dt) {
-        const now = hostNow(), T = Tof(now), pz = clamp(pair.z, -30.2, -20.4), w = d.want[n];
+        const now = hostNow(), T = Tof(now), w = d.want[n];
+        if (mine === 'h') pair.z = ZF; else pair.x = XS;      // each of them walks one line only, outside the glass
+        const pz = clamp(pair.z, Z0, Z1);
         for (const i of left) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, Math.abs(Math.sin(T * 2 + i)) * .06, z); toys[i].rotation.y = T + i; }
         for (const i of bads) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, 0, z); toys[i].rotation.y = -T * 1.5; }
         const tg = w != null ? toys[w].position : null; let botOk = false;
-        if (net.fake && tg) {      // the stand-in partner works the other rail towards the wanted plush, and is "ready" whenever it is lined up
+        if (net.fake && tg) {      // the stand-in partner works the other line towards the wanted plush, and is "ready" whenever it is lined up
           bT -= dt; if (bT <= 0) { bT = .5 + Math.random() * .5; bErr = (Math.random() - .5) * .3; }
-          if (swap) { fx2 += clamp(tg.x + bErr - fx2, -dt * 2.2, dt * 2.2); botOk = Math.abs(fx2 - tg.x) < .4; rem.tx = fx2; rem.tz = -19.9; } else { fz += clamp(tg.z + bErr - fz, -dt * 2.2, dt * 2.2); botOk = Math.abs(fz - tg.z) < .4; rem.tx = 2.4; rem.tz = fz; }
-          rem.m = 1; rem.th = Math.PI;
+          if (swap) { fx2 += clamp(tg.x + bErr - fx2, -dt * 2.2, dt * 2.2); botOk = Math.abs(fx2 - tg.x) < .4; rem.tx = fx2; rem.tz = ZF; } else { fz += clamp(tg.z + bErr - fz, -dt * 2.2, dt * 2.2); botOk = Math.abs(fz - tg.z) < .4; rem.tx = XS; rem.tz = fz; }
+          rem.m = 1; rem.th = swap ? Math.PI : Math.PI / 2;
         }
-        let cx = clamp(swap ? fx2 : isHost() ? pair.x : rem.x, -2.7, 2.7), cz = swap ? pz : clamp(net.fake ? fz : isHost() ? rem.z : pair.z, -30.2, -20.4), k = 0;
+        let cx = clamp(swap ? fx2 : isHost() ? pair.x : rem.x, -X1, X1), cz = swap ? pz : clamp(net.fake ? fz : isHost() ? rem.z : pair.z, Z0, Z1), k = 0;
         if (phase === 'drop') {
           cx = dX; cz = dZ; k = clamp((now - (land - DROP)) / DROP, 0, 1);
           if (isHost() && now >= land && !judged && !over) { judged = true; const Tl = Tof(land); let best = -1, bd = .55; for (const i of [...left, ...bads]) { const [x, z] = at(d.pr[i], Tl), dd = Math.hypot(x - dX, z - dZ); if (dd < bd) { bd = dd; best = i; } } ev('res', { i: best, t: now }); }      // whatever is under the claw when it lands
-        } else if (rise > 0) { rise -= dt; k = clamp(rise / .35, 0, 1); }
-        railX.position.x = cx; railZ.position.z = cz; ring.position.x = cx; ring.position.z = cz; crane.position.set(cx, -k * 1.1, cz); ring.scale.setScalar(1 - k * .45);
+        } else if (rise > 0) { rise -= dt; k = clamp(rise / RISE, 0, 1); cx = dX; cz = dZ; }
+        if (held >= 0) { if (rise > 0) toys[held].position.set(dX, .2 + (1 - k) * 1.2, dZ); else { toys[held].visible = false; held = -1; } }      // the caught plush goes up with the claw
+        railX.position.x = cx; railZ.position.z = cz; ring.position.x = cx; ring.position.z = cz; crane.position.set(cx, -k * 1.1, cz); ring.scale.setScalar(1 - k * .45); bridge.position.z = cz; trolley.position.set(cx, TOP, cz);
         const near = tg && Math.hypot(tg.x - cx, tg.z - cz) < .55; ring.material.color.set(phase === 'drop' ? '#ffd76a' : iSee() && near ? '#8dff8a' : '#ffffff');
         mark.visible = arrow.visible = !!tg && iSee(); if (tg) { mark.position.set(tg.x, .1, tg.z); arrow.position.set(tg.x, 1.6 + Math.sin(T * 4) * .08, tg.z); }
         for (const q of ['h', 'g']) if (rdy[q] && now - rdy[q] > WIN) rdy[q] = 0;      // a press only counts for a moment: they have to press together
         pill(`محاولات ${coins}  ·  ${n}/${NEED}` + (phase !== 'aim' ? '' : rdy[oth] && !rdy[me] ? `  ·  ${other} ${isHost() ? 'كبست' : 'كبس'}: نزّل هلأ!` : rdy[me] ? `  ·  بانتظار ${other}` : ''));
-        if (jumpReq) { jumpReq = false; if (phase === 'aim' && !over && !rdy[me]) { ev('rdy', { w: me, t: now }); if (net.fake) { if (botOk) ev('rdy', { w: oth, t: now }); else pop(`${swap ? A.from : A.to} لسا مش فوقه`, cx, 1.8, cz, '#ffb38a'); } } }
+        if (jumpReq) { jumpReq = false; if (phase === 'aim' && rise <= 0 && !over && !rdy[me]) { ev('rdy', { w: me, t: now }); if (net.fake) { if (botOk) ev('rdy', { w: oth, t: now }); else pop(`${swap ? A.from : A.to} لسا مش فوقه`, cx, 1.8, cz, '#ffb38a'); } } }
       },
-      cleanup() { scene.remove(g); camTop = 0; jb.innerHTML = jbOld; jb.hidden = true; }
+      cleanup() { scene.remove(g); camTop = 0; ctrl.xMax = 2.6; pair.x = clamp(pair.x, -2.6, 2.6); jb.innerHTML = jbOld; jb.hidden = true; }
     };
   },
   // the cage lock: one sees the lock, the other holds the manual. Four locks, the roles swap, a wrong move or a timeout re-rolls the lock
