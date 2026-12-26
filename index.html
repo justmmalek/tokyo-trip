@@ -32,16 +32,27 @@ window.CONFIG = {
   drinks: ["ماتشا لاتيه", "قهوة", "شوكولاتة ساخنة"],
 
   // أسئلة الكافيه (باللعب سوا): كل واحد بيجاوب بالسر وبعدين بتنكشف الأجوبة
-  questions: ["مين بيزعل أسرع؟", "مين بيصالح أول؟", "مين بيشتاق أكتر؟", "مين بينام أول عالمكالمة؟", "مين بيغار أكتر؟"],
-  // أسئلة «شو بيحب التاني»: about: 'h' يعني السؤال عن مالك (هو بيجاوب بصدق وهي بتخمّن)، و 'g' عن ملك. غيّر الأسئلة والخيارات لتناسبكم
+  questions: ["مين حكى «بحبك» أول؟", "مين بيشتاق أكتر؟", "مين بيغار أكتر؟", "مين بيزعل أسرع؟", "مين بيصالح أول؟", "مين بيبعت «صباح الخير» أول؟", "مين بينام أول عالمكالمة؟", "مين بيتذكّر التواريخ والتفاصيل أكتر؟"],
+  // أسئلة «بتعرف التاني؟»: about: 'h' يعني السؤال عن مالك (هو بيجاوب بصدق وهي بتخمّن)، و 'g' عن ملك. {h} = مالك، {g} = ملك. غيّر الأسئلة والخيارات لتناسبكم
+  // أول مجموعة عن العلاقة، وآخر 4 (general) أسئلة عامة
   prefs: [
+    { about: 'h', q: "شو أكتر إشي {h} بيحبه بـ{g}؟", o: ["ضحكتها", "عيونها", "حنيّتها", "صوتها"] },
+    { about: 'g', q: "شو أكتر إشي {g} بتحبه بـ{h}؟", o: ["اهتمامه", "ضحكته", "صوته", "حنيّته"] },
+    { about: 'h', q: "لما {h} يزعل، شو بيرضيه أسرع؟", o: ["كلمة حلوة", "اتصال", "وقت لحاله", "مزحة"] },
+    { about: 'g', q: "لما {g} تزعل، شو بيرضيها أسرع؟", o: ["كلمة حلوة", "اتصال", "وردة", "وقت لحالها"] },
+    { about: 'h', q: "شو بيعمل {h} أول ما يشتاق؟", o: ["بيبعت رسالة", "بيتصل", "بيتفرّج عالصور", "بيستنى"] },
+    { about: 'g', q: "شو بتعمل {g} أول ما تشتاق؟", o: ["بتبعت رسالة", "بتتصل", "بتتفرّج عالصور", "بتستنى"] },
+    { about: 'h', q: "أول مشوار بده إياه {h} لما تلتقوا؟", o: ["عشا", "مشي بالليل", "سينما", "بحر"] },
+    { about: 'g', q: "أحلى وقت للحكي عند {g}؟", o: ["الصبح", "العصر", "بالليل", "آخر الليل"] }
+  ],
+  general: [
     { about: 'h', q: "المشروب المفضل", o: ["قهوة", "شاي", "ماتشا", "عصير"] },
     { about: 'g', q: "الأكلة اللي ما بتتقاوم", o: ["بيتزا", "سوشي", "شاورما", "برغر"] },
-    { about: 'h', q: "أحلى سهرة", o: ["فيلم", "لعبة", "مشوار", "نومة بكّير"] },
-    { about: 'g', q: "الحلو المفضل", o: ["شوكولا", "آيس كريم", "كنافة", "كيك"] },
     { about: 'h', q: "أحلى عطلة", o: ["بحر", "جبل", "مدينة جديدة", "البيت"] },
     { about: 'g', q: "أحلى فصل", o: ["صيف", "شتا", "ربيع", "خريف"] }
   ],
+  songStart: 84.5,   // من أي ثانية تبدأ الأغنية وقت هدية الوردة (قبل جملة «حلف القمر» بلحظة)
+  rivalStart: 45,    // من أي ثانية تبدأ أغنية السيلاوي (قبل «النجوم» بشوي)
 
   // الرسائل التلاتة: الكافيه، محل الورد، التقاطع
   notes: [
@@ -127,8 +138,8 @@ body.blur #stage{filter:blur(6px) brightness(.55) saturate(1.2)}
 
 /* paper note */
 .paper{background:var(--paper);color:var(--paperInk);border-radius:8px;padding:26px 24px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55);font-family:'Aref Ruqaa',serif}
-.card.paper{transform:translateY(18px) rotate(-3deg)}
-.card.paper.in{transform:rotate(-1.4deg)}
+.card.paper{transform:translateY(18px)}
+.card.paper.in{transform:none}
 .paper .heart{width:18px;height:18px;margin-bottom:6px}
 .paper p{font-size:1.5rem;line-height:1.75}
 .paper .sig{margin-top:10px;font-family:'Tilt Neon',sans-serif;color:#d8246b;font-size:1.05rem;direction:ltr;text-align:left}
@@ -237,6 +248,15 @@ body.pk #joy{left:24px;margin-left:0}
 #rot svg{width:92px;height:92px;color:#ff8fb8;filter:drop-shadow(0 0 14px rgba(255,79,147,.8));animation:rotT 2.2s ease-in-out infinite}
 #rot b{font-size:1.5rem;font-weight:800;text-shadow:0 0 16px var(--pink)}
 #rot small{font-size:.95rem;color:#d9dcff}
+#tip{position:fixed;inset:0;z-index:59;background:rgba(7,8,22,.95);display:grid;place-items:center;align-content:center;gap:9px;text-align:center;padding:14px 26px}
+#tip[hidden]{display:none}
+#tip b{font-size:1.18rem;font-weight:800;text-shadow:0 0 16px var(--pink)}
+#tip ol{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:6px;font-size:1rem;color:#fff}
+#tip li{counter-increment:t}
+#tip li::before{content:counter(t);display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-inline-end:.5em;border-radius:50%;background:var(--pink);font-weight:800;font-size:.85em}
+#tip li span{direction:ltr;display:inline-block;padding:0 .45em;border-radius:7px;background:rgba(255,255,255,.16);font-weight:800}
+#tip small{font-size:.86rem;color:#c9cdf5;max-width:34em}
+#tip .btn{margin-top:4px;padding:9px 34px}
 @keyframes rotT{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:landscape) and (max-height:540px){
   #hud{top:max(8px,env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 max(64px,env(safe-area-inset-left))}
@@ -312,6 +332,7 @@ body.pk #joy{left:24px;margin-left:0}
 </div>
 <div id="fade"></div>
 <div id="rot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b></b><small>اللعبة بتنلعب والتلفون بالعرض</small></div>
+<div id="tip" hidden><b></b><ol><li></li><li></li></ol><small></small><button class="btn">تمام</button></div>
 <div id="loader">عم نجهّز المشوار…</div>
 
 <script type="module">
@@ -380,6 +401,17 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.ta
   rot.querySelector('b').textContent = her ? 'اقلبي الهاتف' : 'اقلب الهاتف';
   const chk = () => { rot.hidden = !(phone() && innerHeight > innerWidth); }; chk(); addEventListener('resize', chk); addEventListener('orientationchange', () => { setTimeout(chk, 150); setTimeout(chk, 600); });
   addEventListener('pointerup', () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} }, { once: true });
+  // right after "turn the phone": how to hide Safari's toolbar, so the game gets the whole screen (iPhone in the browser only, shown once per phone)
+  const qs = new URLSearchParams(location.search), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let seen = false; try { seen = !!localStorage.getItem('tokyo-trip-tip'); } catch (e) {}
+  if (qs.has('tip') || (ios && phone() && !alone && !seen)) {
+    const tip = $('#tip'), li = tip.querySelectorAll('li');
+    tip.querySelector('b').textContent = her ? 'قبل ما نبلّش: كبّري الشاشة' : 'قبل ما نبلّش: كبّر الشاشة';
+    li[0].innerHTML = (her ? 'اكبسي زر ' : 'اكبس زر ') + '<span>aA</span> (أو أيقونة الصفحة) بطرف شريط العنوان بسفاري';
+    li[1].innerHTML = (her ? 'اختاري ' : 'اختار ') + '«إخفاء شريط الأدوات» <span>Hide Toolbar</span>';
+    tip.querySelector('small').textContent = (her ? 'أو: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتحي اللعبة من أيقونتها' : 'أو: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح اللعبة من أيقونتها') + ': بتفتح شاشة كاملة بدون أي شريط.';
+    tip.hidden = false; tip.querySelector('button').addEventListener('click', () => { tip.hidden = true; try { localStorage.setItem('tokyo-trip-tip', '1'); } catch (e) {} });
+  }
 }
 const portrait = () => aspect < 1;
 
@@ -844,21 +876,25 @@ function person(o) {
     cap(.062, .66, bot, 0, -.39, 0, hip); box(.11, .07, .22, shoe, 0, -.8, .04, hip); legs.push(hip);
   }
   if (o.skirt) { cyl(.16, .31, .9, bot, 0, .57, 0, body, 20); const b = cyl(.18, .165, .4, top, 0, 1.2, 0, body, 16); b.scale.z = .78; }
-  else { const t = cyl(.215, .185, .62, top, 0, 1.1, 0, body, 16); t.scale.z = .68; }
+  else { const t = cyl(.215, .185, .62, top, 0, 1.1, 0, body, 16); t.scale.z = .68; const hem = cyl(.192, .192, .07, toon('#' + new THREE.Color(o.top).multiplyScalar(.8).getHexString()), 0, .81, 0, body, 16); hem.scale.z = .68; }
   if (o.inner) box(.1, .36, .02, toon(o.inner), 0, 1.2, .135, body);
   if (o.collar) box(.17, .05, .15, toon(o.collar), 0, 1.4, .02, body);
   const sw = o.skirt ? .21 : .25;
   for (const s of [-1, 1]) {
     const sh = new THREE.Group(); sh.position.set(s * sw, 1.35, 0); body.add(sh);
-    cap(.05, .44, top, 0, -.27, 0, sh); ball(.055, skin, 0, -.57, 0, sh); arms.push(sh);
+    cap(.05, .44, top, 0, -.27, 0, sh); ball(.064, top, 0, -.03, 0, sh, 10, 8); ball(.055, skin, 0, -.57, 0, sh); arms.push(sh);
   }
   cyl(.06, .06, .1, skin, 0, 1.43, 0, body, 10);
   const head = new THREE.Group(); head.position.set(0, 1.61, 0); body.add(head);
   ball(.19, skin, 0, 0, 0, head, 24, 18);
-  const eye = basic(o.eye || '#231818'), er = o.eyeR || .022; const eyes = [ball(er, eye, -.07, .01, .172, head, 8, 6), ball(er, eye, .07, .01, .172, head, 8, 6)]; BLINK.push(eyes);
+  const eye = basic(o.eye || '#231818'), er = o.eyeR || .026, fem = !!(o.long || o.bun || o.skirt); const eyes = [-1, 1].map(s => { const e = ball(er, eye, s * .07, .012, .169, head, 12, 10); e.userData.sy = 1.3; e.scale.set(1, 1.3, .7); return e; }); BLINK.push(eyes);
   { const shine = basic('#ffffff'), brow = toon(o.hair || '#2a1a14');
-    for (const s of [-1, 1]) { ball(er * .36, shine, s * .07 + .009, .019, .173 + er * .8, head, 6, 5); const b = box(.052, .01, .012, brow, s * .07, .076, .166, head); b.rotation.z = -s * .13; }
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 5, 10, Math.PI), basic('#b5505a')); mouth.rotation.z = Math.PI; mouth.position.set(0, o.mustache ? -.088 : -.072, .176); head.add(mouth); }
+    for (const s of [-1, 1]) { ball(er * .4, shine, s * .07 + .009, .026, .171 + er * .62, head, 6, 5); ball(er * .2, shine, s * .07 - .008, .002, .171 + er * .64, head, 5, 4); const b = box(.054, fem ? .008 : .012, .012, brow, s * .07, .082, .164, head); b.rotation.z = -s * .13; if (fem) { const l = box(.03, .008, .01, basic('#1a1214'), s * .099, .044, .164, head); l.rotation.z = s * .55; } }
+    const my = o.mustache ? -.088 : -.074, mouth = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 5, 12, Math.PI), basic(fem ? '#a8324e' : '#9a4a4a')); mouth.rotation.z = Math.PI; mouth.position.set(0, my, .176); head.add(mouth);
+    const lip = ball(.017, basic(fem ? '#e8607f' : '#c9837a'), 0, my - .017, .172, head, 10, 8); lip.scale.set(1.5, .72, .5);      /* lips: where a kiss lands */
+    if (fem) { const up = ball(.012, basic('#e8607f'), 0, my + .004, .178, head, 8, 6); up.scale.set(1.7, .5, .45); }
+    const dk = '#' + new THREE.Color(o.skin).multiplyScalar(.9).getHexString(); ball(.013, toon(dk), 0, -.03, .188, head, 8, 6);
+    if (!o.hijab) for (const s of [-1, 1]) { const e = ball(.03, skin, s * .186, -.012, -.005, head, 8, 6); e.scale.z = .6; } }
   if (o.choker) cyl(.066, .066, .03, toon(o.choker), 0, 1.445, 0, body, 12);
   const bl = basic('#f29a9a', { transparent: true, opacity: .5 });
   for (const s of [-1, 1]) { const b = ball(.034, bl, s * .112, -.055, .148, head, 8, 6); b.scale.z = .3; }
@@ -878,10 +914,12 @@ function person(o) {
       for (const s of [-1, 1]) { const lock = new THREE.Mesh(new THREE.CapsuleGeometry(.036, .2, 4, 8), hm); lock.position.set(s * .17, -.08, .06); head.add(lock); }
     }
     if (o.long) {
+      const fr = new THREE.Mesh(new THREE.SphereGeometry(.205, 20, 8, 0, Math.PI * 2, 0, Math.PI * .22), hm); fr.rotation.set(.46, 0, .14); head.add(fr);      /* a soft side fringe */
       const back = new THREE.Mesh(new THREE.CapsuleGeometry(.175, .5, 6, 14), hm); back.scale.z = .55; back.position.set(0, -.3, -.115); head.add(back);
       for (const s of [-1, 1]) { const lock = new THREE.Mesh(new THREE.CapsuleGeometry(.055, .34, 4, 8), hm); lock.position.set(s * .17, -.2, .03); head.add(lock); }
     }
-    if (o.curly) for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .05 + (i % 4) * .035; ball(.055, hm, Math.cos(a) * r, .17 + (i % 3) * .012 - r * .25, Math.sin(a) * r - .01 + (i % 2) * .03, head, 8, 6); }
+    if (o.curly) { for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .05 + (i % 4) * .035; ball(.055, hm, Math.cos(a) * r, .17 + (i % 3) * .012 - r * .25, Math.sin(a) * r - .01 + (i % 2) * .03, head, 8, 6); }
+      for (let i = 0; i < 9; i++) { const a = (150 + i * 30) * Math.PI / 180; ball(.048 + (i % 2) * .008, hm, Math.cos(a) * .162, .095 + (i % 3) * .014, Math.sin(a) * .162 - .01, head, 8, 6); } }
   }
   if (o.glasses) {
     const gm = toon(o.glasses);
@@ -941,7 +979,7 @@ function fire(o, color, heart) {
     else { const th = Math.random() * 6.283, u = Math.random() * 2 - 1, r = Math.sqrt(1 - u * u), s = 9 + Math.random() * 6; x = Math.cos(th) * r * s; y = u * s; z = Math.sin(th) * r * s; }
     f.vel[i * 3] = x; f.vel[i * 3 + 1] = y; f.vel[i * 3 + 2] = z;
   }
-  boom();
+  boom(); sfx.firework();
 }
 const fwBase = { y: 0, z: Z_VIEW };      // where the couple stands for the finale
 function fwOrigin() { return new V3((Math.random() * 2 - 1) * (10 + 12 * Math.min(aspect, 1.6)), fwBase.y + 24 + Math.random() * 18, fwBase.z - 88.8 + Math.random() * 30); }
@@ -950,27 +988,30 @@ function fwOrigin() { return new V3((Math.random() * 2 - 1) * (10 + 12 * Math.mi
 const snd = { ctx: null, out: null, muted: false, next: 0, step: 0 };
 const CH = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];
 let songOK = false; const song = C.song ? new Audio(C.song) : null;
-const MUSIC = .26, mix = new Map(); let quiet = false, songT = 0;      // music sits low, under the voices on the call; quiet = a game is on
+const MUSIC = .3, SONGV = .38, SFX = .8, mix = new Map(); let quiet = false, songT = 0, songWant = false;      // quiet = a game is on; songWant = the flower gift, the only place the main song plays
 if (song) { song.loop = true; song.volume = MUSIC; song.preload = 'auto'; }
 // scene themes: her favourite character's track, and the rival's song; the main song comes back after each
 const themes = {}; let themeNow = '';
 for (const [k, f] of [['girl', C.girlSong], ['rival', C.rivalSong]]) if (f) { const a = new Audio(f); a.loop = true; a.volume = MUSIC; a.preload = 'none'; themes[k] = a; }
 function level(a, v) { const g = mix.get(a); if (g) g.gain.setTargetAtTime(v, snd.ctx.currentTime, .22); else try { a.volume = v; } catch (e) {} }
-function songSync() {      // the main song plays between the games only, and never over a scene's own track: it fades out when a game starts and picks up where it stopped when the game is won
-  if (!song || !songOK) return; const th = themes[themeNow], want = !quiet && !(th && !th.paused); clearTimeout(songT);
-  if (want) { song.play().catch(() => {}); level(song, MUSIC); } else { level(song, 0); songT = setTimeout(() => song.pause(), 800); }
+function songSync() {      // the main song plays at the flower gift only, from the line the song is named after, and never over a scene's own track
+  if (!song || !songOK) return; const th = themes[themeNow], want = songWant && !(th && !th.paused); clearTimeout(songT);
+  if (want) { song.muted = snd.muted; song.play().catch(() => {}); level(song, SONGV); } else { level(song, 0); songT = setTimeout(() => song.pause(), 1500); }
 }
+function songAt(on) { if (on && !songWant && song) try { song.currentTime = C.songStart || 0; } catch (e) {} songWant = on; songSync(); }
 function theme(k = '') {
   themeNow = k; for (const n in themes) if (n !== k) themes[n].pause();
   const a = themes[k]; if (!a) return songSync();
+  if (k === 'rival' && C.rivalStart && a.currentTime < C.rivalStart) try { a.currentTime = C.rivalStart; } catch (e) {}      // his song comes in a little before the line about the stars
   a.muted = snd.muted; a.play().then(() => { if (themeNow !== k) a.pause(); songSync(); }).catch(() => songSync());
 }
 function startSound() {
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
-  if (song && !songOK) song.play().then(() => { songOK = true; songSync(); }).catch(() => {});
+  if (song && !songOK) { song.muted = true; song.play().then(() => { songOK = true; if (!songWant) song.pause(); song.muted = snd.muted; songSync(); }).catch(() => { song.muted = snd.muted; }); }      // unlocked silently on the first tap; it is heard at the flower
   for (const k in themes) { const a = themes[k]; if (k === themeNow) theme(k); else { a.muted = true; a.play().then(() => { if (themeNow !== k) { a.pause(); a.currentTime = 0; } a.muted = snd.muted; }).catch(() => {}); } }      // unlock on the first tap (phones)
   if (snd.ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  snd.ctx = new A(); snd.out = snd.ctx.createGain(); snd.out.gain.value = snd.muted ? 0 : .4; snd.out.connect(snd.ctx.destination); snd.next = snd.ctx.currentTime + .3;
+  snd.ctx = new A(); snd.out = snd.ctx.createGain(); snd.out.gain.value = snd.muted ? 0 : SFX; snd.next = snd.ctx.currentTime + .3;
+  { const cmp = snd.ctx.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.knee.value = 18; cmp.ratio.value = 5; cmp.attack.value = .004; cmp.release.value = .22; snd.out.connect(cmp); cmp.connect(snd.ctx.destination); }      // loud effects without crackle when several land together
   // the music goes through its own volume knob here, because a phone ignores the volume of an audio element
   for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = MUSIC; s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
 }
@@ -996,13 +1037,42 @@ function boom() {
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = .22;
   s.connect(f); f.connect(g); g.connect(out); s.start();
 }
+// effects: short generated sounds, so every action answers back
+function tone(f0, f1, dur, type = 'sine', vol = .1, when = 0) {
+  if (!snd.ctx || snd.muted) return; const { ctx, out } = snd, t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
+}
+function hiss(f0, f1, dur, vol = .12, q = 1.2, when = 0) {      // a filtered breath of noise that slides: whooshes, snips, pops
+  if (!snd.ctx || snd.muted) return; const { ctx, out } = snd, t = ctx.currentTime + when, n = Math.max(1, ctx.sampleRate * dur | 0), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t);
+}
+const sfx = {
+  tap() { tone(900, 1300, .06, 'sine', .07); },
+  whoosh() { hiss(500, 2600, .28, .08, .8); },
+  jump() { tone(330, 700, .16, 'sine', .11); },
+  land() { tone(160, 70, .1, 'sine', .13); },
+  step() { tone(520, 780, .07, 'triangle', .08); },
+  fail() { tone(330, 90, .42, 'sawtooth', .09); tone(220, 60, .5, 'triangle', .13); },
+  win() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { tone(f, f, .5, 'triangle', .11, i * .09); tone(f * 2, f * 2, .35, 'sine', .04, i * .09); }); hiss(3000, 9000, .7, .04, .7, .35); },
+  kiss() { hiss(700, 3200, .13, .2, 3); tone(520, 1250, .13, 'sine', .1); tone(1568, 1568, .5, 'sine', .06, .16); tone(2093, 2093, .6, 'sine', .05, .26); },
+  snip() { hiss(4000, 7000, .05, .2, 2); hiss(3500, 6000, .06, .2, 2, .09); tone(180, 60, .25, 'triangle', .12, .1); },
+  horn() { tone(392, 392, .24, 'square', .055); tone(494, 494, .24, 'square', .055); },
+  splash() { tone(196, 392, .35, 'triangle', .08); hiss(800, 4000, .4, .05, .7); },
+  open() { tone(392, 784, .22, 'triangle', .1); tone(1175, 1175, .4, 'sine', .05, .12); },
+  firework() { hiss(300, 120, .5, .14, .6); hiss(5000, 2500, .9, .05, 1.5, .12); }
+};
 let armed = false, unlockN = 0; function armSound() { armed = true; }
 {      // every tap: start whatever has not started yet, and wake the sound engine if the phone put it to sleep
   const unlock = () => { if (!armed) return; if (!snd.ctx || (song && !songOK && unlockN++ < 14)) startSound(); if (snd.ctx && snd.ctx.state !== 'running') snd.ctx.resume().catch(() => {}); if (songOK && song.paused && !quiet) songSync(); };
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, unlock, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden || !snd.ctx) return; snd.ctx.resume().catch(() => {}); const th = themes[themeNow]; if (th && th.paused && !quiet) th.play().catch(() => {}); songSync(); });      // back from another app or a locked screen
 }
-$('#mute').addEventListener('click', () => { snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : .4, snd.ctx.currentTime, .05); });
+$('#mute').addEventListener('click', () => { snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX, snd.ctx.currentTime, .05); });
 
 // ---------- state, input, camera
 const pair = { x: 0, z: Z_START, h: Math.PI, th: Math.PI, y: 0, vy: 0 };
@@ -1076,14 +1146,14 @@ function walkOne(p, x, z, hd, moving, a, dt, air) {      // online: each avatar 
 // ---------- DOM helpers
 const cards = $('#cards');
 function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
-function mount(c) { cards.appendChild(c); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in'))); return c; }
+function mount(c) { cards.appendChild(c); sfx.whoosh(); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in'))); return c; }
 function unmount(c) { c.classList.remove('in'); c.classList.add('out'); return wait(380).then(() => c.remove()); }
 const clicked = b => new Promise(r => b.addEventListener('click', r, { once: true }));
 async function fade(on) { $('#fade').classList.toggle('on', on); await wait(460); }
 function showJoy(on) { joyEl.hidden = !on; if (!on) endJoy(); const kb = document.getElementById('kiss'); if (kb) kb.hidden = !on || !net.on; }
 let kept = 0, drinkName = 'قهوة';
 function setKeeps() { $('#keeps span').textContent = `${kept}/3`; }
-function splash(small, big) { const e = $('#stageT'); e.children[0].textContent = small; e.children[1].textContent = big; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
+function splash(small, big) { const e = $('#stageT'); e.children[0].textContent = small; e.children[1].textContent = big; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); sfx.splash(); }
 $('#hud').appendChild(h(`<div id="prog" hidden><i></i><b id="pgA"></b><b id="pgB"></b>${HEART.replace('fill="#fff"', 'fill="#ff4f93"')}</div>`));      // how far each of the two is on the way to the rooftop
 canvas.addEventListener('pointerdown', e => { if (!$('#jump').hidden && e.clientX > innerWidth * .45) jumpReq = true; });      // in parkour the whole right side of the screen jumps
 // ---- saved progress (on this device): leave any time and carry on later from the last checkpoint
@@ -1162,12 +1232,12 @@ async function glideTo(z) {
 }
 
 // ---------- the kiss: standing next to each other, either one taps it and both get a short boost (faster, higher jump)
-let boost = 0, kissCd = 0, kissT = 0, kissMsg = 0;
+let boost = 0, kissCd = 0, kissT = 0, kissMsg = 0; const KISS = 1.9;
 const kissB = h(`<button id="kiss" hidden>${HEART}<span>بوسة</span></button>`); document.body.appendChild(kissB);
 const AURA = [him, her].map(P => glow('#ff7ab8', 2.6, 0, 1, 0, 0, P.g));
 function kissFx() {
-  boost = 9; kissCd = 20; kissT = .9; hearts(10); buzz([20, 30, 40]);
-  if (snd.ctx && !snd.muted) { const t = snd.ctx.currentTime; [784, 988, 1319].forEach((f, i) => pluck(f, t + i * .08, .08, .7)); }
+  boost = 9; kissCd = 20; kissT = KISS; hearts(16); buzz([20, 30, 40]); setTimeout(() => { sfx.kiss(); hearts(10); }, 520);      // the sound lands when their lips meet
+  if (snd.ctx && !snd.muted) { const t = snd.ctx.currentTime; [784, 988, 1319].forEach((f, i) => pluck(f, t + .6 + i * .09, .09, .8)); }
 }
 function tryKiss() {
   if (!net.on || kissB.hidden || kissCd > 0) return;
@@ -1226,19 +1296,19 @@ function arena(g, x0, x1, z0, z1, c = '#ff7ab8') {
 }
 const EMO = {}; function emojiTex(ch) { if (!EMO[ch]) { const c = cv(128, 128), X = c.getContext('2d'); X.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(ch, 64, 70); EMO[ch] = ctex(c); } return EMO[ch]; }
 let shake = 0; const buzz = p => { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(p); } catch (e) {} };
-function flashFail() { const f = $('#flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 260); boom(); shake = .35; buzz(70); }
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && snd.ctx && !snd.muted) pluck(740, snd.ctx.currentTime, .05, .18); });
+function flashFail() { const f = $('#flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 260); boom(); sfx.fail(); shake = .35; buzz(70); }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, .env') && snd.ctx && !snd.muted) { pluck(740, snd.ctx.currentTime, .06, .18); sfx.tap(); } });
 addEventListener('contextmenu', e => e.preventDefault());
 function emit(e) { if (isHost()) { send({ t: 'ap', e }); applyEv(e); } else send({ t: 'ev', e }); }
 function ev(k, extra = {}) { emit({ k, id: chal.id, g: chal.gen, ...extra }); }
-function hostBegin(id, round = 0, fail = false) { emit({ k: 'begin', id, d: { gen: ++genN, fail, ...makeData(id, round) } }); }
+function hostBegin(id, round = 0, fail = false, extra) { emit({ k: 'begin', id, d: { gen: ++genN, fail, ...makeData(id, round), ...(extra || {}) } }); }
 function applyEv(e) {
   if (!e) return;
   if (e.k === 'begin') { if (chal) { chal.cleanup(); undim(); } if (e.d.fail) flashFail(); chal = DEFS[e.id](e.d); chal.id = e.id; chal.gen = e.d.gen; chal.d = e.d; }
   else if (chal && chal.id === e.id && chal.gen === e.g) { if (e.k === 'win') winChal(); else chal.apply(e); }
 }
 function winChal() {
-  chal.cleanup(); undim(); chal = null; ctrl.on = false; showJoy(false); pill(''); chime(); hearts(12); $('#objective').style.visibility = 'hidden';
+  chal.cleanup(); undim(); chal = null; ctrl.on = false; showJoy(false); pill(''); chime(); sfx.win(); hearts(12); $('#objective').style.visibility = 'hidden';
   const r = chalDone; chalDone = null; if (r) r(); else chalWon = true;
 }
 // what each game asks of the two of them: shown on a card before it starts, and it starts once both have tapped ready
@@ -1251,8 +1321,8 @@ const HOW = id => ({
   ramen: ['كشك الرامن', '~بيقولوا مفتاح البرج مع صاحب الكشك.', `${A.from}: الطلب معك. احكيه لـ${A.to} بالترتيب.`, `${A.to}: جيبي كل مكوّن من صندوقه عالطاولة.`, `${A.from}: خده وحطّه بالزبدية بنفس الترتيب.`, 'مكوّن غلط أو زبون زهق = قلب.'],
   guard: ['درون الحراسة', '~بيقولوا المصعد ما بيتحرّك وهالدرون واقف قدّامه.', 'كل واحد بيحرس خطّه: ردّوا الكرة لبعض.', 'كل ما تمرق الكرة بالدرون بتضربه. بدكم 9 ضربات، والكرة بتسرع.', 'إذا فاتت الكرة من خطّك بيروح قلب.'],
   tilt: ['كرة المصعد', '~بيقولوا المصعد بيشتغل لما كرته تقعد بمقابسها.', 'الأرض بتميل لجهة وقفتكم: وقفوا بنفس الجهة.', 'ثبّتوا الكرة بالحلقة الدهبية، 5 مرات.', 'الحفر والحافة = قلب.'],
-  sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا من منصّة لمنصّة لحد العلم الأصفر.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
-  lock: ['قفل القفص', 'واحد بيوصف القفل، والتاني بيقرأ الكتيّب.', 'احكوا لبعض وحلّوا 4 أقفال.']
+  sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا من منصّة لمنصّة لحد العلم الأصفر.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
+  lock: ['قفل القفص', 'واحد بيوصف القفل، والتاني بيقرأ الكتيّب وبيحكي الحل.', 'كل قفل بتتبادلوا الأدوار: مرة بتحكي ومرة بتقطع.', 'حلّوا 4 أقفال ورا بعض.', 'غلطة وحدة بترجّعكم لأول قفل.']
 })[id];
 async function howTo(id) {
   const H = HOW(id); if (!H) return;
@@ -1260,7 +1330,7 @@ async function howTo(id) {
   c.querySelector('.q').textContent = H[0]; H.slice(1).forEach(t => { if (t[0] === '~') { const p = document.createElement('p'); p.className = 'lore'; p.textContent = t.slice(1); ul.before(p); } else { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } });      // a line starting with ~ is the story line, shown above the steps
   b.textContent = mf('جاهز', 'جاهزة'); mount(c); await bothClick('how-' + id, b); await unmount(c);
 }
-function challenge(id) { return howTo(id).then(() => { quiet = true; songSync(); return new Promise(res => { if (chalWon) { chalWon = false; return res(); } chalDone = res; if (isHost()) setTimeout(() => hostBegin(id), 600); }); }).then(() => { quiet = false; songSync(); }); }
+function challenge(id) { return howTo(id).then(() => { quiet = true; songAt(false); return new Promise(res => { if (chalWon) { chalWon = false; return res(); } chalDone = res; if (isHost()) setTimeout(() => hostBegin(id), 600); }); }).then(() => { quiet = false; songSync(); }); }
 function makeData(id, round) {
   if (id === 'thread') { const ls = [], cs = []; let tries = 0; while (ls.length < 5 + round && tries++ < 500) { const p = { x: +(Math.random() * 3.6 - 1.8).toFixed(2), z: +(4 - Math.random() * 16).toFixed(2) }; if (ls.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 2.4)) ls.push(p); } for (let i = 0; i < Math.min(3, 2 + round); i++) { const a = Math.random() * 6.28, r = 1.5 + Math.random() * 1.5; cs.push({ x: +(Math.random() * 3 - 1.5).toFixed(2), z: +(1 - Math.random() * 11).toFixed(2), ax: +(Math.cos(a) * r).toFixed(2), az: +(Math.sin(a) * r).toFixed(2), sp: +(.5 + Math.random() * .38 + round * .1).toFixed(2), ph: +(Math.random() * 6.28).toFixed(2) }); } return { round, t0: hostNow(), T: Math.round((40 + round * 8) / DIFF), ls, cs }; }
   if (id === 'stars') return { t0: hostNow() };
@@ -1271,15 +1341,15 @@ function makeData(id, round) {
   if (id === 'cars') return { t0: hostNow(), lanes: [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15].map((r, i) => { const k = 1 + (i / 3 | 0) * .1, gap = +(9.9 + Math.random() * 3.9).toFixed(2); return { r, v: +((i % 2 ? -1 : 1) * (5.2 + Math.random() * 2.5) * k).toFixed(2), gap, off: +(Math.random() * gap).toFixed(2) }; }) };      // twelve lanes in four streets, each street a little faster
   if (id === 'claw') { const pr = []; for (let i = 0; i < 7; i++) pr.push({ x: +(Math.random() * 3 - 1.5).toFixed(2), z: +(-23.2 - Math.random() * 4.4).toFixed(2), r: +(.48 + Math.random() * .34).toFixed(2), s: +((Math.random() < .5 ? -1 : 1) * (.84 + Math.random() * .34)).toFixed(2), p: +(Math.random() * 6.28).toFixed(2) }); for (let i = 0; i < 2; i++) pr.push({ bad: 1, x: +(Math.random() * 2 - 1).toFixed(2), z: +(-24.2 - Math.random() * 2.4).toFixed(2), r: +(1 + Math.random() * .5).toFixed(2), s: +((i % 2 ? -1 : 1) * (.6 + Math.random() * .35)).toFixed(2), p: +(Math.random() * 6.28).toFixed(2) }); return { t0: hostNow(), T: Math.round(62 / DIFF), pr }; }
   if (id === 'lock') {
-    const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, base = { round, act: ['g', 'h', 'h', 'g'][round], T: Math.round(60 / DIFF) };
-    if (round % 2 === 0) return { ...base, w: Array.from({ length: round ? 5 : 4 }, () => Math.random() * 5 | 0) };
-    const strip = sh([0, 1, 2, 3, 4, 5, 6, 7]); return { ...base, strip, show: sh(strip.slice()).slice(0, round === 1 ? 5 : 6) };
+    const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, base = { round, act: ['g', 'h', 'g', 'h'][round], T: Math.round(60 / DIFF) };      /* they swap every lock: one talks, the other acts */
+    if (round < 2) return { ...base, w: Array.from({ length: round ? 5 : 4 }, () => Math.random() * 5 | 0) };
+    const strip = sh([0, 1, 2, 3, 4, 5, 6, 7]); return { ...base, strip, show: sh(strip.slice()).slice(0, round === 2 ? 5 : 6) };
   }
   if (id === 'ramen') { const orders = [3, 4, 4, 5, 5].map(k => { const a = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }); return { orders, t0: hostNow() }; }
 }
 // the sky-parkour course. add(dx, dz, dy, w, d, opts): next platform relative to the last one (dz = forward distance between centres)
-const SKY_NAMES = ['التسخين', 'إيد بإيد', 'عيوني عيونك', 'آخر نطّات'];
-const SKY_HINTS = ['نطّوا من منصّة لمنصّة لحد العلم الأصفر. وقفة واحد عالدائرة البيضا بتفتح جسر للتاني', `الأزرق لـ${A.from} والزهري لـ${A.to}. وقفتك عالدائرة البيضا بتفتح الخطوة الجاية للتاني`, 'بلاطة وحدة بكل صف حقيقية، وواحد منكم بس شايفها خضرا: احكوا لبعض وين', 'آخر نطّات: المنصّة المتحركة، وبعدها الخضرا بتنطّكم عالسطح'];
+const SKY_NAMES = ['التسخين', 'إيد بإيد', 'المعدّية', 'عيوني عيونك', 'المصعد', 'آخر نطّات'];
+const SKY_HINTS = ['نطّوا من منصّة لمنصّة لحد العلم الأصفر. وقفة واحد عالدائرة البيضا بتفتح جسر للتاني', `الأزرق لـ${A.from} والزهري لـ${A.to}. وقفتك عالدائرة البيضا بتفتح الخطوة الجاية للتاني`, 'المنصّة البرتقالية بتمشي بس والتاني واقف عالدائرة البرتقالية. واحد بيركب والتاني بيثبّت، وبعدين بدّلوا', 'بلاطة وحدة بكل صف حقيقية، وواحد منكم بس شايفها خضرا: احكوا لبعض وين', 'المصعد البرتقالي بيطلع بس والتاني واقف عالدائرة. اللي بيطلع أول بيرفع التاني من فوق', 'آخر نطّات: منصّتين متحركات، وبعدهم الخضرا بتنطّكم عالسطح'];
 function buildSky(seed = 1) {
   let s = seed | 0; const rr = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return (s >>> 8) / 16777216; };
   const plats = [], cps = [], hz = []; let x = 0, y = 0, z = -101.9, pid = 0;
@@ -1298,16 +1368,28 @@ function buildSky(seed = 1) {
   };
   // leapfrog: one stands on the side pad so the bridge appears, the other crosses and holds it from the far pad
   const leap = () => { const a = pid++, b = pid++; raw(x + 1.9, y, z, 1.3, 1.3, { pad: a }); add(0, 3.3, .2, 1.6, 2.2, { need: [a, b] }); add(0, 3.5, .2, 2.6, 1.6, { pad: b }); };
+  // a platform that only moves while the OTHER one stands on an orange pad: it carries one across (or up), who then holds the far pad for the partner
+  const carry = (ax, len, spd) => {
+    const a = pid++, b = pid++, up = ax === 'y';
+    add(0, 3.2, .2, 2.6, 1.8); raw(x + 2.1, y, z, 1.3, 1.3, { pad: a });
+    raw(x, y, z - 2.5, 1.7, 1.7, { drv: { pad: [a, b], ax, len, spd } });
+    if (up) { z -= 5; y += len; } else z -= 5 - len;
+    raw(x, y, z, 2.6, 1.8); raw(x - 2.1, y, z, 1.3, 1.3, { pad: b });
+  };
   raw(0, 0, -96.5, 31, 12.4, { inv: true }); cps.push({ x: 0, y: 0, z: -99.5 });
   // 1 warm-up: plain jumps and one leapfrog bridge
-  add(0, 3, .6, 2, 1.6); leap(); add(1.6, 3, .5); add(-2.3, 3.1, .5); add(1, 3.3, .4, 1.5, 1.5); add(1.6, 2.8, .5, 1.4, 1.4); add(-1.6, 2.8, .5, 1.4, 1.4); cp();
+  add(0, 3, .6, 2, 1.6); leap(); add(1.6, 3.2, .5, 1.45, 1.45); add(-2.3, 3.3, .5, 1.45, 1.45); add(1, 3.5, .4, 1.4, 1.4); add(1.7, 3.1, .5, 1.3, 1.3); add(-1.7, 3.1, .5, 1.3, 1.3); cp();
   // 2 hand in hand: his lane (blue) and her lane (pink); each white pad opens the next step of the OTHER lane
-  lanes(5, 1.7); cp();
-  // 3 my eyes are yours: three tiles a row, one is real; only one of the two can see which (alternating rows)
-  for (let i = 0, safe = 1; i < 6; i++) { z -= i ? 2.4 : 3.2; y += .1; safe = Math.max(0, Math.min(2, safe + (rr() * 3 | 0) - 1)); for (let c = 0; c < 3; c++) raw((c - 1) * 1.7, y, z, 1.5, 1.5, { gl: { see: i % 2 ? 'g' : 'h', safe: c === safe } }); }      // the real tile is never more than one column away from the last one, so no jump is a long diagonal
+  lanes(7, 1.5); cp();
+  // 3 the ferry: one rides the orange platform across the gap while the other holds the pad, then they swap
+  carry('z', -7.2, 2.3); add(1.5, 3.4, .3, 1.4, 1.4); add(-1.6, 3.4, .3, 1.4, 1.4); cp();
+  // 4 my eyes are yours: three tiles a row, one is real; only one of the two can see which (alternating rows)
+  for (let i = 0, safe = 1; i < 7; i++) { z -= i ? 2.4 : 3.2; y += .1; safe = Math.max(0, Math.min(2, safe + (rr() * 3 | 0) - 1)); for (let c = 0; c < 3; c++) raw((c - 1) * 1.7, y, z, 1.5, 1.5, { gl: { see: i % 2 ? 'g' : 'h', safe: c === safe } }); }      // the real tile is never more than one column away from the last one, so no jump is a long diagonal
   x = 0; cp(3.4);
-  // 4 the last jumps: one moving platform, then the green one throws them up onto the rooftop
-  add(0, 3.3, .3, 1.9, 1.9, { mv: 'x', amp: 1.5, spd: 1.1 }); add(0, 3.3, .3, 1.6, 1.6); add(0, 3.1, 0, 2.1, 2.1, { bounce: 13 });
+  // 5 the lift: the orange platform goes up only while the other one holds a pad, below or above
+  carry('y', 3.3, 1.9); add(-1.5, 3.4, .3, 1.4, 1.4); add(1.6, 3.4, .3, 1.4, 1.4); cp();
+  // 6 the last jumps: two moving platforms out of step, then the green one throws them up onto the rooftop
+  add(0, 3.3, .3, 1.8, 1.8, { mv: 'x', amp: 1.6, spd: 1.25 }); add(0, 3.4, .3, 1.7, 1.7, { mv: 'x', amp: 1.5, spd: 1.45, ph: Math.PI }); add(0, 3.3, .3, 1.4, 1.4); add(0, 3.1, 0, 2.1, 2.1, { bounce: 13 });
   cps.push(add(0, 5.5, 2.6, 9.4, 8.4, { cp: cps.length, goal: 1, inv: true }));
   return { plats, cps, hz };
 }
@@ -1433,7 +1515,7 @@ const DEFS = {
           lit.add(e.i); dazed = 1.7; if (hunter) pop('✦', ch.x, 1.6, ch.z, '#d9b8ff'); const L = lans[e.i]; /* a lantern going up dazzles the purple pair for a moment: a breather after every one */ L.m.color.set('#ffb14a'); L.fl.material.opacity = 1; L.gl.material.opacity = .95; L.r.visible = false; L.up = 0; pop('✓', d.ls[e.i].x, 1.9, d.ls[e.i].z, '#ffd76a'); hearts(3); if (snd.ctx && !snd.muted) pluck(620 + lit.size * 70, snd.ctx.currentTime, .1, .7);
           if (isHost() && lit.size === d.ls.length && !over) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'thread', g: d.gen }); else hostBegin('thread', d.round + 1); }
         } else if (e.k === 'cut') {
-          left--; off = 1.2; const mx = (pair.x + rem.x) / 2, mz = (pair.z + rem.z) / 2; pop('✂', mx, 1.5, mz, '#ff5c6f'); shake = .3; buzz(60); boom();
+          left--; off = 1.2; const mx = (pair.x + rem.x) / 2, mz = (pair.z + rem.z) / 2; pop('✂', mx, 1.5, mz, '#ff5c6f'); shake = .3; buzz(60); boom(); sfx.snip();
           if (ch) { ch.x = 0; ch.z = mz > -3 ? -13.2 : 7.2; }      // the hunter backs off to the far end after any cut
           if (left > 0) splash('انقطع الخيط', leftTxt()); else if (isHost() && !over) { over = true; hostBegin('thread', d.round, true); }
         }
@@ -1565,7 +1647,7 @@ const DEFS = {
     return {
       peek: () => ({ T: (hostNow() - d.t0) / 1000 * DIFF, DIFF, row, col, cp, hop: !!hop, cool, lanes: lanes.map(L => ({ r: L.r, z: L.z, v: L.v, gap: L.gap, off: L.off, span: L.span, n: L.cars.length })) }),      // read-only view, for the test bot
       apply(e) {
-        if (e.k === 'hit') { row = STRIP[cp]; col = isHost() ? -1 : 1; place(); cool = .4; hitSent = false; flashFail(); }
+        if (e.k === 'hit') { row = STRIP[cp]; col = isHost() ? -1 : 1; place(); cool = .4; hitSent = false; sfx.horn(); flashFail(); }
         else if (e.k === 'cp' && e.n > cp) {
           cp = e.n; hitSent = false; chime(); strips[cp].material.opacity = .95;
           if (row < STRIP[cp]) { hop = { t: 0, dur: .45, pull: true, x0: pair.x, z0: pair.z, x1: col * CW, z1: RZ[STRIP[cp]] }; row = STRIP[cp]; pair.th = Math.PI; pop('سحبة!', pair.x, 2, pair.z, '#8dff8a'); }      // pulled up to the pavement the other one reached
@@ -1739,7 +1821,8 @@ const DEFS = {
     })();
     const order = wires ? [] : d.strip.filter(s => d.show.includes(s)); let idx = 0, t = d.T, over = false;
     const c = h(`<div class="card glass lockc"><div class="eyebrow"></div><div class="body"></div></div>`), body = c.querySelector('.body');
-    c.querySelector('.eyebrow').textContent = `قفل ${d.round + 1} من 4` + (both ? ' · وضع التجربة: شايف الدورين' : '');
+    { const aN = d.act === 'h' ? A.from : A.to, oN = d.act === 'h' ? A.to : A.from, m = d.act === 'h'; c.querySelector('.eyebrow').textContent = `قفل ${d.round + 1} من 4 · ${oN} ${m ? 'بتحكي' : 'بيحكي'} و${aN} ${wires ? (m ? 'بيقطع' : 'بتقطع') : (m ? 'بيكبس' : 'بتكبس')}` + (both ? ' · تجربة: شايف الدورين' : ''); }
+    if (d.fail) splash(d.wrong ? 'غلطة' : 'خلص الوقت', d.wrong ? 'رجعتوا لأول قفل' : 'نفس القفل من جديد');
     const P = (tx, cls = 'lp') => { const e = document.createElement('div'); e.className = cls; e.textContent = tx; body.appendChild(e); return e; };
     if (actor || both) {
       if (wires) {
@@ -1761,14 +1844,14 @@ const DEFS = {
       }
     }
     mount(c); ctrl.on = false; showJoy(false); $('#objective').style.visibility = 'visible'; objective('القفص مقفول. واحد شايف القفل والتاني معه الكتيّب — احكوا لبعض!'); if (d.round && !d.fail) chime();
-    const next = ok => { if (!isHost() || over) return; over = true; if (!ok) hostBegin('lock', d.round, true); else if (d.round >= 3) emit({ k: 'win', id: 'lock', g: d.gen }); else hostBegin('lock', d.round + 1); };
+    const next = (ok, late) => { if (!isHost() || over) return; over = true;      /* a wrong move sends them back to the first lock; running out of time only re-rolls this one */ if (!ok) hostBegin('lock', late ? d.round : 0, true, late ? null : { wrong: 1 }); else if (d.round >= 3) emit({ k: 'win', id: 'lock', g: d.gen }); else hostBegin('lock', d.round + 1); };
     return {
       peek: () => ({ round: d.round, actor, wires, t }),
       apply(e) {
         if (e.k === 'cut') next(e.i === ans);
         else if (e.k === 'press') { if (e.s !== order[idx]) return next(false); idx++; const b = c.querySelector(`.sym[data-s="${e.s}"]`); if (b) b.disabled = true; if (snd.ctx && !snd.muted) pluck(520 + idx * 110, snd.ctx.currentTime, .09, .5); if (idx >= order.length) next(true); }
       },
-      update(dt) { t -= dt; pill(`قفل ${d.round + 1}/4  ·  ${Math.max(0, t).toFixed(0)} ث`); if (t <= 0) next(false); },
+      update(dt) { t -= dt; pill(`قفل ${d.round + 1}/4  ·  ${Math.max(0, t).toFixed(0)} ث`); if (t <= 0) next(false, true); },
       cleanup() { c.remove(); }
     };
   },
@@ -1877,16 +1960,19 @@ const DEFS = {
     const L = buildSky(d.seed), LAST = L.cps.length - 1, cpOf = { h: d.cp0, g: d.cp0 };
     const role = ME(), other = role === 'h' ? 'g' : 'h', oname = isHost() ? A.to : A.from, STC = ['#e9ecff', '#cfe0ff', '#e2d4ff', '#ffe1ec', '#d9f3ff'];
     let stand = null, coy = 0, buf = 0, falls = 0, myCp = d.cp0, lastY = 0, grace = 0, said = '', saved = d.cp0;
+    const DRVP = new Set(L.plats.flatMap(p => p.drv ? p.drv.pad : []));
     for (const p of L.plats) {
       if (p.inv) continue;
       const seer = p.gl && (net.fake || p.gl.see === role);
-      const col = p.cp != null ? '#ffe45c' : p.gl ? (seer ? (p.gl.safe ? '#8dff8a' : '#ff2d55') : '#bfe6ff') : p.only === 'h' ? '#5fe6ff' : p.only === 'g' ? '#ff6fa8' : p.both != null ? '#ffd0e2' : p.bounce ? '#8dff8a' : p.mv ? '#7fd0ff' : STC[p.st % STC.length];
+      const col = p.cp != null ? '#ffe45c' : p.gl ? (seer ? (p.gl.safe ? '#8dff8a' : '#ff2d55') : '#bfe6ff') : p.only === 'h' ? '#5fe6ff' : p.only === 'g' ? '#ff6fa8' : p.both != null ? '#ffd0e2' : p.bounce ? '#8dff8a' : p.drv ? '#ff8a1f' : p.mv ? '#7fd0ff' : STC[p.st % STC.length];
       const top = new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: .75, transparent: true }), body = new THREE.MeshLambertMaterial({ color: '#1c1f38', transparent: true }), line = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true });
       p.m = new THREE.Group(); p.m.position.set(p.x, p.y, p.z); g.add(p.m); p.mats = [top, body, line];
       { const ed = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.w, .09, p.d)), line); ed.position.y = -.04; p.m.add(ed); }
       box(p.w, .08, p.d, top, 0, -.04, 0, p.m); box(p.w - .14, .26, p.d - .14, body, 0, -.21, 0, p.m);
       if (p.cp != null) { cyl(.04, .04, 2.2, basic('#ffffff'), -p.w / 2 + .3, 1.1, -p.d / 2 + .3, p.m, 6); box(.7, .42, .03, basic('#ffe45c'), -p.w / 2 + .68, 1.95, -p.d / 2 + .3, p.m); glow(col, 2.4, -p.w / 2 + .5, 2, -p.d / 2 + .3, .7, p.m); }
-      if (p.pad != null) cyl(.55, .55, .05, basic('#ffffff'), 0, .03, 0, p.m, 20);
+      if (p.pad != null) cyl(.55, .55, .05, basic(DRVP.has(p.pad) ? '#ff8a1f' : '#ffffff'), 0, .03, 0, p.m, 20);
+      if (p.drv) { const D = p.drv, rm = basic('#ff8a1f', { transparent: true, opacity: .55 }), n = Math.abs(D.len);      /* its track, so the two can see where it goes */
+        if (D.ax === 'y') for (const sx of [-1, 1]) box(.06, n, .06, rm, p.x0 + sx * (p.w / 2 + .1), p.y0 + D.len / 2 - .2, p.z0, g); else box(.1, .04, n, rm, p.x0, p.y0 - .38, p.z0 + D.len / 2, g); }
       if (p.bounce) { const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .06, 8, 24), basic('#ffffff')); r.rotation.x = Math.PI / 2; r.position.y = .05; p.m.add(r); }
     }
     const label = () => { const t = myCp >= LAST ? `وصلت! بانتظار ${oname}…` : cpOf[other] < myCp ? mf(`وصلت العلم ✓ الجسر بيفتح لما توصل ${oname}`, `وصلتي العلم ✓ الجسر بيفتح لما يوصل ${oname}`) : SKY_HINTS[myCp]; if (t !== said) { said = t; objective(t); } };
@@ -1908,8 +1994,14 @@ const DEFS = {
         for (const p of L.plats) {
           let nx = p.x0, ny = p.y0, nz = p.z0, solid = true, vis = 1;
           if (p.mv) { const s = Math.sin(T * p.spd + (p.ph || 0)) * p.amp; if (p.mv === 'x') nx += s; else if (p.mv === 'y') ny += s; else nz += s; }
+          if (p.drv) {
+            const D = p.drv, n = Math.abs(D.len);
+            if (net.fake) { const c = (T * D.spd / n) % 3; p.u = c < .5 ? 0 : c < 1.5 ? c - .5 : c < 2 ? 1 : 3 - c; }      /* alone in the trial it shuttles by itself */
+            else p.u = clamp((p.u || 0) + (D.pad.some(k => pressed.has(k)) ? 1 : -1) * dt * D.spd / n, 0, 1);
+            const sv = p.u * D.len; if (D.ax === 'x') nx += sv; else if (D.ax === 'y') ny += sv; else nz += sv;
+          }
           p.dx = nx - p.x; p.dy = ny - p.y; p.dz = nz - p.z; p.x = nx; p.y = ny; p.z = nz;
-          if (p.need != null) { if (Array.isArray(p.need) ? p.need.some(n => pressed.has(n)) : pressed.has(p.need)) { if (!p.open && !net.fake) pop('✦ انفتح', nx, ny + 1.2, nz, '#ffffff'); p.open = true; } solid = !!p.open; vis = solid ? 1 : .13; }      /* a step the two of them opened stays open: nobody has to walk back after a fall */
+          if (p.need != null) { if (Array.isArray(p.need) ? p.need.some(n => pressed.has(n)) : pressed.has(p.need)) { if (!p.open && !net.fake) { pop('✦ انفتح', nx, ny + 1.2, nz, '#ffffff'); sfx.open(); } p.open = true; } solid = !!p.open; vis = solid ? 1 : .13; }      /* a step the two of them opened stays open: nobody has to walk back after a fall */
           if (p.both != null) { solid = bothCp >= p.both; vis = solid ? 1 : .13; }
           if (p.gl) { solid = p.gl.safe; vis = net.fake || p.gl.see === role ? (solid ? 1 : .3) : p.known ? .08 : .8; }
           if (p.only && p.only !== role) { solid = false; vis = Math.min(vis, .22); }
@@ -1924,12 +2016,12 @@ const DEFS = {
           coy -= dt; const py = pair.y; pair.vy -= 22 * dt; pair.y += pair.vy * dt;
           if (pair.vy <= 0) for (const p of L.plats) if (py >= p.y - .06 - Math.abs(p.dy) && pair.y <= p.y && inb(p, pair.x, pair.z)) {
             if (!p.solid) { if (p.gl) p.known = true; continue; }
-            pair.y = p.y; pair.vy = 0; lastY = p.y;
-            if (p.bounce) { pair.vy = p.bounce; if (snd.ctx && !snd.muted) pluck(392, snd.ctx.currentTime, .1, .4); } else stand = p;
+            if (pair.vy < -4) sfx.land(); pair.y = p.y; pair.vy = 0; lastY = p.y;
+            if (p.bounce) { pair.vy = p.bounce; tone(260, 1040, .3, 'sine', .13); } else stand = p;
             break;
           }
         }
-        if (buf > 0 && (stand || coy > 0)) { pair.vy = 7.8; stand = null; coy = 0; buf = 0; if (snd.ctx && !snd.muted) pluck(587, snd.ctx.currentTime, .04, .25); }
+        if (buf > 0 && (stand || coy > 0)) { pair.vy = 7.8; stand = null; coy = 0; buf = 0; sfx.jump(); }
         pair.air = stand ? 0 : 1;
         if (stand && stand.cp != null && stand.cp > myCp) {
           myCp = stand.cp; chime(); fire(new V3(stand.x, stand.y + 9, stand.z - 10), pick(NEON)); ev('cp', { w: role, n: myCp }); if (net.fake) ev('cp', { w: other, n: myCp });
@@ -1948,18 +2040,19 @@ const DEFS = {
 async function quiz() {
   const otherRole = isHost() ? 'g' : 'h', otherName = isHost() ? A.to : A.from, W = C.questions || [], Pf = C.prefs || [], list = [];
   for (let i = 0; i < Math.max(W.length, Pf.length); i++) { if (W[i]) list.push({ id: 'q' + i, q: W[i] }); if (Pf[i]) list.push({ id: 'f' + i, ...Pf[i] }); }
-  let known = 0, asked = 0;
+  (C.general || []).forEach((g, i) => list.push({ id: 'n' + i, gen: !i, ...g }));      // the relationship first, four everyday ones to finish
   for (const it of list) {
+    if (it.gen) { splash('وآخر إشي', 'أسئلة عامة'); await wait(1500); }
     const pref = !!it.o, truthMine = pref && it.about === ME(), who = pref ? (it.about === 'h' ? A.from : A.to) : '', guesser = it.about === 'h' ? A.to : A.from, opts = pref ? it.o : [A.from, A.to];
     const c = h(`<div class="card glass low"><div class="eyebrow"></div><div class="q" style="margin-top:0"></div><div class="row" style="flex-wrap:wrap"></div></div>`), row = c.querySelector('.row'), q = c.querySelector('.q'), eb = c.querySelector('.eyebrow');
     eb.textContent = !pref ? 'جاوبوا بالسر' : truthMine ? mf('عنك إنت · جاوب بصدق', 'عنكِ إنتِ · جاوبي بصدق') : mf(`خمّن جواب ${who}`, `خمّني جواب ${who}`);
-    q.textContent = pref ? `${it.q} عند ${who}؟` : it.q;
+    q.textContent = !pref ? it.q : it.q.includes('{') ? it.q.replace(/\{h\}/g, A.from).replace(/\{g\}/g, A.to) : `${it.q} عند ${who}؟`;
     const pickd = new Promise(res => opts.forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n; b.addEventListener('click', () => res(n), { once: true }); row.appendChild(b); }));
     mount(c); const mine = await pickd; send({ t: 'g', id: it.id + ME(), v: mine });
     row.textContent = `بانتظار ${otherName}…`;
     const theirs = net.fake ? (Math.random() < .6 ? mine : opts.find(o => o !== mine)) : await gate(it.id + otherRole, null), same = mine === theirs;
     if (pref) {
-      asked++; if (same) known++; const truth = truthMine ? mine : theirs, guess = truthMine ? theirs : mine;
+      const truth = truthMine ? mine : theirs, guess = truthMine ? theirs : mine;
       eb.textContent = same ? 'بتعرفوا بعض!' : 'مش هالمرة…'; row.textContent = same ? `${who}: ${truth} ✓` : `جواب ${who}: ${truth}   ·   توقّع ${guesser}: ${guess}`;
     } else {
       eb.textContent = same ? 'نفس الجواب!' : 'اختلفتوا…'; row.textContent = same ? `تنيناتكم قلتوا: ${mine}` : `${isHost() ? A.from : A.to}: ${mine}   ·   ${otherName}: ${theirs}`;
@@ -1967,7 +2060,6 @@ async function quiz() {
     if (same) { chime(); hearts(8); }
     await wait(2800); await unmount(c);
   }
-  if (asked) { splash('بتعرفوا بعض', `${known} من ${asked}`); if (known * 2 >= asked) hearts(14); await wait(1800); }
 }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 async function lobby() {
@@ -2030,9 +2122,10 @@ async function travel() {
   await wait(1300); tr.classList.remove('on'); await wait(700); tr.hidden = true;
 }
 async function cafeScene() {
-  await fade(true); mode = 'scene'; if (net.on) theme('girl');
+  await fade(true); mode = 'scene'; theme('girl');
   seat(him, -4.6, Z_CAFE + .85, Math.PI); seat(her, -4.6, Z_CAFE - .85, 0); put(npc, -5.7, Z_CAFE, Math.PI / 2);
-  const back = portrait() ? 2.6 : 0; setCam(new V3(-.4 + back, 1.55, Z_CAFE + .2), new V3(-4.6, 1.05, Z_CAFE), true);
+  const back = portrait() ? 2.6 : 0;
+  setCam(new V3(-.4 + back, 1.55, Z_CAFE + .2), new V3(-4.6, 1.05, Z_CAFE), true);
   await fade(false);
   const ch = h(`<div class="card glass low"><div class="q" style="margin-top:0">شو بتشربي؟</div><div class="row"></div></div>`), row = ch.querySelector('.row');
   const cols = ['#9bc46a', '#6b4226', '#4a2a1c'];
@@ -2052,10 +2145,11 @@ async function flowerScene() {
   const back = portrait() ? 2.2 : 0; setCam(new V3(-1.6 - back, 1.55, Z_FLOWER + .3), new V3(3.2, 1.2, Z_FLOWER), true);
   flower.visible = true; flower.scale.setScalar(1.5); flower.rotation.set(0, 0, 0); flower.position.set(2.6, 1.02, Z_FLOWER + .22);
   him.arms[0].rotation.x = -1.15;
-  await fade(false); await wait(700);
+  await fade(false); songAt(true); await wait(900);      // their song, from the line it is named after, as the flower changes hands
   await tween(1.2, k => { flower.position.z = Z_FLOWER + .22 - .5 * k; flower.position.y = 1.02 + Math.sin(k * Math.PI) * .12; her.arms[0].rotation.x = -1 * k; her.arms[1].rotation.x = -.9 * k; him.arms[0].rotation.x = -1.15 - .2 * k; });
   chime(); hearts(8); await wait(500);
   await giveNote(1);
+  { const c0 = camPos.clone(), l0 = camLook.clone(); let hb = 0; await tween(6.5, k => { camPos.set(c0.x + 1.5 * k, c0.y + .08 * k, c0.z + .5 * k); camLook.set(l0.x - .4 * k, l0.y + .2 * k, l0.z); if (k * 6.5 > hb) { hb += 1.1; hearts(3); } }); }      /* a breath with the song before the street calls */
   await fade(true);
   her.arms[0].add(flower); flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true;
   backToWalk(Z_FLOWER); await fade(false);
@@ -2078,7 +2172,7 @@ function skyWorld(held) {
 async function starScene() {
   const z = Z_FLOWER - 2; mode = 'scene'; showJoy(false); rest(him); rest(her); put(him, -.7, z, Math.PI); put(her, .7, z, Math.PI);
   setCam(new V3(1.7, 2, z + 4.4 + (portrait() ? 2.6 : 0)), new V3(0, 1.4, z - 6), false, 2);
-  rest(rival); rival.g.visible = true; rival.gy = 0; put(rival, -6, z - 5, Math.PI / 2); theme('rival');
+  rest(rival); rival.g.visible = true; rival.gy = 0; put(rival, -6, z - 5, Math.PI / 2); songAt(false); theme('rival');
   await tween(2, k => { rival.g.position.x = -6 + 6 * k; const s = Math.sin(k * 24) * .5; rival.legs[0].rotation.x = s; rival.legs[1].rotation.x = -s; }, k => k);
   rest(rival); rival.g.rotation.y = 0; rival.arms[1].rotation.x = -2.6;
   await say(C.rival, 'سمعت إنه في وحدة هون بتحب النجوم. أنا اللي بجيبلها ياهم من فوق… واحدة واحدة.');
@@ -2200,7 +2294,7 @@ async function skyText(text, hold = 0) {
   if (hold) { await wait(hold); sk.hidden = true; }
 }
 async function weddingScene(py, pz) {
-  buildEnding(); await fade(true); theme();
+  buildEnding(); await fade(true); theme('girl');      /* her track carries the wedding */
   const az = pz - 2.4; archG.position.set(0, py, az); archG.visible = true; wed(true); cage.visible = false; drone.visible = false; if (goalBeam) goalBeam.visible = false;
   rest(him); rest(her); him.head.rotation.z = her.head.rotation.z = 0;
   him.g.position.set(-.5, py, az + .9); her.g.position.set(.5, py, az + .9); him.g.rotation.y = Math.PI / 2; her.g.rotation.y = -Math.PI / 2; him.gy = her.gy = py;
@@ -2218,10 +2312,12 @@ async function weddingScene(py, pz) {
   setCam(new V3(2.6, py + 1.7, az + 4.4 + (portrait() ? 1.8 : 0)), new V3(0, py + 1.3, az + .6), false, .5);
   await wait(2600); scene.remove(ring);
   // the kiss
-  await tween(1.1, k => { him.g.position.x = -.42 + .215 * k; her.g.position.x = .42 - .215 * k; him.head.rotation.x = .3 * k; her.head.rotation.x = -.26 * k; him.arms.forEach(a => { a.rotation.x = -1.15 + .25 * k; }); her.arms.forEach(a => { a.rotation.x = -1.15 - .5 * k; }); });
-  chime(); hearts(46); for (let i = 0; i < 3; i++) setTimeout(() => fire(new V3((i - 1) * 15, py + 30 + (i === 1 ? 6 : 0), pz - 66), ['#ff4f93', '#ffd0e2', '#ff4f93'][i], true), i * 420);
+  setCam(new V3(.12, py + 1.6, az + 3.25 + (portrait() ? 1.6 : 0)), new V3(0, py + 1.5, az + .9), false, 2.6);      // in close for the kiss
+  await tween(1.3, k => { him.g.position.x = -.42 + .23 * k; her.g.position.x = .42 - .23 * k; him.head.rotation.x = .3 * k; her.head.rotation.x = -.26 * k; him.head.rotation.z = her.head.rotation.z = .3 * k; him.arms.forEach((a, i) => { a.rotation.x = -1.15 + .35 * k; a.rotation.z = (i ? .5 : -.5) * k; }); her.arms.forEach((a, i) => { a.rotation.x = -1.15 - .12 * k; a.rotation.z = (i ? .5 : -.5) * k; }); });      /* his arms round her waist, hers on his shoulders: nothing crosses their faces */
+  sfx.kiss(); chime(); hearts(46); for (let i = 0; i < 3; i++) setTimeout(() => fire(new V3((i - 1) * 15, py + 30 + (i === 1 ? 6 : 0), pz - 66), ['#ff4f93', '#ffd0e2', '#ff4f93'][i], true), i * 420);
   await wait(2600);
-  await tween(.8, k => { him.g.position.x = -.205 - .1 * k; her.g.position.x = .205 + .1 * k; him.head.rotation.x = .3 * (1 - k); her.head.rotation.x = -.26 * (1 - k); });
+  await tween(.8, k => { him.g.position.x = -.19 - .12 * k; her.g.position.x = .19 + .12 * k; him.head.rotation.x = .3 * (1 - k); her.head.rotation.x = -.26 * (1 - k); him.head.rotation.z = her.head.rotation.z = .3 * (1 - k); for (const P of [him, her]) P.arms.forEach((a, i) => { a.rotation.z = (i ? .5 : -.5) * (1 - k); }); });
+  setCam(new V3(2.6, py + 1.7, az + 4.4 + (portrait() ? 1.8 : 0)), new V3(0, py + 1.3, az + .6), false, 1.2);
   skyText(C.ending); await wait(C.ending.split(' ').length * 330 + 900);
   const c2 = h(`<div class="card low" style="text-align:center"><button class="btn" style="font-size:1.15rem;padding:14px 34px"></button></div>`), b2 = c2.querySelector('button'); b2.textContent = C.endingButton;
   mount(c2); await herClick('amen', b2); await unmount(c2); chime(); hearts(34);
@@ -2366,7 +2462,12 @@ function step(now) {
       rem.y = (rem.y || 0) + ((rem.ty || 0) - (rem.y || 0)) * k2;
       walkOne(meP, pair.x, pair.z, pair.h, mv, anim.me, dt, pair.air); walkOne(otP, rem.x, rem.z, rem.h, rem.m, anim.ot, dt, rem.a);
       meP.g.position.y = pair.y; otP.g.position.y = rem.y;
-      if (kissT > 0) { kissT -= dt; const a = Math.atan2(rem.x - pair.x, rem.z - pair.z); meP.g.rotation.y = a; otP.g.rotation.y = a + Math.PI; for (const P of [meP, otP]) { P.arms[0].rotation.set(-1.25, 0, 0); P.arms[1].rotation.set(-1.25, 0, 0); P.head.rotation.x = kissT > 0 ? .22 : 0; } }
+      if (kissT > 0) {      // the kiss: they turn to each other, step in until their lips meet, hold it, and step back
+        kissT -= dt; const a = Math.atan2(rem.x - pair.x, rem.z - pair.z), u = 1 - Math.max(0, kissT) / KISS, k = kissT <= 0 ? 0 : clamp(Math.min(u / .26, (1 - u) / .2), 0, 1), e = k * k * (3 - 2 * k);
+        const mx = (pair.x + rem.x) / 2, mz = (pair.z + rem.z) / 2, half = Math.hypot(rem.x - pair.x, rem.z - pair.z) / 2, gap = half + (.19 - half) * e, sx = Math.sin(a), sz = Math.cos(a);
+        meP.g.rotation.y = a; otP.g.rotation.y = a + Math.PI; meP.g.position.x = mx - sx * gap; meP.g.position.z = mz - sz * gap; otP.g.position.x = mx + sx * gap; otP.g.position.z = mz + sz * gap;
+        for (const P of [meP, otP]) { const tall = P === him; const ax = (tall ? -.9 : -1.27) * e; P.arms[0].rotation.set(ax, 0, -.5 * e); P.arms[1].rotation.set(ax, 0, .5 * e); P.head.rotation.x = (tall ? .3 : -.24) * e; P.head.rotation.z = .3 * e; if (kissT <= 0) P.head.rotation.set(0, 0, 0); }
+      }
       netT -= dt; if (netT <= 0) { netT = .07; send({ t: 'p', x: +pair.x.toFixed(2), z: +pair.z.toFixed(2), y: +pair.y.toFixed(2), h: +pair.th.toFixed(2), m: mv ? 1 : 0, a: pair.air ? 1 : 0 }); }
     } else walkPose(dt, mv);
   }
@@ -2410,7 +2511,7 @@ function step(now) {
   for (const P of [him, her]) if (P.sq) { P.sq *= Math.exp(-dt * 9); if (Math.abs(P.sq) < .004) P.sq = 0; P.g.scale.set(1 - P.sq * .5, 1 + P.sq, 1 - P.sq * .5); }
   shoot.next -= dt; if (shoot.next < 0 && stars.material.opacity > .5) { shoot.next = 5 + Math.random() * 7; shoot.t = 0; shoot.position.set((Math.random() - .5) * 300 + 80, 150 + Math.random() * 90, -400); }
   if (shoot.t < 1) { shoot.t += dt * 1.2; shoot.position.x -= dt * 150; shoot.position.y -= dt * 66; shoot.material.opacity = Math.sin(Math.min(1, shoot.t) * Math.PI) * .9; }
-  BLINK.forEach((e, i) => { const k = (time + i * 1.37) % 3.9 < .11 ? .12 : 1; e[0].scale.y = e[1].scale.y = k; });
+  BLINK.forEach((e, i) => { const k = (time + i * 1.37) % 3.9 < .11 ? .12 : 1; e[0].scale.y = e[1].scale.y = k * (e[0].userData.sy || 1); });
   for (const p of PUFF) if (p.t < 1) { p.t += dt * 2.6; p.m.scale.setScalar(1 + p.t * 2.4); p.m.material.opacity = (1 - p.t) * .8; if (p.t >= 1) p.m.visible = false; }
   if (window.__noRender) return;
   if (fancy) composer.render(); else renderer.render(scene, camera);
