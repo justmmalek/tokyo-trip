@@ -227,7 +227,7 @@ body.pk #joy{left:24px;margin-left:0}
 #admP .vol span i.on{background:#ff4f93}
 #admP label{font-size:.82rem;opacity:.85}#admP .row .btn{flex:1;min-width:0;padding:10px 6px;font-size:.88rem}
 #admP{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 122px);left:14px;z-index:31;width:min(78vw,270px);padding:14px;border-radius:18px;background:rgba(14,15,34,.94);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-#admP[hidden],#adm[hidden]{display:none}
+#admP[hidden],#adm[hidden],#admP #admBot[hidden]{display:none}
 #admP .row{display:flex;gap:6px}#admP .opt{min-width:0;padding:10px 4px;font-size:.9rem}#admP .opt.sel{background:rgba(255,79,147,.45);border-color:#ff4f93}
 #admP small{opacity:.7;font-size:.75rem}
 .chip{width:96px;height:96px;border-radius:22px;margin:0 auto;border:2px solid rgba(255,255,255,.25);transition:background .12s}
@@ -1198,7 +1198,7 @@ async function resumeGate() {      // the host has the save and decides; both st
 // ---- the host's panel (Malek only): difficulty for both players, and skipping a stage that turns out too hard
 let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') === 'g', LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6, DNAME = () => DIFF < 1 ? 'سهلة' : DIFF > 1 ? 'صعبة' : 'عادية';
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
-const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
+const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">خلص تجربة، ارجع لـ ${A.to}</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
   if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
@@ -1212,7 +1212,7 @@ function setVol(v, tell) {
   for (const k in themes) if (mix.has(themes[k])) level(themes[k], MUSIC); if (song && songOK) songSync();
   if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-vol', VOL); } catch (e) {} sfx.tap(); }
 }
-$('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; });
+$('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; }); { const bq = new URLSearchParams(location.search); $('#admBot').hidden = !bq.has('try'); $('#admBot').firstChild.addEventListener('click', () => { bq.delete('try'); location.assign(location.pathname + (bq.size || [...bq].length ? '?' + bq : '')); }); }
 admP.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDiff(+b.dataset.d, true)));
 admP.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setVol(VOL + +b.dataset.v, true)));
 try { const sv = localStorage.getItem('tokyo-trip-vol'); setVol(sv == null ? 3 : +sv); } catch (e) { setVol(3); }
@@ -2223,7 +2223,7 @@ async function lobby() {
       if (!seen) st.textContent = fixed ? `بانتظار ${A.to} تفتح رابطها…` : `ابعت هالرابط لـ ${A.to}، وارجع لهون:`;
       const lb = h('<div class="linkbox"></div>'), b = h('<button class="btn">انسخ الرابط</button>'); lb.textContent = link;
       b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); b.textContent = 'انتسخ ✓'; if (!seen) st.textContent = `ابعته لـ ${A.to} وارجع لهون. عم نستنّاها تدخل…`; setTimeout(() => b.textContent = 'انسخ الرابط', 2000); } catch { getSelection().selectAllChildren(lb); } });
-      if (!fixed) extra.append(lb, b); await inRoom;
+      if (!fixed) extra.append(lb, b); if (!useBC) { const bot = h('<div class="row"><button class="btn ghost">جرّب اللعبة مع بوت</button></div>'); bot.firstChild.addEventListener('click', () => { q.set('try', '1'); location.assign(location.pathname + '?' + q); }); extra.append(bot); }      /* his screen only: a trial round with the stand-in, which never touches their save */ await inRoom;
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
       const hello = new Promise(res => net.onHello = res);
