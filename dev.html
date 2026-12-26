@@ -1955,7 +1955,7 @@ const DEFS = {
         row.querySelectorAll('.wr').forEach(e => e.addEventListener('click', () => ev('cut', { i: +e.dataset.i })));
       } else {
         P(mf(`اكبس الرموز بالترتيب اللي بتحكيلك عليه ${other}. الترتيب عندها.`, `اكبسي الرموز بالترتيب اللي بيحكيلك عليه ${other}. الترتيب عنده.`));
-        const row = P('', 'syms'); d.show.forEach(s => { const b = document.createElement('button'); b.className = 'sym'; b.textContent = SY[s]; b.dataset.s = s; b.addEventListener('click', () => { if (!b.disabled) ev('press', { s }); }); row.appendChild(b); });
+        const row = P('', 'syms'); d.show.forEach(s => { const b = document.createElement('button'); b.className = 'sym'; b.textContent = SY[s]; b.dataset.s = s; b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; ev('press', { s }); });      /* a double tap is one press */ row.appendChild(b); });
       }
     }
     if (!actor || both) {
@@ -1979,7 +1979,7 @@ const DEFS = {
         }
         else if (e.k === 'press') { if (e.s !== order[idx]) return next(false); idx++; const b = c.querySelector(`.sym[data-s="${e.s}"]`); if (b) b.disabled = true; if (snd.ctx && !snd.muted) pluck(520 + idx * 110, snd.ctx.currentTime, .09, .5); if (idx >= order.length) next(true); }
       },
-      update(dt) { t = d.T - (hostNow() - d.t0) / 1000; /* one clock for both phones */ pill(`قفل ${d.round + 1}/4  ·  ${Math.max(0, t).toFixed(0)} ث`); if (t <= 0) next(false, true); },
+      update(dt) { t = d.T - (hostNow() - d.t0) / 1000; /* one clock for both phones */ pill(`قفل ${d.round + 1}/4  ·  ${Math.max(0, t).toFixed(0)} ث`); if (t <= 0 && !snipped) next(false, true); },
       cleanup() { c.remove(); }
     };
   },
@@ -2096,7 +2096,7 @@ const DEFS = {
     const g = new THREE.Group(); scene.add(g); const Z = -29, me = ME(), oth = me === 'h' ? 'g' : 'h', E8 = 30000 / d.bpm, WOK = DIFF < 1 ? 165 : DIFF > 1 ? 105 : 135, WP = 45, SEE = DIFF > 1 ? 1750 : 2100, MISS = DIFF < 1 ? 4.5 : DIFF > 1 ? 10 : 7.5;
     const tOf = n => d.t0 + n.b * E8, mine = d.notes.filter(n => n.w === me || n.w === 'b'), theirs = d.notes.filter(n => n.w === oth || n.w === 'b'), my = {}, their = {}, endT = d.t0 + d.bars * 8 * E8 + 900;
     const PENT = [293.66, 311.13, 392, 440, 466.16, 587.33, 622.25, 784], pitch = n => PENT[(n.b * 3 + (n.b >> 3) * 2 + n.k) % PENT.length];
-    let gauge = 55, combo = 0, best = 0, over = false, sched = 0, flashM = 0, flashT = 0, word = '', wordT = 0, wordC = '#fff', wt = 0, say1 = '';
+    const gold = {}; let gauge = 55, combo = 0, best = 0, over = false, sched = 0, flashM = 0, flashT = 0, word = '', wordT = 0, wordC = '#fff', wt = 0, say1 = '';
     // the little stage: two drums, the two of them behind, lanterns over their heads
     mode = 'scene'; ctrl.on = false; showJoy(false); rest(him); rest(her); put(him, -1.25, Z, 0); put(her, 1.25, Z, 0); him.gy = her.gy = .3; him.g.position.y = her.g.position.y = .3;
     box(5.6, .3, 2.8, toon('#7a2436'), 0, .15, Z + .2, g).receiveShadow = true; box(5.7, .06, .1, basic('#ffd76a'), 0, .3, Z + 1.6, g);
@@ -2147,7 +2147,7 @@ const DEFS = {
         if (e.k === 'x') gauge -= 2;
         else if (e.k === 'n') {
           const n = d.notes[e.i]; if (e.w !== me) { their[e.i] = e.q; if (e.q) { arm[oth][n.k === 1 ? 1 : 0] = 1; drs[oth].t = 1; } }
-          gauge += e.q === 2 ? 1.9 : e.q === 1 ? 1.1 : -MISS; if (n.k === 2 && my[e.i] > 0 && their[e.i] > 0) { gauge += 3; hearts(3); shout('سوا!', '#ffd34f'); }
+          gauge += e.q === 2 ? 1.9 : e.q === 1 ? 1.1 : -MISS; if (n.k === 2 && e.q && (gold[e.i] = (gold[e.i] || 0) + 1) === 2) { gauge += 3; hearts(3); shout('سوا!', '#ffd34f'); }
         }
         gauge = Math.min(100, gauge); if (gauge <= 0) { gauge = 0; if (isHost()) { over = true; setTimeout(() => { if (chal && chal.gen === d.gen) hostBegin('taiko', d.round, true); }, 350); } }
       },
@@ -2207,7 +2207,7 @@ const DEFS = {
           if (isHost()) { v += e.f > 0 ? 1 : -1; w += sd * (e.f > 0 ? .82 : -.9); if (tog) v += .55; v = clamp(v, -1.6, VMAX); w = clamp(w, -1.9, 1.9); }
         }
         else if (e.k === 'hit') { lives--; hitBusy = false; safe = 1.7; flashFail(); pop('−♥', wx(), 1.8, -s, '#ff5c6f'); spl(wx(), -s, 6); wob = 1; if (lives <= 0 && isHost()) { over = true; hostBegin('boat', nextG, true); } }
-        else if (e.k === 'gate') { nextG = e.i + 1; chime(); hearts(8); lives = Math.min(LIVES, lives + 1); splash('نقطة حفظ', `بوابة ${e.i + 1}`); }
+        else if (e.k === 'gate') { nextG = d.round = e.i + 1; chime(); hearts(8); lives = Math.min(LIVES, lives + 1); splash('نقطة حفظ', `بوابة ${e.i + 1}`); }
       },
       update(dt) {
         const now = hostNow(); wt += dt; safe -= dt; wob *= Math.exp(-dt * 3);
@@ -2243,7 +2243,7 @@ const DEFS = {
     const g = new THREE.Group(); scene.add(g); const CZ = -96.5, W = 11, H = 7, C0 = .98, X0 = -W * C0 / 2, Z0 = CZ - H * C0 / 2, both = d.round === 2, me = ME(), other = isHost() ? A.to : A.from, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, RAD = (DIFF < 1 ? 2.7 : DIFF > 1 ? 1.9 : 2.2) * C0, FRZ = 2600, SPD = DIFF < 1 ? .85 : DIFF > 1 ? 1.2 : 1.05;
     const walks = net.fake ? me === 'h' : both || (d.round === 0 ? 'h' : 'g') === me, full = net.fake || !walks, ctr = (i, j) => [X0 + (i + .5) * C0, Z0 + (j + .5) * C0], cellOf = (x, z) => [clamp((x - X0) / C0 | 0, 0, W - 1), clamp((z - Z0) / C0 | 0, 0, H - 1)];
     const rOpen = (i, j) => d.r[j * W + i] === '1', dOpen = (i, j) => d.d[j * W + i] === '1', [sx, sz] = ctr(0, H - 1), [ex, ez] = ctr(W - 1, 0);
-    let lives = LIVES, over = false, frz = [], left = d.fz, wt = 0, busy = 0, outN = new Set(), rec = 0; const got = new Set(), keyBusy = new Set();
+    let lives = LIVES, over = false, frz = [], left = d.fz, wt = 0, busy = 0, outN = new Set(), rec = 0; const got = new Set(), keyAt = []; let outAt = 0;
     dimOver(X0 - 1.5, -X0 + 1.5, Z0 - 1, Z0 + H * C0 + 1); box(W * C0 + .5, .05, H * C0 + .5, basic('#0b0c1c'), 0, .05, CZ, g); { const tl = basic('#5a66a8', { transparent: true, opacity: full ? .22 : .08 }); for (let i = 1; i < W; i++) box(.02, .01, H * C0, tl, X0 + i * C0, .085, CZ, g); for (let j = 1; j < H; j++) box(W * C0, .01, .02, tl, 0, .085, Z0 + j * C0, g); }
     // walls, one instanced mesh; the ones out of the light sink into the floor
     const wl = [], TH = .11; const wall = (x, z, w, q, rim) => wl.push({ x, z, w, q, rim, k: 0 });
@@ -2268,7 +2268,7 @@ const DEFS = {
       apply(e) {
         if (over) return;
         if (e.k === 'key') { if (got.has(e.i)) return; got.add(e.i); const k = keysM[e.i]; k.G.visible = false; pop('مفتاح!', k.x, 1.2, k.z, '#ffd76a'); chime(); if (got.size >= need) { sfx.open(); exR.material.color.set('#7dff9a'); exL.material.color.set('#7dff9a'); exB.material.color.set('#7dff9a'); splash('انفتح الباب', 'عالمخرج!'); } }
-        else if (e.k === 'frz') { if (left <= 0) return; left--; frz.push(e.t); tone(1200, 300, .4, 'triangle', .1); hiss(5000, 1500, .4, .06); pop('جمّدهم!', 0, 1.5, CZ, '#9fe8ff'); }
+        else if (e.k === 'frz') { if (left <= 0 || frz.some(t => Math.abs(e.t - t) < FRZ)) return; left--; frz.push(e.t); tone(1200, 300, .4, 'triangle', .1); hiss(5000, 1500, .4, .06); pop('جمّدهم!', 0, 1.5, CZ, '#9fe8ff'); }
         else if (e.k === 'hit') { lives--; flashFail(); pop('−♥', e.x, 1.4, e.z, '#ff5c6f'); if (e.w === me) { home2(); busy = .6; } if (lives <= 0 && isHost()) { over = true; hostBegin('maze', d.round, true); } }
         else if (e.k === 'out') { outN.add(e.w); chime(); if (e.w === me) { ctrl.on = false; showJoy(false); } if (outN.size >= walkersN && isHost()) { over = true; if (d.round >= 2) emit({ k: 'win', id: 'maze', g: d.gen }); else hostBegin('maze', d.round + 1); } }
       },
@@ -2285,8 +2285,8 @@ const DEFS = {
         if (net.fake && left > 0 && !fr && bots.some(b => Math.hypot(b.x - pair.x, b.z - pair.z) < 1.05)) ev('frz', { t: now });      // the stand-in partner minds the freeze button
         if (jumpReq) { jumpReq = false; if (left > 0 && !fr && (full || both)) ev('frz', { t: now }); }
         if (walks && !outN.has(me) && !over) {
-          keysM.forEach((k, i) => { if (!got.has(i) && !keyBusy.has(i) && Math.hypot(k.x - pair.x, k.z - pair.z) < .42) { keyBusy.add(i); ev('key', { i }); } });
-          if (got.size >= need && Math.hypot(ex - pair.x, ez - pair.z) < .42) { ev('out', { w: me }); if (over) return; }
+          keysM.forEach((k, i) => { if (!got.has(i) && now >= (keyAt[i] || 0) && Math.hypot(k.x - pair.x, k.z - pair.z) < .42) { keyAt[i] = now + 1500; ev('key', { i }); } });
+          if (now >= outAt && got.size >= need && Math.hypot(ex - pair.x, ez - pair.z) < .42) { outAt = now + 1500; ev('out', { w: me }); if (over) return; }
           if (busy <= 0 && !fr && bots.some(b => Math.hypot(b.x - pair.x, b.z - pair.z) < .46)) { busy = 1.5; ev('hit', { w: me, x: +pair.x.toFixed(2), z: +pair.z.toFixed(2) }); if (over) return; }
         }
         rec -= dt; const can = full || both; jb.style.opacity = can && left > 0 && !fr ? 1 : .4; const tx = can ? `${mf('جمّد', 'جمّدي')} ${left}` : '…'; if (lab.textContent !== tx) lab.textContent = tx; jb.hidden = !can;
@@ -2316,7 +2316,7 @@ const DEFS = {
         if (D.ax === 'y') for (const sx of [-1, 1]) box(.06, n, .06, rm, p.x0 + sx * (p.w / 2 + .1), p.y0 + D.len / 2 - .2, p.z0, g); else box(.1, .04, n, rm, p.x0, p.y0 - .38, p.z0 + D.len / 2, g); }
       if (p.bounce) { const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .06, 8, 24), basic('#ffffff')); r.rotation.x = Math.PI / 2; r.position.y = .05; p.m.add(r); }
     }
-    const label = () => { const t = myCp >= LAST ? `وصلت! بانتظار ${oname}…` : cpOf[other] < myCp ? mf(`وصلت العلم ✓ الجسر بيفتح لما توصل ${oname}`, `وصلتي العلم ✓ الجسر بيفتح لما يوصل ${oname}`) : SKY_HINTS[myCp]; if (t !== said) { said = t; objective(t); } };
+    const label = () => { const t = myCp >= LAST ? `${mf('وصلت', 'وصلتي')}! بانتظار ${oname}…` : cpOf[other] < myCp ? mf(`وصلت العلم ✓ الجسر بيفتح لما توصل ${oname}`, `وصلتي العلم ✓ الجسر بيفتح لما يوصل ${oname}`) : SKY_HINTS[myCp]; if (t !== said) { said = t; objective(t); } };
     const spawn = () => { const c = L.cps[myCp]; pair.x = c.x + (role === 'h' ? -.7 : .7); pair.z = c.z; pair.y = c.y + .05; pair.vy = 0; stand = null; lastY = c.y; grace = 1.5; };
     const die = () => { falls++; spawn(); flashFail(); };
     const MRG = () => DIFF < 1 ? .4 : DIFF > 1 ? .15 : .27;      // difficulty here is how forgiving a platform's edge is; it changes on the spot
