@@ -230,7 +230,7 @@
         const i = plats.indexOf(D), N = plats[i - 2], Pa = plats[i - 1], F = plats[i + 1], Pb = plats[i + 2], up = D.drv.ax === 'y';
         const crossed = q => q.z < F.z + F.d / 2 + .25 && (!up || (q.y || 0) > F.y - .6), onD = q => inb(D, q.x, q.z, .1) && Math.abs((q.y || 0) - D.y) < .6;
         const meX = crossed({ x: P.x, y: P.y, z: P.z }), otX = crossed(R); if (meX && otX) { if (cur === Pb) return void go(F.x, F.z, .2); continue; }
-        if (!(cur === N || cur === Pa || cur === D || cur === F || cur === Pb)) break;      // not there yet: the ordinary way gets me to the dock
+        if (!(cur === N || cur === Pa || cur === D || cur === F || cur === Pb)) { if (meX && !otX && cur.z < F.z - .6) tg = plats.filter(p => usable(p) && !sidePad(p) && p.z > cur.z + .6 && p.z <= F.z + .1).sort((a, b) => a.z - b.z)[0] || null; break; }      /* the other one fell back behind the lift: go back and hold the pad for them */      // not there yet: the ordinary way gets me to the dock
         const first = me === 'h', u = D.u || 0;
         if (cur === D) { if (u > .97) { tg = F; break; } if (u < .03 && mem.skyWaitD && Date.now() > mem.skyWaitD + 9000) { mem.skyWaitD = 0; tg = N; break; } if (!mem.skyWaitD) mem.skyWaitD = Date.now(); else if (u < .03 && Date.now() > mem.skyWaitD + 2500) tip('hold'); return void go(D.x, D.z, .15); }
         mem.skyWaitD = 0;
