@@ -8,6 +8,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070816">
 <title>مشوار بطوكيو</title>
+<meta name="apple-mobile-web-app-title" content="مشوار بطوكيو">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="description" content="لعبة لتنين: مشوار سوا بطوكيو، كل واحد من تلفونه.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="مشوار بطوكيو">
+<meta property="og:description" content="لعبة لتنين: مشوار سوا بطوكيو، كل واحد من تلفونه.">
+<meta property="og:image" content="https://justmmalek.github.io/tokyo-trip/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&family=Tilt+Neon&display=swap" rel="stylesheet">
@@ -45,11 +56,12 @@ window.CONFIG = {
     { about: 'h', q: "أول مشوار بده إياه {h} لما تلتقوا؟", o: ["عشا", "مشي بالليل", "سينما", "بحر"] },
     { about: 'g', q: "أحلى وقت للحكي عند {g}؟", o: ["الصبح", "العصر", "بالليل", "آخر الليل"] }
   ],
+  // بدون سؤال: بس «اختار اللي بيختاره التاني من هدول»
   general: [
-    { about: 'h', q: "المشروب المفضل", o: ["قهوة", "شاي", "ماتشا", "عصير"] },
-    { about: 'g', q: "الأكلة اللي ما بتتقاوم", o: ["بيتزا", "سوشي", "شاورما", "برغر"] },
-    { about: 'h', q: "أحلى عطلة", o: ["بحر", "جبل", "مدينة جديدة", "البيت"] },
-    { about: 'g', q: "أحلى فصل", o: ["صيف", "شتا", "ربيع", "خريف"] }
+    { about: 'h', o: ["قهوة", "شاي", "ماتشا", "عصير"] },
+    { about: 'g', o: ["بيتزا", "سوشي", "شاورما", "برغر"] },
+    { about: 'h', o: ["بحر", "جبل", "مدينة جديدة", "البيت"] },
+    { about: 'g', o: ["صيف", "شتا", "ربيع", "خريف"] }
   ],
   songStart: 84.5,   // من أي ثانية تبدأ الأغنية وقت هدية الوردة (قبل جملة «حلف القمر» بلحظة)
   rivalStart: 45,    // من أي ثانية تبدأ أغنية السيلاوي (قبل «النجوم» بشوي)
@@ -95,8 +107,9 @@ body.blur #stage{filter:blur(6px) brightness(.55) saturate(1.2)}
 #keeps svg{width:15px;height:15px}
 @keyframes blink{50%{opacity:.35}}
 @keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.06)}100%{transform:none;opacity:1}}
-#mute{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;width:40px;height:40px;border-radius:50%;background:rgba(14,15,34,.72);border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;z-index:6}
-#mute svg{width:18px;height:18px}
+#mute{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;width:50px;height:50px;border-radius:50%;background:rgba(14,15,34,.8);border:1.5px solid rgba(255,255,255,.3);display:grid;place-items:center;z-index:30;touch-action:manipulation}
+#mute svg{width:23px;height:23px}
+#mute::after,#adm::after{content:'';position:absolute;inset:-7px;border-radius:50%}
 #mute.off{opacity:.5}
 
 /* name tags */
@@ -169,7 +182,8 @@ body.blur #stage{filter:blur(6px) brightness(.55) saturate(1.2)}
 .lockc .lh{margin:.7em 0 .2em;font-weight:800;color:#ffd76a}
 .lockc .lr{font-size:.9rem;line-height:1.75}
 .lockc .wires,.lockc .syms,.lockc .strip{display:flex;gap:10px;justify-content:center;direction:ltr;margin:.8em 0;flex-wrap:wrap}
-.lockc .wire{width:44px;height:118px;border-radius:14px;border:2px solid rgba(255,255,255,.6);color:#1b1226;font-weight:800;font-size:1.1rem;display:grid;place-items:end center;padding-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.lockc .wires svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.lockc .wr{cursor:pointer}.lockc .wr.cut{pointer-events:none}.lockc .wr .cb{transition:stroke-dasharray .12s}
 .lockc .sym{width:62px;height:62px;border-radius:16px;font-size:1.9rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff}
 .lockc .sym:disabled{opacity:.25}
 .lockc .strip span{display:grid;place-items:center;width:38px}
@@ -205,8 +219,14 @@ body.pk #joy{left:24px;margin-left:0}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 3.2s infinite}
 .btn.ghost::after{display:none}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
-#adm{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 48px);left:14px;width:40px;height:40px;border-radius:50%;background:rgba(14,15,34,.72);border:1px solid rgba(255,255,255,.16);z-index:6;font-size:1.15rem;color:#fff}
-#admP{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 96px);left:14px;z-index:9;width:min(78vw,270px);padding:14px;border-radius:18px;background:rgba(14,15,34,.94);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#adm{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 64px);left:14px;width:50px;height:50px;border-radius:50%;background:rgba(14,15,34,.8);border:1.5px solid rgba(255,255,255,.3);z-index:30;font-size:1.5rem;color:#fff;touch-action:manipulation}
+#admP .vol{align-items:center;justify-content:center;gap:8px;direction:ltr}
+#admP .vol button{width:44px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:1.3rem;font-weight:800}
+#admP .vol span{display:flex;gap:4px;align-items:flex-end;height:26px}
+#admP .vol span i{width:9px;border-radius:3px;background:rgba(255,255,255,.2)}
+#admP .vol span i.on{background:#ff4f93}
+#admP label{font-size:.82rem;opacity:.85}#admP .row .btn{flex:1;min-width:0;padding:10px 6px;font-size:.88rem}
+#admP{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 122px);left:14px;z-index:31;width:min(78vw,270px);padding:14px;border-radius:18px;background:rgba(14,15,34,.94);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #admP[hidden],#adm[hidden]{display:none}
 #admP .row{display:flex;gap:6px}#admP .opt{min-width:0;padding:10px 4px;font-size:.9rem}#admP .opt.sel{background:rgba(255,79,147,.45);border-color:#ff4f93}
 #admP small{opacity:.7;font-size:.75rem}
@@ -264,8 +284,8 @@ body.pk #joy{left:24px;margin-left:0}
   #keeps{padding:4px 10px}#chal{font-size:.82rem;padding:4px 12px}
   #prog{width:min(34vw,300px);margin-top:0;align-self:center}
   #mute{top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
-  #adm{top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:max(12px,env(safe-area-inset-left))}
-  #admP{top:max(8px,env(safe-area-inset-top));left:calc(max(12px,env(safe-area-inset-left)) + 50px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:10px;gap:6px}
+  #adm{top:calc(max(8px,env(safe-area-inset-top)) + 60px);left:max(12px,env(safe-area-inset-left))}
+  #admP{top:max(8px,env(safe-area-inset-top));left:calc(max(12px,env(safe-area-inset-left)) + 62px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:10px;gap:6px}
   #cards{padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
   .card{width:min(64vw,470px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .card.low{margin-bottom:8px}
@@ -280,7 +300,7 @@ body.pk #joy{left:24px;margin-left:0}
   .howc{width:min(78vw,640px)}.howc ul{font-size:.96rem;line-height:1.5;margin:.25em 0 .6em}.howc li{margin:.12em 0}.howc .lore{font-size:1.12rem;line-height:1.4;margin:.15em 0 .3em}
   .tick{margin-top:44px;justify-self:end;margin-inline-end:calc(max(12px,env(safe-area-inset-left)) + 46px);width:min(29vw,226px);padding:6px 8px}.tick .ord{margin-top:5px}.tick .ord span{font-size:1rem;padding:4px 10px}
   .seqc.up{margin-top:44px;justify-self:end;margin-inline-end:calc(max(12px,env(safe-area-inset-left)) + 46px);width:min(37vw,292px);padding:7px 9px}.seqc .seq{gap:5px;margin-top:5px}.seqc .seq span{width:40px;padding:4px 0 3px}.seqc button{margin-top:6px;padding:6px 12px}
-  .lockc{width:min(84vw,680px);align-self:start;margin-top:36px;max-height:calc(100vh - 46px);max-height:calc(100dvh - 46px)}.lockc .wire{height:74px;width:40px}.lockc .sym{width:50px;height:50px;font-size:1.5rem}.lockc .lp{margin:.3em 0;line-height:1.5}.lockc .lr{line-height:1.55}
+  .lockc{width:min(84vw,680px);align-self:start;margin-top:36px;max-height:calc(100vh - 46px);max-height:calc(100dvh - 46px)}.lockc .wires svg{max-height:128px}.lockc .sym{width:50px;height:50px;font-size:1.5rem}.lockc .lp{margin:.3em 0;line-height:1.5}.lockc .lr{line-height:1.55}
   .final{width:min(78vw,620px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.final h2{font-size:1.25rem}
   .chip{width:70px;height:70px}
   #joy{width:124px;height:124px;bottom:max(14px,env(safe-area-inset-bottom));left:calc(max(18px,env(safe-area-inset-left)) + 8px)}
@@ -332,7 +352,7 @@ body.pk #joy{left:24px;margin-left:0}
 </div>
 <div id="fade"></div>
 <div id="rot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b></b><small>اللعبة بتنلعب والتلفون بالعرض</small></div>
-<div id="tip" hidden><b></b><ol><li></li><li></li></ol><small></small><button class="btn">تمام</button></div>
+<div id="tip" hidden><b></b><ol><li></li><li></li><li></li></ol><small></small><button class="btn">تمام</button></div>
 <div id="loader">عم نجهّز المشوار…</div>
 
 <script type="module">
@@ -406,10 +426,12 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.ta
   let seen = false; try { seen = !!localStorage.getItem('tokyo-trip-tip'); } catch (e) {}
   if (qs.has('tip') || (ios && phone() && !alone && !seen)) {
     const tip = $('#tip'), li = tip.querySelectorAll('li');
-    tip.querySelector('b').textContent = her ? 'قبل ما نبلّش: كبّري الشاشة' : 'قبل ما نبلّش: كبّر الشاشة';
-    li[0].innerHTML = (her ? 'اكبسي زر ' : 'اكبس زر ') + '<span>aA</span> (أو أيقونة الصفحة) بطرف شريط العنوان بسفاري';
-    li[1].innerHTML = (her ? 'اختاري ' : 'اختار ') + '«إخفاء شريط الأدوات» <span>Hide Toolbar</span>';
-    tip.querySelector('small').textContent = (her ? 'أو: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتحي اللعبة من أيقونتها' : 'أو: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح اللعبة من أيقونتها') + ': بتفتح شاشة كاملة بدون أي شريط.';
+    const SH = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>';
+    tip.querySelector('b').textContent = her ? 'قبل ما نبلّش: خلّي اللعبة شاشة كاملة' : 'قبل ما نبلّش: خلّي اللعبة شاشة كاملة';
+    li[0].innerHTML = (her ? 'اكبسي زر المشاركة ' : 'اكبس زر المشاركة ') + `<span>${SH}</span> بشريط سفاري`;
+    li[1].innerHTML = (her ? 'انزلي لتحت واختاري ' : 'انزل لتحت واختار ') + '<span>Add to Home Screen</span> (إضافة إلى الشاشة الرئيسية)';
+    li[2].innerHTML = (her ? 'افتحي اللعبة من أيقونتها ' : 'افتح اللعبة من أيقونتها ') + '«مشوار بطوكيو» عالشاشة الرئيسية';
+    tip.querySelector('small').textContent = 'هيك بتفتح شاشة كاملة بدون شريط سفاري. ' + (her ? 'والأيقونة بتضل تدخّلك على نفس المشوار كل مرة.' : 'وبعدها ابعت الرابط من اللعبة المفتوحة من الأيقونة.');
     tip.hidden = false; tip.querySelector('button').addEventListener('click', () => { tip.hidden = true; try { localStorage.setItem('tokyo-trip-tip', '1'); } catch (e) {} });
   }
 }
@@ -988,12 +1010,12 @@ function fwOrigin() { return new V3((Math.random() * 2 - 1) * (10 + 12 * Math.mi
 const snd = { ctx: null, out: null, muted: false, next: 0, step: 0 };
 const CH = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];
 let songOK = false; const song = C.song ? new Audio(C.song) : null;
-const MUSIC = .3, SONGV = .38, SFX = .8, mix = new Map(); let quiet = false, songT = 0, songWant = false;      // quiet = a game is on; songWant = the flower gift, the only place the main song plays
+const MUSIC = .3, SONGV = .38, SFX = .8, mix = new Map(); let quiet = false, songT = 0, songWant = false, VOL = 3; const vf = () => VOL / 3;      // VOL: 0..5 from the host's panel, 3 is the tuned level      // quiet = a game is on; songWant = the flower gift, the only place the main song plays
 if (song) { song.loop = true; song.volume = MUSIC; song.preload = 'auto'; }
 // scene themes: her favourite character's track, and the rival's song; the main song comes back after each
 const themes = {}; let themeNow = '';
 for (const [k, f] of [['girl', C.girlSong], ['rival', C.rivalSong]]) if (f) { const a = new Audio(f); a.loop = true; a.volume = MUSIC; a.preload = 'none'; themes[k] = a; }
-function level(a, v) { const g = mix.get(a); if (g) g.gain.setTargetAtTime(v, snd.ctx.currentTime, .22); else try { a.volume = v; } catch (e) {} }
+function level(a, v) { v *= vf(); const g = mix.get(a); if (g) g.gain.setTargetAtTime(v, snd.ctx.currentTime, .22); else try { a.volume = Math.min(1, v); } catch (e) {} }
 function songSync() {      // the main song plays at the flower gift only, from the line the song is named after, and never over a scene's own track
   if (!song || !songOK) return; const th = themes[themeNow], want = songWant && !(th && !th.paused); clearTimeout(songT);
   if (want) { song.muted = snd.muted; song.play().catch(() => {}); level(song, SONGV); } else { level(song, 0); songT = setTimeout(() => song.pause(), 1500); }
@@ -1003,17 +1025,17 @@ function theme(k = '') {
   themeNow = k; for (const n in themes) if (n !== k) themes[n].pause();
   const a = themes[k]; if (!a) return songSync();
   if (k === 'rival' && C.rivalStart && a.currentTime < C.rivalStart) try { a.currentTime = C.rivalStart; } catch (e) {}      // his song comes in a little before the line about the stars
-  a.muted = snd.muted; a.play().then(() => { if (themeNow !== k) a.pause(); songSync(); }).catch(() => songSync());
+  a.muted = snd.muted; level(a, MUSIC); a.play().then(() => { if (themeNow !== k) a.pause(); songSync(); }).catch(() => songSync());
 }
 function startSound() {
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   if (song && !songOK) { song.muted = true; song.play().then(() => { songOK = true; if (!songWant) song.pause(); song.muted = snd.muted; songSync(); }).catch(() => { song.muted = snd.muted; }); }      // unlocked silently on the first tap; it is heard at the flower
   for (const k in themes) { const a = themes[k]; if (k === themeNow) theme(k); else { a.muted = true; a.play().then(() => { if (themeNow !== k) { a.pause(); a.currentTime = 0; } a.muted = snd.muted; }).catch(() => {}); } }      // unlock on the first tap (phones)
   if (snd.ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  snd.ctx = new A(); snd.out = snd.ctx.createGain(); snd.out.gain.value = snd.muted ? 0 : SFX; snd.next = snd.ctx.currentTime + .3;
+  snd.ctx = new A(); snd.out = snd.ctx.createGain(); snd.out.gain.value = snd.muted ? 0 : SFX * vf(); snd.next = snd.ctx.currentTime + .3;
   { const cmp = snd.ctx.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.knee.value = 18; cmp.ratio.value = 5; cmp.attack.value = .004; cmp.release.value = .22; snd.out.connect(cmp); cmp.connect(snd.ctx.destination); }      // loud effects without crackle when several land together
   // the music goes through its own volume knob here, because a phone ignores the volume of an audio element
-  for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = MUSIC; s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
+  for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = MUSIC * vf(); s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
 }
 function pluck(f, when, vol = .07, dur = 1.6) {
   const { ctx, out } = snd, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
@@ -1072,7 +1094,7 @@ let armed = false, unlockN = 0; function armSound() { armed = true; }
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, unlock, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden || !snd.ctx) return; snd.ctx.resume().catch(() => {}); const th = themes[themeNow]; if (th && th.paused && !quiet) th.play().catch(() => {}); songSync(); });      // back from another app or a locked screen
 }
-$('#mute').addEventListener('click', () => { snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX, snd.ctx.currentTime, .05); });
+$('#mute').addEventListener('click', () => { snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05); });
 
 // ---------- state, input, camera
 const pair = { x: 0, z: Z_START, h: Math.PI, th: Math.PI, y: 0, vy: 0 };
@@ -1171,18 +1193,30 @@ async function resumeGate() {      // the host has the save and decides; both st
     pick = await Promise.race([clicked(go).then(() => sv), clicked(re).then(() => ({ s: 0 }))]); await unmount(c);
     if (!pick.s) saveGame(null);
   }
-  send({ t: 'adm', d: DIFF }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
+  send({ t: 'adm', d: DIFF, v: VOL }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
 }
 // ---- the host's panel (Malek only): difficulty for both players, and skipping a stage that turns out too hard
-let DIFF = 1.25; const LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6;
+let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') === 'g', LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6, DNAME = () => DIFF < 1 ? 'سهلة' : DIFF > 1 ? 'صعبة' : 'عادية';
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
-const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><button class="btn ghost" id="admSkip">تخطّي هالمرحلة</button><small>التعديل بيوصل للتنين فوراً</small></div>`); document.body.appendChild(admP);
+const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
 function setDiff(v, tell) {
-  DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
-  if (tell) { send({ t: 'adm', d: DIFF }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
+  const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
+  if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
+  if (DIFF !== old && net.on) splash('الصعوبة صارت', DNAME());
+  if (tell && DIFF !== old && chal && isHost() && !['sky', 'cars'].includes(chal.id)) hostBegin(chal.id, chal.d.round || 0);      // the round starts over with the new numbers, on both phones
+}
+// volume in steps, set from his panel for both phones (her own sound button still mutes hers)
+function setVol(v, tell) {
+  VOL = clamp(Math.round(v), 0, 5); admP.querySelectorAll('.vol i').forEach((e, i) => { e.classList.toggle('on', i < VOL); e.style.height = 8 + i * 4 + 'px'; });
+  if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05);
+  for (const k in themes) if (mix.has(themes[k])) level(themes[k], MUSIC); if (song && songOK) songSync();
+  if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-vol', VOL); } catch (e) {} sfx.tap(); }
 }
 $('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; });
 admP.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDiff(+b.dataset.d, true)));
+admP.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setVol(VOL + +b.dataset.v, true)));
+try { const sv = localStorage.getItem('tokyo-trip-vol'); setVol(sv == null ? 3 : +sv); } catch (e) { setVol(3); }
+$('#admRe').addEventListener('click', () => { if (!chal || !isHost()) return; admP.hidden = true; hostBegin(chal.id, 0); });      // the current game from its start, on both phones at once
 $('#admSkip').addEventListener('click', () => { if (!chal || !isHost()) return; admP.hidden = true; emit({ k: 'win', id: chal.id, g: chal.gen }); });
 try { setDiff(+localStorage.getItem('tokyo-trip-diff-v2') || 1.25); } catch (e) { setDiff(1.25); }      // hard by default; the host can ease it from the panel
 let sayN = 0;async function say(who, text, btn = 'كمّل') {      // a line of dialogue; either of the two can tap to go on
@@ -1276,12 +1310,15 @@ function onData(d) {
   else if (d.t === 'g') { gateGot.set(d.id, d.v); const r = gateWait.get(d.id); if (r) { gateWait.delete(d.id); r(d.v); } }
   else if (d.t === 'r') { reach.theirs.add(d.n); reachCheck(d.n); }
   else if (d.t === 'hi') { if (net.onHi) net.onHi(); }
-  else if (d.t === 'adm') { if (!isHost()) setDiff(+d.d); }
+  else if (d.t === 'adm') { if (!isHost()) { setDiff(+d.d); if (d.v != null) setVol(+d.v); } }
   else if (d.t === 'k') kissFx();
-  else if (d.t === 'hello') { net.off = d.now - Date.now(); if (net.onHello) net.onHello(); }
+  else if (d.t === 'hello') { if (!net.sync) { net.off = d.now - Date.now(); syncClock(); } if (net.onHello) net.onHello(); }
+  else if (d.t === 'tq') { if (isHost()) send({ t: 'ta', c: d.c, s: Date.now() }); }
+  else if (d.t === 'ta') { const now = Date.now(), rt = now - d.c; net.rt += 3; if (rt <= net.rt) { net.rt = rt; net.off = d.s + rt / 2 - now; } }      // the quickest round trip gives the truest clock
   else if (d.t === 'ev' && isHost()) emit(d.e);
   else if (d.t === 'ap' && !isHost()) applyEv(d.e);
 }
+function syncClock() { net.sync = true; net.rt = Infinity; let n = 0; const ask = () => { if (!net.tx) return; send({ t: 'tq', c: Date.now() }); n++; setTimeout(ask, n < 10 ? 150 : 8000); }; ask(); }      // her phone sets its clock to his, so both screens show the same moment
 let chal = null, chalDone = null, chalWon = false, genN = 0;
 function pill(t) { const p = $('#chal'); p.hidden = !t; if (p.textContent !== t) p.textContent = t; const m = /(\d+(?:\.\d+)?) ث/.exec(t); p.classList.toggle('hot', !!m && +m[1] <= 10); }      // the clock turns red for the last ten seconds
 // a short word that floats up from a spot in the world: +1, a tick, lost seconds
@@ -1314,14 +1351,14 @@ function winChal() {
 // what each game asks of the two of them: shown on a card before it starts, and it starts once both have tapped ready
 const HOW = id => ({
   thread: ['الخيط الأحمر', '~بيقولوا إنه في خيط أحمر بيربط كل تنين مكتوبين لبعض.', 'وقفوا واحد من كل جهة من الفانوس وثبّتوا لحد ما يضوّي ويطير.', 'الخط الأحمر عالأرض طريق المقص، والخيط بيصفرّ لما يقرّب.', `ابعدوا الخيط عن المقصّات: بيتحمّل ${DIFF > 1 ? 'قصّتين' : (DIFF < 1 ? 4 : 3) + ' قصّات'} بس.`],
-  claw: ['ماكينة الألعاب', `${A.from}: الخط الأزرق، يمين وشمال.`, `${A.to}: الخط الزهري، قدّام وورا.`, 'ثبّتوا التقاطع عالدبدوب لحد ما ينمسك.', 'الكرة الشوكية بتاكل 6 ثواني: لا تثبتوا عليها.'],
+  claw: ['ماكينة الألعاب', `${A.from}: الخط الأزرق، يمين وشمال. ${A.to}: الخط الزهري، قدّام وورا.`, 'واحد منكم بس شايف أي دبدوب مطلوب: احكوا لبعض.', 'وقّفوا الملقط فوقه واكبسوا «نزّل» تنيناتكم بنفس اللحظة.', `معكم ${DIFF < 1 ? 13 : DIFF > 1 ? 8 : 10} محاولات لـ5 دباديب. لما تخضرّ الدائرة اكبسوا فوراً.`, 'الكرة الشوكية بتاكل محاولتين.'],
   simon: ['ترتيب الألوان', `${A.to}: احفظي الترتيب واحكيه.`, `${A.from}: وقف عاللون واكبس «دوس».`, 'من الجولة التانية البلاطات بتتبدّل وبتطفي: احفظ أماكنها.'],
   stars: ['سباق النجوم', `~${C.rival} بيقول إنه هو اللي بيجيب النجوم.`, 'احملوا النجمة سوا لسلّتكم الزهرية.', 'حاصروه من الجهتين لتوقع نجمته.', 'إذا ما لقى نجمة بيجي يخبط نجمتكم: اهربوا منه.', `5 نجوم قبل ما يجمع ${LIM()}.`],
   cars: ['قطع الشارع', 'نطّوا حارة حارة لقدّام، 4 شوارع.', 'الرصيف الأخضر نقطة حفظ: اللي بيوصله أول بيسحب التاني.', 'صدمة وحدة بترجّعكم تنيناتكم لآخر رصيف.'],
   ramen: ['كشك الرامن', '~بيقولوا مفتاح البرج مع صاحب الكشك.', `${A.from}: الطلب معك. احكيه لـ${A.to} بالترتيب.`, `${A.to}: جيبي كل مكوّن من صندوقه عالطاولة.`, `${A.from}: خده وحطّه بالزبدية بنفس الترتيب.`, 'مكوّن غلط أو زبون زهق = قلب.'],
   guard: ['درون الحراسة', '~بيقولوا المصعد ما بيتحرّك وهالدرون واقف قدّامه.', 'كل واحد بيحرس خطّه: ردّوا الكرة لبعض.', 'كل ما تمرق الكرة بالدرون بتضربه. بدكم 9 ضربات، والكرة بتسرع.', 'إذا فاتت الكرة من خطّك بيروح قلب.'],
   tilt: ['كرة المصعد', '~بيقولوا المصعد بيشتغل لما كرته تقعد بمقابسها.', 'الأرض بتميل لجهة وقفتكم: وقفوا بنفس الجهة.', 'ثبّتوا الكرة بالحلقة الدهبية، 5 مرات.', 'الحفر والحافة = قلب.'],
-  sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا من منصّة لمنصّة لحد العلم الأصفر.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
+  sky: ['طريق السطح', '~بيقولوا المصعد بيوقف بنص البرج، والباقي منصّات بالهوا.', 'نطّوا لحد العلم الأصفر. واحد يوقف عالدائرة: جسر التاني بيضوي وبيفتح.', 'الجسر بعد كل علم بيفتح لما توصلوا تنيناتكم.', 'البرتقالية بتتحرك بس والتاني واقف عالدائرة البرتقالية.', 'الوقعة بترجّعك لآخر علم بس، بدون خسارة.'],
   lock: ['قفل القفص', 'واحد بيوصف القفل، والتاني بيقرأ الكتيّب وبيحكي الحل.', 'كل قفل بتتبادلوا الأدوار: مرة بتحكي ومرة بتقطع.', 'حلّوا 4 أقفال ورا بعض.', 'غلطة وحدة بترجّعكم لأول قفل.']
 })[id];
 async function howTo(id) {
@@ -1337,15 +1374,15 @@ function makeData(id, round) {
   if (id === 'guard') return { t0: hostNow() };
   if (id === 'sky') { const cp0 = resumeCp; resumeCp = 0; return { seed: 1 + (Math.random() * 1e6 | 0), cp0, t0: hostNow() }; }
   if (id === 'tilt') { const far = (p, a, m) => a.every(q => Math.hypot(q.x - p.x, q.z - p.z) > m), rp = r => ({ x: +(Math.random() * 2 * r - r).toFixed(2), z: +(Math.random() * 2 * r - r).toFixed(2) }), tg = [], pits = []; let k = 0; while (tg.length < 5 && k++ < 2000) { const p = rp(2.8); if (Math.hypot(p.x, p.z) > 1.6 && far(p, tg, 1.9)) tg.push(p); } k = 0; while (pits.length < (DIFF > 1 ? 6 : DIFF < 1 ? 4 : 5) && k++ < 4000) { const p = rp(2.9); if (Math.hypot(p.x, p.z) > 1.3 && far(p, tg, 1.2) && far(p, pits, 1.35)) pits.push(p); } return { t0: hostNow(), tg, pits }; }
-  if (id === 'simon') { const n = 6 + round, seq = [], perm = [0, 1, 2, 3]; for (let i = 0; i < n; i++) { let c; do c = Math.random() * 4 | 0; while (c === seq[i - 1]); seq.push(c); } if (round) for (let i = 3; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [perm[i], perm[j]] = [perm[j], perm[i]]; } return { seq, round, step: 'h', perm }; }
+  if (id === 'simon') { const lv = DIFF < 1 ? 0 : DIFF > 1 ? 2 : 1, n = 4 + lv + round, seq = [], perm = [0, 1, 2, 3], look = Math.round((2500 + n * 500) * [1.7, 1.3, 1][lv]), hide = round ? [14, 9, 6][lv] : 0;      /* difficulty: how long the order is, how long it shows, and how soon the tiles go dark */ for (let i = 0; i < n; i++) { let c; do c = Math.random() * 4 | 0; while (c === seq[i - 1]); seq.push(c); } if (round) for (let i = 3; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [perm[i], perm[j]] = [perm[j], perm[i]]; } return { seq, round, step: 'h', perm, look, hide }; }
   if (id === 'cars') return { t0: hostNow(), lanes: [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15].map((r, i) => { const k = 1 + (i / 3 | 0) * .1, gap = +(9.9 + Math.random() * 3.9).toFixed(2); return { r, v: +((i % 2 ? -1 : 1) * (5.2 + Math.random() * 2.5) * k).toFixed(2), gap, off: +(Math.random() * gap).toFixed(2) }; }) };      // twelve lanes in four streets, each street a little faster
-  if (id === 'claw') { const pr = []; for (let i = 0; i < 7; i++) pr.push({ x: +(Math.random() * 3 - 1.5).toFixed(2), z: +(-23.2 - Math.random() * 4.4).toFixed(2), r: +(.48 + Math.random() * .34).toFixed(2), s: +((Math.random() < .5 ? -1 : 1) * (.84 + Math.random() * .34)).toFixed(2), p: +(Math.random() * 6.28).toFixed(2) }); for (let i = 0; i < 2; i++) pr.push({ bad: 1, x: +(Math.random() * 2 - 1).toFixed(2), z: +(-24.2 - Math.random() * 2.4).toFixed(2), r: +(1 + Math.random() * .5).toFixed(2), s: +((i % 2 ? -1 : 1) * (.6 + Math.random() * .35)).toFixed(2), p: +(Math.random() * 6.28).toFixed(2) }); return { t0: hostNow(), T: Math.round(62 / DIFF), pr }; }
+  if (id === 'claw') { const pr = []; for (let i = 0; i < 7; i++) pr.push({ x: +(Math.random() * 3 - 1.5).toFixed(2), z: +(-23.2 - Math.random() * 4.4).toFixed(2), r: +(.48 + Math.random() * .34).toFixed(2), s: +((Math.random() < .5 ? -1 : 1) * (.84 + Math.random() * .34)).toFixed(2), p: +(Math.random() * 6.28).toFixed(2) }); for (let i = 0; i < 2; i++) pr.push({ bad: 1, x: +(Math.random() * 2 - 1).toFixed(2), z: +(-24.2 - Math.random() * 2.4).toFixed(2), r: +(1 + Math.random() * .5).toFixed(2), s: +((i % 2 ? -1 : 1) * (.6 + Math.random() * .35)).toFixed(2), p: +(Math.random() * 6.28).toFixed(2) }); const want = [0, 1, 2, 3, 4, 5, 6]; for (let i = 6; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [want[i], want[j]] = [want[j], want[i]]; } return { t0: hostNow(), coins: DIFF < 1 ? 13 : DIFF > 1 ? 8 : 10, want: want.slice(0, 5), pr }; }      /* five wanted plushes in a random order, and a handful of tries */
   if (id === 'lock') {
-    const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, base = { round, act: ['g', 'h', 'g', 'h'][round], T: Math.round(60 / DIFF) };      /* they swap every lock: one talks, the other acts */
+    const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, base = { round, act: ['g', 'h', 'g', 'h'][round], T: Math.round((round < 2 ? 38 : 45) / DIFF), t0: hostNow() };      /* they swap every lock: one talks, the other acts */
     if (round < 2) return { ...base, w: Array.from({ length: round ? 5 : 4 }, () => Math.random() * 5 | 0) };
-    const strip = sh([0, 1, 2, 3, 4, 5, 6, 7]); return { ...base, strip, show: sh(strip.slice()).slice(0, round === 2 ? 5 : 6) };
+    const strip = sh([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); return { ...base, strip, show: sh(strip.slice()).slice(0, round === 2 ? 6 : 7) };      /* twelve look-alike symbols (full and hollow), six then seven of them on the lock */
   }
-  if (id === 'ramen') { const orders = [3, 4, 4, 5, 5].map(k => { const a = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }); return { orders, t0: hostNow() }; }
+  if (id === 'ramen') { const orders = [3, 3, 4, 4, 5, 5, 5, 5].map(k => { const a = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }); return { orders, t0: hostNow() }; }
 }
 // the sky-parkour course. add(dx, dz, dy, w, d, opts): next platform relative to the last one (dz = forward distance between centres)
 const SKY_NAMES = ['التسخين', 'إيد بإيد', 'المعدّية', 'عيوني عيونك', 'المصعد', 'آخر نطّات'];
@@ -1573,7 +1610,7 @@ const DEFS = {
   // 2) one sees the colour order, the other steps on the tiles: they have to talk
   simon(d) {
     const COL = ['#ff4f6e', '#5fe6ff', '#ffe45c', '#8dff8a'], NM = ['أحمر', 'أزرق', 'أصفر', 'أخضر'], TX = [-2.1, -.7, .7, 2.1], g = new THREE.Group(); scene.add(g);
-    const perm = d.perm || [0, 1, 2, 3], hideAt = d.round ? 6 : 0;      // from the second round the tiles are shuffled, and they go dark after a few seconds: he has to remember where each colour is
+    const perm = d.perm || [0, 1, 2, 3], hideAt = d.hide != null ? d.hide : d.round ? 6 : 0;      // from the second round the tiles are shuffled, and they go dark after a few seconds: he has to remember where each colour is
     const tiles = perm.map((ci, i) => { const c = COL[ci], m = box(1.25, .08, 1.9, basic(c, { transparent: true, opacity: .45 }), TX[i], .05, -36.9, g); m.gl = glow(c, 2.2, 0, .5, 0, .35, m); return m; });
     const mineStep = d.step === ME(), stepper = mineStep || net.fake, other = isHost() ? A.to : A.from;
     const tileOf = q => q.z < -35.9 ? TX.findIndex(x => Math.abs(q.x - x) < .66) : -1;
@@ -1589,7 +1626,7 @@ const DEFS = {
       };
       d.seq.forEach((s, i) => { const e = document.createElement('span'), b = document.createElement('b'); e.style.background = COL[s]; b.textContent = i + 1; e.append(b, NM[s]); row.appendChild(e); });
       const lbl = () => { bt.textContent = looks > 0 ? 'شوفي كمان مرة' : 'خلصوا الشوفتين · ترتيب جديد'; }, show = ms => { row.classList.remove('hid'); endAt = Date.now() + ms; total = ms; tick(); };
-      bt.addEventListener('click', () => { if (looks > 0) { looks--; lbl(); show(3500); } else ev('again'); }); lbl(); show(2500 + d.seq.length * 500); tm = setInterval(tick, 150);      // the order shows, then hides: two looks in all (this one and one more), after that the button asks for a fresh order
+      bt.addEventListener('click', () => { if (looks > 0) { looks--; lbl(); show(Math.round((d.look || 5500) * .62)); } else ev('again'); }); lbl(); show(d.look || 2500 + d.seq.length * 500); tm = setInterval(tick, 150);      // the order shows, then hides: two looks in all (this one and one more), after that the button asks for a fresh order
       mount(c); card = { set(n) { [...row.children].forEach((e, i) => e.classList.toggle('done', i < n)); }, close() { clearInterval(tm); unmount(c); } };
     }
     pill(RT + `0/${d.seq.length}`); if (d.fail) splash('غلط!', 'ترتيب جديد'); else if (d.round) splash(`جولة ${d.round + 1} من 3`, 'البلاطات بتطفي: احفظوا أماكنها');
@@ -1770,56 +1807,90 @@ const DEFS = {
       cleanup() { camTop = 0; scene.remove(g); tk.remove(); jb.innerHTML = jbOld; jb.style.opacity = ''; jb.hidden = true; }
     };
   },
-  // the crane machine: he owns the left-right rail, she owns the forward-back rail; park the crossing on a plush and hold it there
+  // the claw machine: he stands in front and owns left-right (the trolley), she stands at the side and owns forward-back (the bridge). Only one of them is shown which plush is wanted (it alternates), so they talk; the claw drops only when both press «نزّل» at the same moment, and every drop costs one of a few tries
   claw(d) {
-    const g = new THREE.Group(); scene.add(g); const left = new Set([...d.pr.keys()].filter(i => !d.pr[i].bad)), bads = [...d.pr.keys()].filter(i => d.pr[i].bad), PC = ['#ff8fb8', '#8fd3ff', '#ffe08a', '#b9a2ff', '#9ff0b0', '#ffb38a', '#ffffff'];
+    const g = new THREE.Group(); scene.add(g); const NEED = d.want.length, left = new Set([...d.pr.keys()].filter(i => !d.pr[i].bad)), bads = [...d.pr.keys()].filter(i => d.pr[i].bad), PC = ['#ff8fb8', '#8fd3ff', '#ffe08a', '#b9a2ff', '#9ff0b0', '#ffb38a', '#ffffff'], PN = ['الزهري', 'الأزرق', 'الأصفر', 'البنفسجي', 'الأخضر', 'البرتقالي', 'الأبيض'];
+    const X1 = 2.6, Z0 = -28.4, Z1 = -22.2, ZC = (Z0 + Z1) / 2, ZF = -21.3, XS = 3.4, TOP = 3.3;      // the floor of the machine, where he stands (in front) and where she stands (at the side)
     const toys = d.pr.map((p, i) => {
       const t = new THREE.Group(), m = toon(PC[i % PC.length]), sph = (r, x, y, z, mat = m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); o.position.set(x, y, z); t.add(o); return o; };
-      if (p.bad) { const sm = basic('#3b1d5e'); sph(.3, 0, .42, 0, sm); for (let k = 0; k < 10; k++) { const a = k * 2.4, e = (k % 5 - 2) * .5, cn = new THREE.Mesh(new THREE.ConeGeometry(.07, .3, 5), basic('#ff3b6b')); cn.position.set(Math.cos(a) * Math.cos(e) * .36, .42 + Math.sin(e) * .36, Math.sin(a) * Math.cos(e) * .36); cn.lookAt(cn.position.x * 3, .42 + (cn.position.y - .42) * 3, cn.position.z * 3); cn.rotateX(Math.PI / 2); t.add(cn); } glow('#ff3b6b', 1.5, 0, .42, 0, .5, t); g.add(t); return t; }      // a spiky ball: not a plush, holding the claw on it costs time
+      if (p.bad) { const sm = basic('#3b1d5e'); sph(.3, 0, .42, 0, sm); for (let k = 0; k < 10; k++) { const a = k * 2.4, e = (k % 5 - 2) * .5, cn = new THREE.Mesh(new THREE.ConeGeometry(.07, .3, 5), basic('#ff3b6b')); cn.position.set(Math.cos(a) * Math.cos(e) * .36, .42 + Math.sin(e) * .36, Math.sin(a) * Math.cos(e) * .36); cn.lookAt(cn.position.x * 3, .42 + (cn.position.y - .42) * 3, cn.position.z * 3); cn.rotateX(Math.PI / 2); t.add(cn); } glow('#ff3b6b', 1.5, 0, .42, 0, .5, t); g.add(t); return t; }      // a spiky ball: not a plush, grabbing it wastes two tries
       sph(.3, 0, .34, 0).castShadow = true; sph(.22, 0, .78, 0); for (const s of [-1, 1]) { sph(.09, s * .17, .98, 0); sph(.03, s * .08, .82, .2, basic('#2a2233')); }
       g.add(t); return t;
     });
-    box(5.8, .02, 10.6, basic('#1a1440', { transparent: true, opacity: .45 }), 0, .05, -25.3, g);
-    const railX = box(.07, .03, 10.4, basic('#5fe6ff', { transparent: true, opacity: .85 }), 0, .09, -25.3, g), railZ = box(5.6, .03, .07, basic('#ff4f93', { transparent: true, opacity: .85 }), 0, .09, -25.3, g);
+    box(X1 * 2 + .4, .02, Z1 - Z0 + .4, basic('#1a1440', { transparent: true, opacity: .55 }), 0, .05, ZC, g);
+    const fr = basic('#cfd6ff', { transparent: true, opacity: .5 }); for (const sx of [-1, 1]) { for (const z of [Z0 - .2, Z1 + .2]) box(.09, TOP, .09, fr, sx * (X1 + .2), TOP / 2, z, g); box(.07, .07, Z1 - Z0 + .4, fr, sx * (X1 + .2), TOP, ZC, g); }      // the cabinet: four posts and the two rails the bridge rides on
+    box(X1 * 2, .02, .5, basic('#5fe6ff', { transparent: true, opacity: .28 }), 0, .06, ZF, g); box(.5, .02, Z1 - Z0, basic('#ff4f93', { transparent: true, opacity: .28 }), XS, .06, ZC, g);      // his strip and her strip
+    const railX = box(.06, .03, Z1 - Z0, basic('#5fe6ff', { transparent: true, opacity: .8 }), 0, .09, ZC, g), railZ = box(X1 * 2, .03, .06, basic('#ff4f93', { transparent: true, opacity: .8 }), 0, .09, ZC, g);
+    const bridge = box(X1 * 2 + .4, .08, .14, basic('#ff4f93'), 0, TOP, ZC, g), trolley = box(.34, .16, .34, basic('#5fe6ff'), 0, TOP, ZC, g);      // she moves the bridge, he moves the trolley on it
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.5, .05, 8, 28), basic('#ffffff')); ring.rotation.x = Math.PI / 2; ring.position.y = .12; g.add(ring);
     const crane = new THREE.Group(); g.add(crane); cyl(.03, .03, 3, basic('#cfd6ff'), 0, 3.7, 0, crane, 6); glow('#ffffff', 1.4, 0, 2.2, 0, .6, crane);
     for (let k = 0; k < 3; k++) { const f = box(.05, .5, .05, basic('#cfd6ff'), Math.cos(k * 2.094) * .2, 1.95, Math.sin(k * 2.094) * .2, crane); f.rotation.z = Math.cos(k * 2.094) * .5; f.rotation.x = -Math.sin(k * 2.094) * .5; }
-    let t = d.T, over = false, hold = 0, on = -1, fz = -25.3, bT = 0, bAim = -1, bErr = 0, kS = 1, base = 0, tAt = 0, zap = 0, zapCd = 0;
-    roam(-30.2, -20.4, `ماكينة الألعاب: ${A.from} بيحرّك الخط الأزرق يمين وشمال، و${A.to} بتحرّك الخط الزهري لقدّام وورا. وقفوا التقاطع عالدبدوب لحد ما ينمسك، وابعدوا عن الكرة الشوكية`);
-    const at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
+    const mark = new THREE.Mesh(new THREE.TorusGeometry(.44, .06, 8, 24), basic('#ffd76a')); mark.rotation.x = Math.PI / 2; g.add(mark); const arrow = new THREE.Mesh(new THREE.ConeGeometry(.17, .36, 10), basic('#ffd76a')); arrow.rotation.x = Math.PI; g.add(arrow);      // the wanted plush: only the one whose turn it is to see it gets these
+    let coins = d.coins, n = 0, over = false, phase = 'aim', land = 0, dX = 0, dZ = 0, judged = false, rise = 0, held = -1, fz = ZC, fx2 = 0, bT = 0, bErr = 0, kS = 1, base = 0, tAt = 0, frzT = 0;
+    const rdy = { h: 0, g: 0 }, WIN = 900 / DIFF, DROP = 420, RISE = .5, SPD = .7, GRAB = .5, swap = net.fake && TRYG, jb = $('#jump'), jbOld = jb.innerHTML, other = isHost() ? A.to : A.from, me = ME(), oth = me === 'h' ? 'g' : 'h', mine = swap ? 'g' : me;      /* ?as=g with the stand-in: he plays her side and the stand-in plays his */
+    const tn = ms => (ms - d.t0) / 1000 * DIFF * SPD, Tof = ms => base + (tn(ms) - tAt) * kS, at = (p, T) => [p.x + Math.cos(T * p.s + p.p) * p.r, p.z + Math.sin(T * p.s + p.p) * p.r];
+    const iSee = () => net.fake || (n % 2 ? 'h' : 'g') === me;
+    const tell = () => { const w = d.want[n]; if (w == null) return; objective(iSee() ? mf(`المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنت بس شايفه). احكي لـ${other}، ولما تخضرّ الدائرة اكبسوا «نزّل» سوا`, `المطلوب: الدبدوب ${PN[w]} (فوقه سهم، وإنتِ بس شايفته). احكي لـ${other}، ولما تخضرّ الدائرة اكبسوا «نزّل» سوا`) : mf(`اسأل ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`, `اسألي ${other} أي دبدوب المطلوب. خلّوا الدائرة فوقه، ولما تخضرّ اكبسوا «نزّل» سوا`)); };
+    roam(Z0, ZF, ''); ctrl.xMax = XS; tell(); camTop = [ZC - .1, ZC - .1, 11.2]; jb.innerHTML = '<span>نزّل</span>'; jb.hidden = false; jumpReq = false;
+    if (mine === 'h') { pair.x = 0; pair.z = ZF; } else { pair.x = XS; pair.z = ZC; }
+    if (d.fail) splash('خلصت المحاولات', 'من أول وجديد');
     return {
-      peek: () => ({ t, left: [...left], toys: toys.map(o => ({ x: o.position.x, z: o.position.z })), cx: ring.position.x, cz: ring.position.z, on, hold }),
+      peek: () => ({ coins, n, NEED, want: d.want[n], sees: iSee(), left: [...left], toys: toys.map(o => ({ x: o.position.x, z: o.position.z })), cx: ring.position.x, cz: ring.position.z, phase, rdy: { ...rdy } }),
       ghost: true,
-      apply(e) { if (e.k === 'zap') { t -= 6; zapCd = 2; flashFail(); pop('-6 ث', ring.position.x, 1.8, ring.position.z, '#ff3b6b'); return; } if (e.k === 'grab' && left.has(e.i)) { const Tn = (hostNow() - d.t0) / 1000 * DIFF; base += (Tn - tAt) * kS; tAt = Tn; kS += .06; left.delete(e.i); /* every plush caught makes the rest a little quicker */ pop('+1', toys[e.i].position.x, 1.7, toys[e.i].position.z, '#ffd76a'); toys[e.i].visible = false; hold = 0; hearts(4); if (snd.ctx && !snd.muted) pluck(700 + (7 - left.size) * 70, snd.ctx.currentTime, .09, .6); if (isHost() && !left.size) emit({ k: 'win', id: 'claw', g: d.gen }); } },
-      update(dt) {
-        const T = base + ((hostNow() - d.t0) / 1000 * DIFF - tAt) * kS, cx = clamp(isHost() ? pair.x : rem.x, -2.7, 2.7); let aim = -1, ad = 9;
-        t -= dt; pill(`${Math.max(0, t).toFixed(0)} ث  ·  باقي ${left.size}`);
-        for (const i of left) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, Math.abs(Math.sin(T * 2 + i)) * .06, z); toys[i].rotation.y = T + i; if (Math.abs(x - cx) < ad) { ad = Math.abs(x - cx); aim = i; } }
-        if (net.fake) { bT -= dt; if (bT <= 0) { bT = .4 + Math.random() * .4; bAim = aim; bErr = (Math.random() - .5) * .28; } if (bAim >= 0 && left.has(bAim)) { const tz = toys[bAim].position.z + bErr; fz += clamp(tz - fz, -dt * 2.2, dt * 2.2); } rem.tx = 2.4; rem.tz = fz; rem.m = 1; rem.th = Math.PI; }      // the stand-in partner works her rail towards the plush he lines up with
-        const cz = clamp(net.fake ? fz : isHost() ? rem.z : pair.z, -30.2, -20.4);
-        railX.position.x = cx; railZ.position.z = cz; ring.position.x = cx; ring.position.z = cz; crane.position.x = cx; crane.position.z = cz;
-        let onBad = false; for (const i of bads) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, 0, z); toys[i].rotation.y = -T * 1.5; if (Math.hypot(x - cx, z - cz) < .45) onBad = true; }
-        zapCd -= dt; zap = onBad && zapCd <= 0 ? zap + dt : 0; if (isHost() && zap > .55 && !over) { zap = 0; zapCd = 2; ev('zap'); }
-        let best = -1, bd = .4;
-        for (const i of left) { const dd = Math.hypot(toys[i].position.x - cx, toys[i].position.z - cz); if (dd < bd) { bd = dd; best = i; } }
-        if (best >= 0 && best !== on) { on = best; hold = 0; } else if (best >= 0) hold += dt; else if (on >= 0) { hold -= dt * 1.5; if (hold <= 0 || !left.has(on)) { hold = 0; on = -1; } }      // slipping off the plush for a moment eats into the grip instead of dropping it at once
-        const k = on >= 0 ? clamp(hold / 1.3, 0, 1) : 0; ring.scale.setScalar(1 - k * .45); ring.material.color.set(onBad ? '#ff3b6b' : best >= 0 ? '#8dff8a' : '#ffffff'); crane.position.y = -k * 1.1;
-        if (isHost() && best >= 0 && hold >= 1.3 && !over) { hold = 0; ev('grab', { i: best }); }
-        if (isHost() && t <= 0 && !over && left.size && chal && chal.gen === d.gen) { over = true; hostBegin('claw', 0, true); }
+      apply(e) {
+        if (e.k === 'rdy') {
+          if (phase !== 'aim') return; rdy[e.w] = e.t; if (snd.ctx && !snd.muted) pluck(e.w === 'h' ? 520 : 660, snd.ctx.currentTime, .08, .3);
+          if (isHost() && rdy.h && rdy.g && Math.abs(rdy.h - rdy.g) < WIN && !over) ev('drop', { x: +ring.position.x.toFixed(2), z: +ring.position.z.toFixed(2), t: hostNow() });      // both pressed together: everything freezes and it drops on whatever is under it right now
+          return;
+        }
+        if (e.k === 'drop') { phase = 'drop'; frzT = Tof(e.t); dX = e.x; dZ = e.z; land = e.t + DROP; judged = false; rdy.h = rdy.g = 0; sfx.whoosh(); return; }
+        if (e.k !== 'res') return;
+        coins--; phase = 'aim'; rise = RISE; base = frzT; tAt = tn(e.t); /* the plushes start moving again from where they stopped */ const i = e.i, p = i >= 0 ? toys[i].position : null;
+        if (i >= 0 && d.pr[i].bad) { coins--; flashFail(); pop('شوكة! راحت محاولتين', dX, 1.8, dZ, '#ff3b6b'); }
+        else if (i >= 0 && i === d.want[n]) { kS += .09; /* every plush caught makes the rest a little quicker */ left.delete(i); held = i; n++; pop('+1', p.x, 1.7, p.z, '#ffd76a'); hearts(5); if (snd.ctx && !snd.muted) pluck(700 + n * 80, snd.ctx.currentTime, .09, .6); tell(); }
+        else if (i >= 0) { pop('مش هاد المطلوب', p.x, 1.7, p.z, '#ffb38a'); sfx.fail(); }
+        else { pop('فاضي', dX, 1.6, dZ, '#cfd6ff'); sfx.land(); }
+        coins = Math.max(0, coins);
+        if (isHost() && !over) { if (n >= NEED) { over = true; emit({ k: 'win', id: 'claw', g: d.gen }); } else if (coins <= 0) { over = true; setTimeout(() => { if (chal && chal.gen === d.gen) hostBegin('claw', 0, true); }, 900); } }
       },
-      cleanup() { scene.remove(g); }
+      update(dt) {
+        const now = hostNow(), T = phase === 'drop' ? frzT : Tof(now), w = d.want[n];
+        if (mine === 'h') pair.z = ZF; else pair.x = XS;      // each of them walks one line only, outside the glass
+        const pz = clamp(pair.z, Z0, Z1);
+        for (const i of left) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, Math.abs(Math.sin(T * 2 + i)) * .06, z); toys[i].rotation.y = T + i; }
+        for (const i of bads) { const [x, z] = at(d.pr[i], T); toys[i].position.set(x, 0, z); toys[i].rotation.y = -T * 1.5; }
+        const tg = w != null ? toys[w].position : null; let botOk = false;
+        if (net.fake && tg) {      // the stand-in partner works the other line towards the wanted plush, and is "ready" whenever it is lined up
+          bT -= dt; if (bT <= 0) { bT = .5 + Math.random() * .5; bErr = (Math.random() - .5) * .3; }
+          if (swap) { fx2 += clamp(tg.x + bErr - fx2, -dt * 2.2, dt * 2.2); botOk = Math.abs(fx2 - tg.x) < .4; rem.tx = fx2; rem.tz = ZF; } else { fz += clamp(tg.z + bErr - fz, -dt * 2.2, dt * 2.2); botOk = Math.abs(fz - tg.z) < .4; rem.tx = XS; rem.tz = fz; }
+          rem.m = 1; rem.th = swap ? Math.PI : Math.PI / 2;
+        }
+        let cx = clamp(swap ? fx2 : isHost() ? pair.x : rem.x, -X1, X1), cz = swap ? pz : clamp(net.fake ? fz : isHost() ? rem.z : pair.z, Z0, Z1), k = 0;
+        if (phase === 'drop') {
+          cx = dX; cz = dZ; k = clamp((now - (land - DROP)) / DROP, 0, 1);
+          if (isHost() && now >= land && !judged && !over) { judged = true; const Tl = frzT; let best = -1, bd = GRAB; for (const i of [...left, ...bads]) { const [x, z] = at(d.pr[i], Tl), dd = Math.hypot(x - dX, z - dZ); if (dd < bd) { bd = dd; best = i; } } ev('res', { i: best, t: now }); }      // whatever is under the claw when it lands
+        } else if (rise > 0) { rise -= dt; k = clamp(rise / RISE, 0, 1); cx = dX; cz = dZ; }
+        if (held >= 0) { if (rise > 0) toys[held].position.set(dX, .2 + (1 - k) * 1.2, dZ); else { toys[held].visible = false; held = -1; } }      // the caught plush goes up with the claw
+        railX.position.x = cx; railZ.position.z = cz; ring.position.x = cx; ring.position.z = cz; crane.position.set(cx, -k * 1.1, cz); ring.scale.setScalar(1 - k * .45); bridge.position.z = cz; trolley.position.set(cx, TOP, cz);
+        const near = tg && Math.hypot(tg.x - cx, tg.z - cz) < GRAB; ring.material.color.set(phase === 'drop' ? '#ffd76a' : near ? '#8dff8a' : '#ffffff');      // green for both of them the moment it is over the wanted one
+        mark.visible = arrow.visible = !!tg && iSee(); if (tg) { mark.position.set(tg.x, .1, tg.z); arrow.position.set(tg.x, 1.6 + Math.sin(T * 4) * .08, tg.z); }
+        for (const q of ['h', 'g']) if (rdy[q] && now - rdy[q] > WIN) rdy[q] = 0;      // a press only counts for a moment: they have to press together
+        pill(`محاولات ${coins}  ·  ${n}/${NEED}` + (phase !== 'aim' ? '' : rdy[oth] && !rdy[me] ? `  ·  ${other} ${isHost() ? 'كبست' : 'كبس'}: نزّل هلأ!` : rdy[me] ? `  ·  بانتظار ${other}` : ''));
+        if (jumpReq) { jumpReq = false; if (phase === 'aim' && rise <= 0 && !over && !rdy[me]) { ev('rdy', { w: me, t: now }); if (net.fake) { if (botOk) ev('rdy', { w: oth, t: now }); else pop(`${swap ? A.from : A.to} لسا مش فوقه`, cx, 1.8, cz, '#ffb38a'); } } }
+      },
+      cleanup() { scene.remove(g); camTop = 0; ctrl.xMax = 2.6; pair.x = clamp(pair.x, -2.6, 2.6); jb.innerHTML = jbOld; jb.hidden = true; }
     };
   },
   // the cage lock: one sees the lock, the other holds the manual. Four locks, the roles swap, a wrong move or a timeout re-rolls the lock
   lock(d) {
-    const WC = ['#ff4f5e', '#4aa8ff', '#ffe45c', '#62e08a', '#ff8fc8'], SY = ['★', '♥', '♪', '☀', '☂', '✿', '♛', '⚓'].map(s => s + '\uFE0E');
+    const WC = ['#ff4f5e', '#4aa8ff', '#ffe45c', '#62e08a', '#ff8fc8'], SY = ['★', '☆', '♥', '♡', '●', '○', '▲', '△', '◆', '◇', '■', '□'].map(s => s + '\uFE0E');
     const actor = d.act === ME(), other = isHost() ? A.to : A.from, wires = !!d.w, both = net.fake;
     const ans = (() => {
       if (!wires) return -1; const w = d.w, cnt = c => w.filter(x => x === c).length;
       if (w.length === 4) { if (w[0] === w[3]) return 2; if (cnt(4)) { const i = w.indexOf(4); return i < 3 ? i + 1 : i; } if (cnt(2) >= 2) return w.indexOf(2); return 1; }
       if (!cnt(3)) return 3; if (w[2] === 0) return 4; for (let i = 0; i < 4; i++) if (w[i] === 1 && w[i + 1] === 1) return i; if (cnt(4) === 1) return w.indexOf(4); return 0;
     })();
-    const order = wires ? [] : d.strip.filter(s => d.show.includes(s)); let idx = 0, t = d.T, over = false;
+    const order = wires ? [] : d.strip.filter(s => d.show.includes(s)); let idx = 0, t = d.T, over = false, snipped = false;
     const c = h(`<div class="card glass lockc"><div class="eyebrow"></div><div class="body"></div></div>`), body = c.querySelector('.body');
     { const aN = d.act === 'h' ? A.from : A.to, oN = d.act === 'h' ? A.to : A.from, m = d.act === 'h'; c.querySelector('.eyebrow').textContent = `قفل ${d.round + 1} من 4 · ${oN} ${m ? 'بتحكي' : 'بيحكي'} و${aN} ${wires ? (m ? 'بيقطع' : 'بتقطع') : (m ? 'بيكبس' : 'بتكبس')}` + (both ? ' · تجربة: شايف الدورين' : ''); }
     if (d.fail) splash(d.wrong ? 'غلطة' : 'خلص الوقت', d.wrong ? 'رجعتوا لأول قفل' : 'نفس القفل من جديد');
@@ -1827,7 +1898,10 @@ const DEFS = {
     if (actor || both) {
       if (wires) {
         P(mf(`قدّامك ${d.w.length} أسلاك. احكي ألوانهم بالترتيب من رقم 1 لـ ${other}، وما تقطع إلا اللي بتحكيلك عليه.`, `قدّامك ${d.w.length} أسلاك. احكي ألوانهم بالترتيب من رقم 1 لـ ${other}، وما تقطعي إلا اللي بيحكيلك عليه.`));
-        const row = P('', 'wires'); d.w.forEach((col, i) => { const b = document.createElement('button'); b.className = 'wire'; b.style.background = WC[col]; b.textContent = i + 1; b.addEventListener('click', () => ev('cut', { i })); row.appendChild(b); });
+        // real wires: cables hanging between two terminal strips; tapping one cuts it
+        const row = P('', 'wires'), n = d.w.length, W = n * 58, sway = [9, -7, 6, -10, 8], pth = i => { const x = 29 + i * 58, s = sway[i % 5]; return `M${x} 26 C${x + s} 62 ${x - s * 1.4} 104 ${x} 138`; };
+        row.innerHTML = `<svg viewBox="0 0 ${W} 164" style="max-width:${W * 1.15}px"><rect x="2" y="6" width="${W - 4}" height="22" rx="7" fill="#262a44" stroke="#7d86b8" stroke-width="1.5"/><rect x="2" y="136" width="${W - 4}" height="22" rx="7" fill="#262a44" stroke="#7d86b8" stroke-width="1.5"/>` + d.w.map((col, i) => { const x = 29 + i * 58; return `<g class="wr" data-i="${i}"><path d="${pth(i)}" pathLength="100" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="14" stroke-linecap="round" transform="translate(2 3)"/><path class="cb" d="${pth(i)}" pathLength="100" fill="none" stroke="${WC[col]}" stroke-width="11" stroke-linecap="round"/><path class="cb" d="${pth(i)}" pathLength="100" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5" stroke-linecap="round" transform="translate(-2.5 0)"/><circle cx="${x}" cy="17" r="9.5" fill="#f2f4ff"/><text x="${x}" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#1b1226">${i + 1}</text><circle cx="${x}" cy="147" r="6" fill="#aab2dc"/><path d="M${x - 3.5} 147h7" stroke="#262a44" stroke-width="1.6"/><rect x="${x - 29}" y="0" width="58" height="164" fill="transparent"/></g>`; }).join('') + '</svg>';
+        row.querySelectorAll('.wr').forEach(e => e.addEventListener('click', () => ev('cut', { i: +e.dataset.i })));
       } else {
         P(mf(`اكبس الرموز بالترتيب اللي بتحكيلك عليه ${other}. الترتيب عندها.`, `اكبسي الرموز بالترتيب اللي بيحكيلك عليه ${other}. الترتيب عنده.`));
         const row = P('', 'syms'); d.show.forEach(s => { const b = document.createElement('button'); b.className = 'sym'; b.textContent = SY[s]; b.dataset.s = s; b.addEventListener('click', () => { if (!b.disabled) ev('press', { s }); }); row.appendChild(b); });
@@ -1839,7 +1913,7 @@ const DEFS = {
         P('إذا 4 أسلاك', 'lh'); ['إذا أول سلك وآخر سلك نفس اللون ← اقطع السلك التالت', 'إذا في سلك زهري ← اقطع السلك اللي بعد أول زهري (وإذا الزهري آخر واحد ← اقطعه هو)', 'إذا في سلكين أصفر أو أكتر ← اقطع أول أصفر', 'إذا ولا وحدة من اللي فوق ← اقطع السلك التاني'].forEach((r, i) => P(`${i + 1}. ${r}`, 'lr'));
         P('إذا 5 أسلاك', 'lh'); ['إذا ما في ولا سلك أخضر ← اقطع السلك الرابع', 'إذا السلك اللي بالنص أحمر ← اقطع آخر سلك', 'إذا في سلكين أزرق جنب بعض ← اقطع أول واحد منهم', 'إذا في سلك زهري واحد بس ← اقطع الزهري', 'إذا ولا وحدة من اللي فوق ← اقطع السلك الأول'].forEach((r, i) => P(`${i + 1}. ${r}`, 'lr'));
       } else {
-        P(`الترتيب معك. قدّام ${other} شوية رموز من هدول، ولازم ينكبسوا حسب ترتيبهم هون: الرقم الأصغر أول.`);
+        P(`الترتيب معك. قدّام ${other} ${d.show.length} رموز من هدول، ولازم ينكبسوا حسب ترتيبهم هون: الرقم الأصغر أول. انتبهوا: في مليان وفاضي من كل شكل.`);
         const row = P('', 'strip'); d.strip.forEach((s, i) => { const e = document.createElement('span'), b = document.createElement('b'), n = document.createElement('i'); b.textContent = SY[s]; n.textContent = i + 1; e.append(b, n); row.appendChild(e); });
       }
     }
@@ -1848,18 +1922,21 @@ const DEFS = {
     return {
       peek: () => ({ round: d.round, actor, wires, t }),
       apply(e) {
-        if (e.k === 'cut') next(e.i === ans);
+        if (e.k === 'cut') {      /* the wire parts first, then the lock answers */
+          if (snipped) return; snipped = true; const w = c.querySelector(`.wr[data-i="${e.i}"]`); if (w) { w.classList.add('cut'); w.querySelectorAll('.cb').forEach(p => p.setAttribute('stroke-dasharray', '43 14 100')); } sfx.snip();
+          setTimeout(() => { if (chal && chal.gen === d.gen) next(e.i === ans); }, 520);
+        }
         else if (e.k === 'press') { if (e.s !== order[idx]) return next(false); idx++; const b = c.querySelector(`.sym[data-s="${e.s}"]`); if (b) b.disabled = true; if (snd.ctx && !snd.muted) pluck(520 + idx * 110, snd.ctx.currentTime, .09, .5); if (idx >= order.length) next(true); }
       },
-      update(dt) { t -= dt; pill(`قفل ${d.round + 1}/4  ·  ${Math.max(0, t).toFixed(0)} ث`); if (t <= 0) next(false, true); },
+      update(dt) { t = d.T - (hostNow() - d.t0) / 1000; /* one clock for both phones */ pill(`قفل ${d.round + 1}/4  ·  ${Math.max(0, t).toFixed(0)} ث`); if (t <= 0) next(false, true); },
       cleanup() { c.remove(); }
     };
   },
   // the guard drone at the lift: a rally. The ball goes back and forth between the two of them, each guarding their own line; every time it passes through the drone on its way across, the drone takes a hit. Let it past your line and a heart is gone.
   // The ball flies in straight legs {n, x, z, vx, vz, t}; whoever owns the line it is flying to decides, on their own screen, whether it was returned, so lag never costs anyone a ball
   guard(d) {
-    const g = new THREE.Group(); scene.add(g); const XW = 3.7, ZH = -92.3, ZG = -100.7, ZM = (ZH + ZG) / 2, HP = 9, LIVES = DIFF < 1 ? 5 : DIFF > 1 ? 3 : 4, V0 = 5 * (DIFF < 1 ? .85 : DIFF > 1 ? 1.15 : 1), HIT = 1.05, me = ME(), myZ = me === 'h' ? ZH : ZG;
-    let hp = HP, lives = LIVES, over = false, leg = null, decided = 0, dmgFor = 0, lastN = 0, serveAt = hostNow() + 2200, serveTo = 'h', gx = 0, gErr = 0, wt = 0, hurt = 0, rally = 0;
+    const g = new THREE.Group(); scene.add(g); const XW = 3.7, ZH = -92.3, ZG = -100.7, ZM = (ZH + ZG) / 2, HP = 9, LIVES = DIFF < 1 ? 6 : DIFF > 1 ? 3 : 4, V0 = 5 * (DIFF < 1 ? .85 : DIFF > 1 ? 1.22 : 1), HIT = DIFF > 1 ? 1.1 : 1.2, me = ME(), myZ = me === 'h' ? ZH : ZG;
+    let hp = HP, lives = LIVES, over = false, leg = null, decided = 0, dmgFor = 0, lastN = 0, serveAt = hostNow() + 1700, serveTo = 'h', guess = null, shown = null, px0 = 0, pz0 = 0, ex = 0, ez = 0, gx = 0, gErr = 0, wt = 0, hurt = 0, rally = 0;
     arena(g, -XW - .3, XW + .3, ZG - .9, ZH + .9, '#5fe6ff'); box(XW * 2 + .6, .02, .06, basic('#ffffff', { transparent: true, opacity: .35 }), 0, .06, ZM, g);
     const bar = c => { const m = box(HIT * 2 - .5, .1, .3, basic(c), 0, .12, 0, g); glow(c, 2.4, 0, .2, 0, .55, m); return m; }, barH = bar('#5fe6ff'), barG = bar('#ff6fa8');
     const bm = new THREE.Mesh(new THREE.SphereGeometry(.27, 16, 12), basic('#fff6d0')); g.add(bm); glow('#ffe27a', 2.6, 0, 0, 0, .9, bm); const sh = cyl(.3, .3, .01, basic('#000000', { transparent: true, opacity: .4 }), 0, .07, 0, g, 16);
@@ -1869,7 +1946,8 @@ const DEFS = {
     const fold = u => { const w = XW * 2, m = ((u + XW) % (2 * w) + 2 * w) % (2 * w); return (m > w ? 2 * w - m : m) - XW; };      // straight flight, bouncing off the two side walls
     const droneX = now => { const T = (now - d.t0) / 1000 * (DIFF > 1 ? 1.15 : 1); return Math.sin(T * 1.05) * 2.3 + Math.sin(T * 2.3 + 1) * .7; };
     const posOf = w => (w === 'h') === isHost() ? pair : rem, hearts2 = () => '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(LIVES - Math.max(0, lives));
-    roam(ZG, ZH, mf('إنت عالخط الأزرق تحت. ردّ الكرة، وصوّبها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها', 'إنتِ عالخط الزهري فوق. ردّي الكرة، وصوّبيها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها')); ctrl.xMax = XW - .2; ctrl.speed = 4.6; pair.x = 0; pair.z = myZ; camTop = [ZM - .6, ZM - .6];
+    const back = (L, px) => { const dest = L.vz > 0 ? ZH : ZG, tEnd = (dest - L.z) / L.vz, x = fold(L.x + L.vx * tEnd), off = x - px; if (Math.abs(off) >= HIT) return null; const sp = clamp(Math.abs(L.vz) * 1.04, V0, V0 * 1.45); return { n: L.n + 1, x: +x.toFixed(3), z: dest, vx: +(clamp(off / HIT, -1, 1) * sp * .6).toFixed(3), vz: +(-Math.sign(L.vz) * sp).toFixed(3), t: Math.round(L.t + tEnd * 1000) }; };      // the leg that comes off a bat standing at px, or nothing if it is out of reach
+    roam(ZG, ZH, mf('إنت عالخط الأزرق تحت. ردّ الكرة، وصوّبها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها', 'إنتِ عالخط الزهري فوق. ردّي الكرة، وصوّبيها لتمرق بالدرون: مكان ضربتها عالمضرب بيحدّد اتجاهها')); ctrl.xMax = XW - .2; ctrl.speed = 5.4; pair.x = 0; pair.z = myZ; camTop = [ZM - .6, ZM - .6];
     if (d.fail) splash('الدرون صدّكم', 'كمان مرة');
     return {
       peek: () => ({ hp, lives, leg, rally, dx: droneX(hostNow()), now: hostNow(), droneX, fold, ZH, ZG, ZM, HIT, V0 }),      // read-only view, for the test bot
@@ -1877,22 +1955,29 @@ const DEFS = {
       apply(e) {
         if (over) return;
         if (e.k === 'leg') { if (e.n <= lastN) return; lastN = e.n; leg = e; if (e.z !== ZM) rally++; if (snd.ctx && !snd.muted) pluck(e.z === ZM ? 330 : 440 + Math.min(12, rally) * 30, snd.ctx.currentTime, .09, .25); }
-        else if (e.k === 'miss') { if (!leg || e.n !== leg.n) return; const x = leg.x; leg = null; lives--; rally = 0; flashFail(); pop('−♥', 0, 1.6, e.w === 'h' ? ZH : ZG, '#ff5c6f'); if (lives <= 0) { if (isHost()) { over = true; hostBegin('guard', 0, true); } } else { serveAt = hostNow() + 1500; serveTo = e.w === 'h' ? 'g' : 'h'; } }
+        else if (e.k === 'miss') { if (!leg || e.n !== leg.n) return; leg = null; lives--; rally = 0; flashFail(); pop('−♥', 0, 1.6, e.w === 'h' ? ZH : ZG, '#ff5c6f'); if (lives <= 0) { if (isHost()) { over = true; hostBegin('guard', 0, true); } } else { serveAt = hostNow() + 1000; serveTo = e.w === 'h' ? 'g' : 'h'; } }
         else if (e.k === 'dmg') { hp--; hurt = .5; shake = .2; pop('ضربة!', droneX(hostNow()), 2.6, ZM, '#ffd76a'); hearts(3); boom(); if (hp <= 0 && isHost()) { over = true; emit({ k: 'win', id: 'guard', g: d.gen }); } }
       },
       update(dt) {
         const now = hostNow(), dx = droneX(now); wt += dt; hurt -= dt; pair.z = myZ;
         dr.position.set(dx, 1.5 + Math.sin(wt * 3) * .12, ZM); dr.rotation.y += dt * 4; dr.rotation.z = hurt > 0 ? Math.sin(wt * 40) * .35 : 0; eye.material.opacity = hurt > 0 ? .3 : 1; ringD.position.set(dx, .07, ZM); ringD.material.color.set(hurt > 0 ? '#ffd76a' : '#ff2d55');
         barH.position.set(posOf('h').x, .12, ZH); barG.position.set(posOf('g').x, .12, ZG);
-        bm.visible = sh.visible = !!leg;
+        if (!leg) {      // the next ball glows up on the drone before it is served, so nobody waits at an empty court
+          shown = guess = null; const w = clamp(1 - (serveAt - now) / 900, 0, 1); bm.visible = sh.visible = w > 0 && !over; bm.scale.setScalar(.3 + w * .7); bm.position.set(dx, .9, ZM); sh.position.set(dx, .07, ZM);
+        } else {      // what is drawn: the real leg, or, while the other phone's answer is still on its way, the return we can already see coming. The ball never stops at the far line
+          let L = leg; const far = (leg.vz > 0 ? 'h' : 'g') !== me && !net.fake, e0 = ((leg.vz > 0 ? ZH : ZG) - leg.z) / leg.vz;
+          if (far && (now - leg.t) / 1000 > e0) { if (!guess || guess.n !== leg.n + 1) guess = back(leg, rem.x); if (guess) L = guess; }
+          const t2 = Math.max(0, Math.min((now - L.t) / 1000, ((L.vz > 0 ? ZH : ZG) - L.z) / L.vz + .3)), x2 = fold(L.x + L.vx * t2), z2 = L.z + L.vz * t2;
+          if (shown !== L) { if (shown) { ex = clamp(px0 - x2, -1.5, 1.5); ez = clamp(pz0 - z2, -1.5, 1.5); } else ex = ez = 0; shown = L; }
+          const k = Math.exp(-dt * 14); ex *= k; ez *= k; px0 = x2 + ex; pz0 = z2 + ez; bm.visible = sh.visible = true; bm.scale.setScalar(1); bm.position.set(px0, .55 + Math.abs(Math.sin(t2 * 5)) * .12, pz0); sh.position.set(px0, .07, pz0);
+        }
         if (leg) {
-          const dest = leg.vz > 0 ? ZH : ZG, owner = leg.vz > 0 ? 'h' : 'g', tEnd = (dest - leg.z) / leg.vz, tMid = (ZM - leg.z) / leg.vz, tau = Math.min(tEnd, (now - leg.t) / 1000), x = fold(leg.x + leg.vx * tau), z = leg.z + leg.vz * tau;
-          bm.position.set(x, .55 + Math.abs(Math.sin(tau * 5)) * .12, z); sh.position.set(x, .07, z);
-          if (net.fake) { let want = 0; if (owner === 'g') { const xa = fold(leg.x + leg.vx * tEnd), sp = clamp(Math.abs(leg.vz) * 1.045, V0, V0 * 1.5), tM = (ZM - ZG) / sp, vxN = (droneX(leg.t + (tEnd + tM) * 1000) - xa) / tM; want = clamp(xa - clamp(vxN / (sp * .6), -.8, .8) * HIT + gErr, -XW + .2, XW - .2); } gx += clamp(want - gx, -dt * 4.6, dt * 4.6); }      /* she stands where her return will cross the drone */
+          const dest = leg.vz > 0 ? ZH : ZG, owner = leg.vz > 0 ? 'h' : 'g', tEnd = (dest - leg.z) / leg.vz, tMid = (ZM - leg.z) / leg.vz, tau = Math.min(tEnd, (now - leg.t) / 1000);
+          if (net.fake) { let want = 0; if (owner === 'g') { const xa = fold(leg.x + leg.vx * tEnd), sp = clamp(Math.abs(leg.vz) * 1.04, V0, V0 * 1.45), tM = (ZM - ZG) / sp, vxN = (droneX(leg.t + (tEnd + tM) * 1000) - xa) / tM; want = clamp(xa - clamp(vxN / (sp * .6), -.8, .8) * HIT + gErr, -XW + .2, XW - .2); } gx += clamp(want - gx, -dt * 4.6, dt * 4.6); }      /* she stands where her return will cross the drone */
           if (isHost() && dmgFor < leg.n && tMid > .05 && tau >= tMid) { dmgFor = leg.n; if (Math.abs(fold(leg.x + leg.vx * tMid) - droneX(leg.t + tMid * 1000)) < .82) ev('dmg', { n: leg.n }); if (over) return; }
           if ((owner === me || net.fake) && decided < leg.n && (now - leg.t) / 1000 >= tEnd) {      // it reached my line: did I get to it?
-            decided = leg.n; const px = owner === me ? pair.x : gx, off = x - px;
-            if (Math.abs(off) < HIT) { const sp = clamp(Math.abs(leg.vz) * 1.045, V0, V0 * 1.5); gErr = (Math.random() - .5) * .5; ev('leg', { n: leg.n + 1, x: +x.toFixed(3), z: dest, vx: +(clamp(off / HIT, -1, 1) * sp * .6).toFixed(3), vz: +(-Math.sign(leg.vz) * sp).toFixed(3), t: Math.round(leg.t + tEnd * 1000) }); }
+            decided = leg.n; const nx = back(leg, owner === me ? pair.x : gx);
+            if (nx) { gErr = (Math.random() - .5) * .5; ev('leg', nx); }
             else ev('miss', { n: leg.n, w: owner });
             if (over) return;
           }
@@ -1970,7 +2055,7 @@ const DEFS = {
       { const ed = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.w, .09, p.d)), line); ed.position.y = -.04; p.m.add(ed); }
       box(p.w, .08, p.d, top, 0, -.04, 0, p.m); box(p.w - .14, .26, p.d - .14, body, 0, -.21, 0, p.m);
       if (p.cp != null) { cyl(.04, .04, 2.2, basic('#ffffff'), -p.w / 2 + .3, 1.1, -p.d / 2 + .3, p.m, 6); box(.7, .42, .03, basic('#ffe45c'), -p.w / 2 + .68, 1.95, -p.d / 2 + .3, p.m); glow(col, 2.4, -p.w / 2 + .5, 2, -p.d / 2 + .3, .7, p.m); }
-      if (p.pad != null) cyl(.55, .55, .05, basic(DRVP.has(p.pad) ? '#ff8a1f' : '#ffffff'), 0, .03, 0, p.m, 20);
+      if (p.pad != null) { p.padC = DRVP.has(p.pad) ? '#ff8a1f' : '#ffffff'; p.padM = basic(p.padC); cyl(.55, .55, .05, p.padM, 0, .03, 0, p.m, 20); p.padG = glow('#8dff8a', 2.6, 0, .4, 0, 0, p.m); }
       if (p.drv) { const D = p.drv, rm = basic('#ff8a1f', { transparent: true, opacity: .55 }), n = Math.abs(D.len);      /* its track, so the two can see where it goes */
         if (D.ax === 'y') for (const sx of [-1, 1]) box(.06, n, .06, rm, p.x0 + sx * (p.w / 2 + .1), p.y0 + D.len / 2 - .2, p.z0, g); else box(.1, .04, n, rm, p.x0, p.y0 - .38, p.z0 + D.len / 2, g); }
       if (p.bounce) { const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .06, 8, 24), basic('#ffffff')); r.rotation.x = Math.PI / 2; r.position.y = .05; p.m.add(r); }
@@ -1978,7 +2063,8 @@ const DEFS = {
     const label = () => { const t = myCp >= LAST ? `وصلت! بانتظار ${oname}…` : cpOf[other] < myCp ? mf(`وصلت العلم ✓ الجسر بيفتح لما توصل ${oname}`, `وصلتي العلم ✓ الجسر بيفتح لما يوصل ${oname}`) : SKY_HINTS[myCp]; if (t !== said) { said = t; objective(t); } };
     const spawn = () => { const c = L.cps[myCp]; pair.x = c.x + (role === 'h' ? -.7 : .7); pair.z = c.z; pair.y = c.y + .05; pair.vy = 0; stand = null; lastY = c.y; grace = 1.5; };
     const die = () => { falls++; spawn(); flashFail(); };
-    const inb = (p, qx, qz, m = .15) => Math.abs(qx - p.x) < p.w / 2 + m && Math.abs(qz - p.z) < p.d / 2 + m;
+    const MRG = () => DIFF < 1 ? .4 : DIFF > 1 ? .15 : .27;      // difficulty here is how forgiving a platform's edge is; it changes on the spot
+    const inb = (p, qx, qz, m = MRG()) => Math.abs(qx - p.x) < p.w / 2 + m && Math.abs(qz - p.z) < p.d / 2 + m;
     const under = (qx, qy, qz) => { let b = null; for (const p of L.plats) if (p.solid && p.y <= qy + .1 && inb(p, qx, qz, .1) && (b == null || p.y > b)) b = p.y; return b; };
     const jb = $('#jump'); camYK = 1; ctrl.xMax = 7; ctrl.speed = 4.2; jb.hidden = false; jumpReq = false;
     roam(GOAL.z - 5, -92, ''); spawn(); label(); if (myCp < LAST) splash(`المرحلة ${myCp + 1} من ${LAST}`, SKY_NAMES[myCp]);
@@ -1990,7 +2076,8 @@ const DEFS = {
       },
       update(dt) {
         const T = (hostNow() - d.t0) / 1000, bothCp = Math.min(cpOf.h, cpOf.g), pressed = new Set(), ry = rem.y || 0;
-        for (const p of L.plats) if (p.pad != null) for (const q of [pair, rem]) if (net.fake || (Math.abs((q.y || 0) - p.y) < .25 && inb(p, q.x, q.z, 0))) pressed.add(p.pad);
+        for (const p of L.plats) if (p.pad != null) for (const q of [pair, rem]) if (net.fake || (Math.abs((q.y || 0) - p.y) < .3 && inb(p, q.x, q.z, .16))) pressed.add(p.pad);
+        for (const p of L.plats) if (p.padM) { const on = pressed.has(p.pad) && !net.fake; p.padM.color.set(on ? '#8dff8a' : p.padC); p.padG.material.opacity = on ? .7 : 0; }      // the circle turns green while somebody is holding it
         for (const p of L.plats) {
           let nx = p.x0, ny = p.y0, nz = p.z0, solid = true, vis = 1;
           if (p.mv) { const s = Math.sin(T * p.spd + (p.ph || 0)) * p.amp; if (p.mv === 'x') nx += s; else if (p.mv === 'y') ny += s; else nz += s; }
@@ -2001,10 +2088,15 @@ const DEFS = {
             const sv = p.u * D.len; if (D.ax === 'x') nx += sv; else if (D.ax === 'y') ny += sv; else nz += sv;
           }
           p.dx = nx - p.x; p.dy = ny - p.y; p.dz = nz - p.z; p.x = nx; p.y = ny; p.z = nz;
-          if (p.need != null) { if (Array.isArray(p.need) ? p.need.some(n => pressed.has(n)) : pressed.has(p.need)) { if (!p.open && !net.fake) { pop('✦ انفتح', nx, ny + 1.2, nz, '#ffffff'); sfx.open(); } p.open = true; } solid = !!p.open; vis = solid ? 1 : .13; }      /* a step the two of them opened stays open: nobody has to walk back after a fall */
+          if (p.need != null) {      /* one stands on the circle: the other one's step lights up and is really there. Step off before it was used and it goes dark again; once somebody has crossed it, it stays, so nobody has to walk back after a fall */
+            if (Array.isArray(p.need) ? p.need.some(n => pressed.has(n)) : pressed.has(p.need)) { if (!p.open) { p.flash = 1; if (!net.fake) { pop('✦ انفتح', nx, ny + 1.2, nz, '#8dff8a'); sfx.open(); } } p.open = true; p.offT = 0; }
+            else if (p.open && !p.used && (p.offT += dt) > .6) p.open = false;
+            if (p.open && !p.used && [pair, rem].some(q => Math.abs((q.y || 0) - ny) < .2 && inb(p, q.x, q.z, .1))) p.used = true;
+            solid = !!p.open; vis = solid ? 1 : .13; p.flash = Math.max(0, (p.flash || 0) - dt * 1.4); if (p.mats) p.mats[0].emissiveIntensity = solid ? 1 + p.flash * 1.6 : .4;
+          }
           if (p.both != null) { solid = bothCp >= p.both; vis = solid ? 1 : .13; }
           if (p.gl) { solid = p.gl.safe; vis = net.fake || p.gl.see === role ? (solid ? 1 : .3) : p.known ? .08 : .8; }
-          if (p.only && p.only !== role) { solid = false; vis = Math.min(vis, .22); }
+          if (p.only && p.only !== role) { vis = p.need != null ? (solid ? .95 : .13) : .4; solid = false; }      // the partner's own steps: not for me to stand on, but I have to see the one I just opened
           p.solid = solid; if (p.m) { p.m.position.set(nx, ny, nz); for (const m of p.mats) m.opacity = vis; }
         }
         buf = jumpReq ? .16 : Math.max(0, buf - dt); jumpReq = false; grace -= dt;
@@ -2046,7 +2138,7 @@ async function quiz() {
     const pref = !!it.o, truthMine = pref && it.about === ME(), who = pref ? (it.about === 'h' ? A.from : A.to) : '', guesser = it.about === 'h' ? A.to : A.from, opts = pref ? it.o : [A.from, A.to];
     const c = h(`<div class="card glass low"><div class="eyebrow"></div><div class="q" style="margin-top:0"></div><div class="row" style="flex-wrap:wrap"></div></div>`), row = c.querySelector('.row'), q = c.querySelector('.q'), eb = c.querySelector('.eyebrow');
     eb.textContent = !pref ? 'جاوبوا بالسر' : truthMine ? mf('عنك إنت · جاوب بصدق', 'عنكِ إنتِ · جاوبي بصدق') : mf(`خمّن جواب ${who}`, `خمّني جواب ${who}`);
-    q.textContent = !pref ? it.q : it.q.includes('{') ? it.q.replace(/\{h\}/g, A.from).replace(/\{g\}/g, A.to) : `${it.q} عند ${who}؟`;
+    q.textContent = !pref ? it.q : !it.q ? (truthMine ? mf('اختار اللي بتختاره إنت من هدول', 'اختاري اللي بتختاريه إنتِ من هدول') : mf(`اختار اللي بتختاره ${who} من هدول`, `اختاري اللي بيختاره ${who} من هدول`)) : it.q.includes('{') ? it.q.replace(/\{h\}/g, A.from).replace(/\{g\}/g, A.to) : `${it.q} عند ${who}؟`;
     const pickd = new Promise(res => opts.forEach(n => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = n; b.addEventListener('click', () => res(n), { once: true }); row.appendChild(b); }));
     mount(c); const mine = await pickd; send({ t: 'g', id: it.id + ME(), v: mine });
     row.textContent = `بانتظار ${otherName}…`;
@@ -2067,15 +2159,16 @@ async function lobby() {
   if (q.has('solo') || q.has('at') || q.has('try')) return;
   const card = mount(h(`<div class="card glass"><div class="eyebrow">مشوار لتنين</div><div class="q st" style="font-size:1.12rem"></div><div class="extra"></div></div>`)), st = card.querySelector('.st'), extra = card.querySelector('.extra');
   armSound();
-  const lost = () => toast('انقطع الاتصال. حدّثوا الصفحة وافتحوا رابط جديد.');
+  const lost = () => toast('انقطع الاتصال. حدّثوا الصفحة تنيناتكم: نفس الرابط بيضل شغّال وبتكمّلوا من آخر حفظ.');
   try {
     st.textContent = 'عم نجهّز الاتصال…';
     if (!useBC) await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
     const cfg = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] } };
     const openPeer = id => new Promise((res, rej) => { const p = id ? new Peer(id, cfg) : new Peer(cfg); p.on('open', () => res(p)); p.on('error', rej); });
     if (!join) {
-      net.role = 'host'; const code = useBC ? 'local' : 'tk' + Math.random().toString(36).slice(2, 10);
-      const peer = useBC ? null : await openPeer(code);
+      net.role = 'host'; const fresh = () => 'tk' + Math.random().toString(36).slice(2, 10);
+      let code = 'local', peer = null;      // the room keeps its name on this phone, so the link he sent once (and the icon she saved from it) keeps working
+      if (!useBC) { try { code = localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { code = ''; } if (!/^tk[a-z0-9]{6,10}$/.test(code)) code = fresh(); for (let i = 0; i < 4 && !peer; i++) try { peer = await openPeer(code); } catch (e) { await wait(1500); }      /* right after a refresh the old name can still be held for a moment: ask again before giving up on it */ if (!peer) { code = fresh(); peer = await openPeer(code); } try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} }
       const link = location.origin + location.pathname + '?join=' + code + (useBC ? '&bc' : '');
       st.textContent = `ابعت هالرابط لـ ${A.to}، وخليك فاتح الصفحة:`;
       const lb = h('<div class="linkbox"></div>'), b = h('<button class="btn">انسخ الرابط</button>'); lb.textContent = link;
@@ -2083,12 +2176,20 @@ async function lobby() {
       extra.append(lb, b);
       if (useBC) { const bc = new BroadcastChannel('trip-' + code); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); await new Promise(res => net.onHi = res); }
       else { const conn = await new Promise(res => peer.on('connection', c => c.on('open', () => res(c)))); conn.on('data', onData); conn.on('close', lost); net.tx = o => { if (conn.open) conn.send(o); }; }
-      send({ t: 'hello', now: Date.now() });
+      send({ t: 'hello', now: Date.now() }); send({ t: 'adm', d: DIFF, v: VOL });
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
-      const hello = new Promise((res, rej) => { net.onHello = res; setTimeout(() => rej(new Error('timeout')), 20000); });
+      const hello = new Promise((res, rej) => { net.onHello = res; if (useBC) setTimeout(() => rej(new Error('timeout')), 20000); });
       if (useBC) { const bc = new BroadcastChannel('trip-' + join); bc.onmessage = e => onData(e.data); net.tx = o => bc.postMessage(o); const iv = setInterval(() => send({ t: 'hi' }), 400); hello.finally(() => clearInterval(iv)); }
-      else { const peer = await openPeer(), conn = peer.connect(join, { reliable: true }); conn.on('data', onData); conn.on('close', lost); net.tx = o => { if (conn.open) conn.send(o); }; }
+      else {      // he may still be opening the game (or refreshing it): keep knocking for about two minutes instead of giving up
+        const peer = await openPeer(); let ok = false, got = false; hello.then(() => { got = true; });
+        for (let i = 0; i < 30 && !ok; i++) {
+          const conn = peer.connect(join, { reliable: true }); conn.on('data', onData); net.tx = o => { if (conn.open) conn.send(o); };
+          for (let k = 0; k < 16 && !got; k++) await wait(250);
+          ok = got; if (ok) conn.on('close', lost); else { try { conn.close(); } catch (e) {} st.textContent = `بانتظار ${A.from} يفتح اللعبة…`; }
+        }
+        if (!ok) throw new Error('timeout');
+      }
       await hello;
     }
     net.on = true; meP = isHost() ? him : her; otP = isHost() ? her : him; await unmount(card);
@@ -2152,7 +2253,7 @@ async function flowerScene() {
   { const c0 = camPos.clone(), l0 = camLook.clone(); let hb = 0; await tween(6.5, k => { camPos.set(c0.x + 1.5 * k, c0.y + .08 * k, c0.z + .5 * k); camLook.set(l0.x - .4 * k, l0.y + .2 * k, l0.z); if (k * 6.5 > hb) { hb += 1.1; hearts(3); } }); }      /* a breath with the song before the street calls */
   await fade(true);
   her.arms[0].add(flower); flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true;
-  backToWalk(Z_FLOWER); await fade(false);
+  backToWalk(Z_FLOWER); songAt(false); await fade(false);      /* the song belongs to the flower: it fades as they step back onto the street */
 }
 async function crossScene() {
   await glideTo(Z_CROSS);
@@ -2169,9 +2270,9 @@ function skyWorld(held) {
   towerG.position.set(0, -10, GOAL.z - 150); towerG.scale.setScalar(1.35); goalG.visible = true;
   if (held) { rest(npc); npc.g.visible = true; npc.g.position.set(0, GOAL.y, GOAL.z - 2); npc.g.rotation.y = 0; npc.gy = GOAL.y; drone.visible = true; drone.position.set(0, GOAL.y + 3.6, GOAL.z - 2); }
 }
-async function starScene() {
+async function starScene(cut = false) {
   const z = Z_FLOWER - 2; mode = 'scene'; showJoy(false); rest(him); rest(her); put(him, -.7, z, Math.PI); put(her, .7, z, Math.PI);
-  setCam(new V3(1.7, 2, z + 4.4 + (portrait() ? 2.6 : 0)), new V3(0, 1.4, z - 6), false, 2);
+  setCam(new V3(1.7, 2, z + 4.4 + (portrait() ? 2.6 : 0)), new V3(0, 1.4, z - 6), cut, 2); if (cut) { pair.x = isHost() ? -.7 : .7; pair.z = z; rem.x = rem.tx = -pair.x; rem.z = rem.tz = z; fade(false); }
   rest(rival); rival.g.visible = true; rival.gy = 0; put(rival, -6, z - 5, Math.PI / 2); songAt(false); theme('rival');
   await tween(2, k => { rival.g.position.x = -6 + 6 * k; const s = Math.sin(k * 24) * .5; rival.legs[0].rotation.x = s; rival.legs[1].rotation.x = -s; }, k => k);
   rest(rival); rival.g.rotation.y = 0; rival.arms[1].rotation.x = -2.6;
@@ -2396,11 +2497,14 @@ async function run() {
     if (!sv.s) splash(C.part, 'مشوار بطوكيو');
     if (sv.s < 1) { await challenge('thread'); await walkTo(Z_CAFE, -2.4, 'روحوا عالكافيه', 1); await cafeScene(); saveGame({ s: 1 }); }
     if (sv.s < 2) { await walkTo(-22, 0, 'كمّلوا لقدّام… في ماكينة ألعاب عالطريق', 7); await challenge('claw'); await walkTo(-31, 0, 'كمّلوا… في بلاطات ملوّنة قدّام', 2); await challenge('simon'); await walkTo(Z_FLOWER, 2.4, 'روحوا على محل الورد', 3); await flowerScene(); saveGame({ s: 2 }); }
-    if (sv.s < 3) { await starScene(); await challenge('stars'); await starWin(); }
-    else { her.arms[0].add(flower); flower.visible = true; flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true; }
+    if (sv.s >= 2) { her.arms[0].add(flower); flower.visible = true; flower.position.set(0, -.6, .05); flower.rotation.set(1.15, 0, 0); flower.scale.setScalar(1.4); holding = true; }
     if (sv.s < 3) { await walkTo(-62.3, 0, 'وصلوا للتقاطع', 4); await crossScene(); await fade(true); backToWalk(-63.5); await fade(false); await challenge('cars'); await kidnapScene(pair.z); saveGame({ s: 3 }); }
     else { screenMode = 'names'; skyWorld(true); }
     if (sv.s < 4) { await walkTo(-90, 0, 'الحقوا الدرون! بوابة البرج مسكّرة، ومفتاحها مع صاحب كشك الرامن', 5); await challenge('ramen'); saveGame({ s: 4 }); }
+    if (sv.s < 5) {      // the rival turns up on the way back from the stall: the star race comes after the cooking
+      await say('', `المفتاح صار معكم! بس وإنتو راجعين عالبوابة… ${C.rival} واقفلكم بنص الشارع.`, 'شو بدّه هاد؟');
+      await fade(true); await starScene(true); await challenge('stars'); await starWin(); await fade(true); backToWalk(-90); await fade(false);
+    } else { her.g.add(keptStar); keptStar.visible = true; keptStar.position.set(-.46, 2.05, -.05); }
     if (sv.s < 5) { await walkTo(-96.5, 0, 'انفتحت البوابة! بس في درون حراسة واقف قدّام المصعد', 6); await challenge('guard'); saveGame({ s: 5 }); }      // the rally against the guard drone
     if (sv.s < 6) { await challenge('tilt'); saveGame({ s: 6 }); }      // power the lift
     if (sv.s < 7) { await liftScene(); await challenge('sky'); saveGame({ s: 7 }); }      // it stops half way: the last floors are the platforms
