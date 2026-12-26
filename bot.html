@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<title>مشوار بطوكيو</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0c1c;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+iframe{position:fixed;top:0;left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:100%;border:0;z-index:1}
+iframe.mini{z-index:2;pointer-events:none;transform-origin:0 0;border-radius:40px;box-shadow:0 0 0 7px #ff8fc0,0 20px 60px rgba(0,0,0,.6)}
+#hit{position:fixed;z-index:3;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:pointer}
+#hit span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 .64rem system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000,0 0 3px #000}
+#sw{position:fixed;z-index:4;top:128px;left:calc(12px + env(safe-area-inset-left));width:50px;height:50px;border-radius:50%;border:1.5px solid #ff8fc0;background:rgba(14,15,34,.86);color:#fff;font:700 .82rem system-ui,sans-serif;display:grid;place-items:center;align-content:center;line-height:1.15;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sw i{font-style:normal;font-size:.95rem;color:#ff8fc0}
+@media (orientation:portrait){#sw{top:146px}}
+</style>
+</head>
+<body>
+<div id="hit"><span></span></div><button id="sw"></button>
+<script>
+// The game played alone: two real copies of it, one per character. He holds one, the bot plays the other.
+// The one he holds fills the screen; the bot's stays small in a corner, and a tap on it hands it over.
+(() => {
+  const q = new URLSearchParams(location.search), page = q.get('p') === 'dev.html' ? 'dev.html' : './', F = {}, b = document.getElementById('sw'), hit = document.getElementById('hit');
+  window.__me = 'h';
+  for (const [k, s] of [['h', '?bot=h'], ['g', '?bot=g&join=local']]) { const f = F[k] = document.createElement('iframe'); f.allow = 'autoplay; screen-wake-lock; fullscreen'; f.src = page + s + (q.has('only') ? '&only=' + encodeURIComponent(q.get('only')) : ''); document.body.appendChild(f); }
+  let own = null, at = '', drag = null;
+  // where the small screen sits: clear of what each game needs, until he drags it somewhere himself
+  const place = () => {
+    const W = innerWidth, H = innerHeight, f = F[window.__me === 'h' ? 'g' : 'h'], r = F[window.__me].getBoundingClientRect(); let id = '';
+    try { const c = F[window.__me].contentWindow.__trip.chal; id = c ? c.id : ''; } catch (e) {}
+    const s = Math.min(.26, (W > H ? 92 : 190) / H) * (id === 'lock' ? .8 : 1), w = r.width * s, h = r.height * s; let x = r.left + 72, y = 62;
+    if (id === 'taiko') { x = W / 2 - w / 2; y = H - h - 8; } else if (id === 'ramen' || id === 'simon') x = r.right - w - 14; else if (id === 'lock') { x = r.left + 6; y = H - h - 6; }
+    if (own) { x = own.x * W; y = own.y * H; }
+    x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(4, Math.min(H - h - 4, y));
+    const key = [window.__me, x, y, s, W].join(); if (key === at) return; at = key;
+    f.style.transform = `translate(${x - r.left}px,${y}px) scale(${s})`; hit.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  };
+  const show = () => {
+    for (const k in F) { const on = k === window.__me; F[k].classList.toggle('mini', !on); if (on) F[k].style.transform = ''; }
+    const his = window.__me === 'h'; b.innerHTML = '<i>⇄</i>' + (his ? 'ملك' : 'مالك'); b.setAttribute('aria-label', his ? 'العب بدال ملك' : 'ارجع لمالك'); hit.firstChild.textContent = his ? 'شاشة ملك · اكبس لتلعب عنها' : 'شاشة مالك · اكبس لترجع';
+    try { F[window.__me].contentWindow.focus(); } catch (e) {} place();
+  };
+  window.__sw = () => { window.__me = window.__me === 'h' ? 'g' : 'h'; try { F.h.contentWindow.dispatchEvent(new Event('click')); } catch (e) {} show(); };      // the sound always comes from his copy: wake it with this tap
+  window.__end = () => { q.delete('p'); q.delete('only'); const s = q.toString(); location.assign(page + (s ? '?' + s : '')); };
+  hit.addEventListener('pointerdown', e => { const r = hit.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false }; try { hit.setPointerCapture(e.pointerId); } catch (x) {} });
+  hit.addEventListener('pointermove', e => { if (!drag) return; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) drag.moved = true; if (drag.moved) { own = { x: (e.clientX - drag.dx) / innerWidth, y: (e.clientY - drag.dy) / innerHeight }; place(); } });
+  hit.addEventListener('click', () => { const m = drag && drag.moved; drag = null; if (!m) window.__sw(); });
+  hit.addEventListener('pointercancel', () => { drag = null; });
+  b.addEventListener('click', window.__sw); setInterval(place, 400); addEventListener('resize', place); show();
+})();
+</script>
+</body>
+</html>

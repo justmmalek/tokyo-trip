@@ -402,6 +402,8 @@ const JPV = ['東京', 'カラオケ', '寿司', 'ホテル', '花', '夢', '本
 // ---------- renderer
 const canvas = $('#stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const BOT = new URLSearchParams(location.search).get('bot');      // 'h' or 'g': this page is one of the two halves of bot.html
+let miniPR = 0, miniN = 0;
 renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.5), 2));      // at least 1.5x, so a plain desktop screen is drawn finer than its own pixels
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
 renderer.shadowMap.enabled = !new URLSearchParams(location.search).has('lite'); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -432,7 +434,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.ta
   // right after "turn the phone": how to hide Safari's toolbar, so the game gets the whole screen (iPhone in the browser only, shown once per phone)
   const qs = new URLSearchParams(location.search), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   let seen = false; try { seen = !!localStorage.getItem('tokyo-trip-tip'); } catch (e) {}
-  if (qs.has('tip') || (ios && phone() && !alone && !seen)) {
+  if (qs.has('tip') || (!BOT && ios && phone() && !alone && !seen)) {
     const tip = $('#tip'), li = tip.querySelectorAll('li');
     const SH = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>';
     tip.querySelector('b').textContent = her ? 'قبل ما نبلّش: خلّي اللعبة شاشة كاملة' : 'قبل ما نبلّش: خلّي اللعبة شاشة كاملة';
@@ -1030,20 +1032,21 @@ function songSync() {      // the main song plays at the flower gift only, from 
 }
 function songAt(on) { if (on && !songWant && song) try { song.currentTime = C.songStart || 0; } catch (e) {} songWant = on; songSync(); }
 function theme(k = '') {
-  themeNow = k; for (const n in themes) if (n !== k) themes[n].pause();
+  themeNow = k; for (const n in themes) if (n !== k && !themes[n].paused) { const o = themes[n]; level(o, 0); setTimeout(() => { if (themeNow !== n) { o.pause(); try { o.currentTime = 0; } catch (e) {} } }, 900); }      // fades out, and starts from its own beginning next time
   const a = themes[k]; if (!a) return songSync();
   if (k === 'rival' && C.rivalStart && a.currentTime < C.rivalStart) try { a.currentTime = C.rivalStart; } catch (e) {}      // his song comes in a little before the line about the stars
-  a.muted = snd.muted; level(a, MUSIC); a.play().then(() => { if (themeNow !== k) a.pause(); songSync(); }).catch(() => songSync());
+  a.muted = snd.muted; level(a, MUSIC); a.play().then(() => { if (themeNow !== k) { level(a, 0); a.pause(); } else if (k === 'rival' && C.rivalStart && a.currentTime < C.rivalStart - 1) a.currentTime = C.rivalStart; songSync(); }).catch(() => songSync());
 }
 function startSound() {
+  if (BOT === 'g') return;      // two copies on one phone: the sound comes from his
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   if (song && !songOK) { song.muted = true; song.play().then(() => { songOK = true; if (!songWant) song.pause(); song.muted = snd.muted; songSync(); }).catch(() => { song.muted = snd.muted; }); }      // unlocked silently on the first tap; it is heard at the flower
-  for (const k in themes) { const a = themes[k]; if (k === themeNow) theme(k); else { a.muted = true; a.play().then(() => { if (themeNow !== k) { a.pause(); a.currentTime = 0; } a.muted = snd.muted; }).catch(() => {}); } }      // unlock on the first tap (phones)
+  for (const k in themes) { const a = themes[k]; if (k === themeNow) theme(k); else if (!a.ready) { a.ready = 1; a.muted = true; a.play().then(() => { if (themeNow !== k) { a.pause(); a.currentTime = 0; } a.muted = snd.muted; }).catch(() => { a.ready = 0; }); } }      // unlocked once, on the first tap (phones), with its volume knob at zero: a phone can ignore 'muted' on a track that runs through the sound engine
   if (snd.ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
   snd.ctx = new A(); snd.out = snd.ctx.createGain(); snd.out.gain.value = snd.muted ? 0 : SFX * vf(); snd.next = snd.ctx.currentTime + .3;
   { const cmp = snd.ctx.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.knee.value = 18; cmp.ratio.value = 5; cmp.attack.value = .004; cmp.release.value = .22; snd.out.connect(cmp); cmp.connect(snd.ctx.destination); }      // loud effects without crackle when several land together
   // the music goes through its own volume knob here, because a phone ignores the volume of an audio element
-  for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = MUSIC * vf(); s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
+  for (const a of [song, ...Object.values(themes)]) if (a && !mix.has(a)) try { const s = snd.ctx.createMediaElementSource(a), gn = snd.ctx.createGain(); gn.gain.value = a === themes[themeNow] ? MUSIC * vf() : 0;      /* silent until its own scene asks for it */ s.connect(gn); gn.connect(snd.ctx.destination); mix.set(a, gn); a.volume = 1; } catch (e) {}
 }
 function pluck(f, when, vol = .07, dur = 1.6) {
   const { ctx, out } = snd, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
@@ -1053,7 +1056,7 @@ function pluck(f, when, vol = .07, dur = 1.6) {
 }
 function tickSound() {
   if (!snd.ctx) return; const pat = [0, 1, 2, 3, 2, 1, 2, 1];
-  if (songOK || quiet) { snd.next = snd.ctx.currentTime + .3; return; }
+  if (song || quiet) { snd.next = snd.ctx.currentTime + .3; return; }
   while (snd.next < snd.ctx.currentTime + .4) {
     const ch = CH[(snd.step >> 3) % 4], i = snd.step % 8;
     pluck(ch[pat[i]] * 2, snd.next, .06); if (i === 0) pluck(ch[0] / 2, snd.next, .09, 3);
@@ -1098,9 +1101,9 @@ const sfx = {
 };
 let armed = false, unlockN = 0; function armSound() { armed = true; }
 {      // every tap: start whatever has not started yet, and wake the sound engine if the phone put it to sleep
-  const unlock = () => { if (!armed) return; if (!snd.ctx || (song && !songOK && unlockN++ < 14)) startSound(); if (snd.ctx && snd.ctx.state !== 'running') snd.ctx.resume().catch(() => {}); if (songOK && song.paused && !quiet) songSync(); };
+  const unlock = () => { if (!armed) return; if (!snd.ctx || (song && !songOK && unlockN++ < 14)) startSound(); if (snd.ctx && snd.ctx.state !== 'running') snd.ctx.resume().catch(() => {}); if (songOK && song.paused && !quiet) songSync(); const th = themes[themeNow]; if (snd.ctx && th && th.paused) theme(themeNow); };
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, unlock, true);
-  document.addEventListener('visibilitychange', () => { if (document.hidden || !snd.ctx) return; snd.ctx.resume().catch(() => {}); const th = themes[themeNow]; if (th && th.paused && !quiet) th.play().catch(() => {}); songSync(); });      // back from another app or a locked screen
+  document.addEventListener('visibilitychange', () => { if (!snd.ctx) return; const th = themes[themeNow]; if (document.hidden) { if (th) th.pause(); if (song) song.pause(); return; } snd.ctx.resume().catch(() => {}); if (th && th.paused) th.play().catch(() => {}); songSync(); });      // back from another app or a locked screen
 }
 $('#mute').addEventListener('click', () => { snd.muted = !snd.muted; $('#mute').classList.toggle('off', snd.muted); if (song) song.muted = snd.muted; for (const k in themes) themes[k].muted = snd.muted; if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05); });
 
@@ -1189,9 +1192,9 @@ canvas.addEventListener('pointerdown', e => { if (!$('#jump').hidden && e.client
 // ---- saved progress (on this device): leave any time and carry on later from the last checkpoint
 const SAVE = 'tokyo-trip-save-v1'; let resumeCp = 0;
 const loadSave = () => { try { return JSON.parse(localStorage.getItem(SAVE)) || null; } catch (e) { return null; } };
-const saveGame = o => { if (net.fake) return; try { if (o) localStorage.setItem(SAVE, JSON.stringify(o)); else localStorage.removeItem(SAVE); } catch (e) {} };
+const saveGame = o => { if (net.fake || BOT) return; try { if (o) localStorage.setItem(SAVE, JSON.stringify(o)); else localStorage.removeItem(SAVE); } catch (e) {} };
 async function resumeGate() {      // the host has the save and decides; both start from the same place
-  if (net.fake) return { s: 0 };
+  if (net.fake || BOT) return { s: 0 };
   if (!isHost()) { const c = mount(h(`<div class="card glass"><div class="q" style="margin:0"></div></div>`)); c.querySelector('.q').textContent = `${A.from} عم يجهّز المشوار…`; const v = await gate('resume', null); await unmount(c); try { return JSON.parse(v) || {}; } catch (e) { return {}; } }
   const sv = loadSave(); let pick = { s: 0 };
   if (sv && sv.s) {
@@ -1206,7 +1209,7 @@ async function resumeGate() {      // the host has the save and decides; both st
 // ---- the host's panel (Malek only): difficulty for both players, and skipping a stage that turns out too hard
 let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') === 'g', LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6, DNAME = () => DIFF < 1 ? 'سهلة' : DIFF > 1 ? 'صعبة' : 'عادية';
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
-const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">خلص تجربة، ارجع لـ ${A.to}</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
+const admP = h(`<div id="admP" hidden><b>لوحة ${A.from}</b><label>الصعوبة</label><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div><label>علوّ الصوت</label><div class="row vol"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(5)}</span><button data-v="1" aria-label="علّي">+</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">العب بدال ${A.to}</button><button class="btn ghost">خلص التجربة</button></div><small>أي تعديل بيوصل لـ${A.to} فوراً. تغيير الصعوبة بيعيد الجولة الحالية.</small></div>`); document.body.appendChild(admP);
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
   if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
@@ -1217,10 +1220,10 @@ function setDiff(v, tell) {
 function setVol(v, tell) {
   VOL = clamp(Math.round(v), 0, 5); admP.querySelectorAll('.vol i').forEach((e, i) => { e.classList.toggle('on', i < VOL); e.style.height = 8 + i * 4 + 'px'; });
   if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05);
-  for (const k in themes) if (mix.has(themes[k])) level(themes[k], MUSIC); if (song && songOK) songSync();
+  if (themes[themeNow]) level(themes[themeNow], MUSIC); if (song && songOK) songSync();
   if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-vol', VOL); } catch (e) {} sfx.tap(); }
 }
-$('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; }); { const bq = new URLSearchParams(location.search); $('#admBot').hidden = !bq.has('try'); $('#admBot').firstChild.addEventListener('click', () => { bq.delete('try'); location.assign(location.pathname + (bq.size || [...bq].length ? '?' + bq : '')); }); }
+$('#adm').addEventListener('click', () => { admP.hidden = !admP.hidden; }); $('#admBot').hidden = BOT !== 'h'; $('#admBot').firstChild.addEventListener('click', () => { admP.hidden = true; parent.__sw(); }); $('#admBot').lastChild.addEventListener('click', () => parent.__end());
 admP.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDiff(+b.dataset.d, true)));
 admP.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setVol(VOL + +b.dataset.v, true)));
 try { const sv = localStorage.getItem('tokyo-trip-vol'); setVol(sv == null ? 3 : +sv); } catch (e) { setVol(3); }
@@ -2414,7 +2417,7 @@ async function relayLink(code, me) {
   L.wake(); await ready; return L;
 }
 async function lobby() {
-  const q = new URLSearchParams(location.search), join = q.get('join') || q.get('malak'), useBC = q.has('bc'), okCode = c => /^tk[a-z0-9]{6,10}$/.test(c || ''), fixed = !join && okCode(q.get('malek')),      /* ?malek=<code> and ?malak=<code>: the two links that never change, one each */ stored = () => { try { return localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { return ''; } };
+  const q = new URLSearchParams(location.search), join = q.get('join') || q.get('malak'), useBC = q.has('bc') || !!BOT, okCode = c => /^tk[a-z0-9]{6,10}$/.test(c || ''), fixed = !join && okCode(q.get('malek')),      /* ?malek=<code> and ?malak=<code>: the two links that never change, one each */ stored = () => { try { return localStorage.getItem('tokyo-trip-room') || ''; } catch (e) { return ''; } };
   if (q.has('solo') || q.has('at') || q.has('try')) return;
   const card = mount(h(`<div class="card glass"><div class="eyebrow">مشوار لتنين</div><div class="q st" style="font-size:1.12rem"></div><div class="extra"></div></div>`)), st = card.querySelector('.st'), extra = card.querySelector('.extra');
   armSound();
@@ -2463,10 +2466,10 @@ async function lobby() {
         await Promise.race([Promise.any([viaPeer, viaRelay]), wait(25000).then(() => { throw new Error('timeout'); })]);
       }
       const link = location.origin + location.pathname + '?join=' + code + (useBC ? '&bc' : '') + (q.has('relay') ? '&relay' : '');
-      if (!seen) st.textContent = fixed ? `بانتظار ${A.to} تفتح رابطها…` : `ابعت هالرابط لـ ${A.to}، وارجع لهون:`;
+      if (!seen) st.textContent = BOT ? 'عم نجهّز البوت…' : fixed ? `بانتظار ${A.to} تفتح رابطها…` : `ابعت هالرابط لـ ${A.to}، وارجع لهون:`;
       const lb = h('<div class="linkbox"></div>'), b = h('<button class="btn">انسخ الرابط</button>'); lb.textContent = link;
       b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); b.textContent = 'انتسخ ✓'; if (!seen) st.textContent = `ابعته لـ ${A.to} وارجع لهون. عم نستنّاها تدخل…`; setTimeout(() => b.textContent = 'انسخ الرابط', 2000); } catch { getSelection().selectAllChildren(lb); } });
-      if (!fixed) extra.append(lb, b); if (!useBC) { const bot = h('<div class="row"><button class="btn ghost">جرّب اللعبة مع بوت</button></div>'); bot.firstChild.addEventListener('click', () => { q.set('try', '1'); location.assign(location.pathname + '?' + q); }); extra.append(bot); }      /* his screen only: a trial round with the stand-in, which never touches their save */ await inRoom;
+      if (!fixed && !BOT) extra.append(lb, b); if (!useBC) { const bot = h('<div class="row"><button class="btn ghost">جرّب اللعبة مع بوت</button></div>'); bot.firstChild.addEventListener('click', () => { if (location.pathname.endsWith('dev.html')) q.set('p', 'dev.html'); location.assign('bot.html?' + q); }); extra.append(bot); }      /* his screen only: a trial round with the stand-in, which never touches their save */ await inRoom;
     } else {
       net.role = 'guest'; st.textContent = `عم نتصل بـ ${A.from}…`;
       const hello = new Promise(res => net.onHello = res);
@@ -2753,12 +2756,12 @@ async function finale(G) {
   if (!G) await glideTo(Z_VIEW);
   fwOn = true; await wait(4600);
   await weddingScene(py, G ? pz : pz + 4.5); await homeScene();
-  net.done = true; try { localStorage.setItem('tokyo-trip-part1-done', '1'); } catch (e) {}
+  net.done = true; if (!BOT) try { localStorage.setItem('tokyo-trip-part1-done', '1'); } catch (e) {}
   const f = h(`<div class="card glass final"><div class="part"></div><h2></h2><p class="msg"></p><div class="list"></div><div class="sig"></div><div class="next"></div><button class="btn ghost">نعيد المشوار؟</button></div>`);
   f.querySelector('.part').textContent = `نهاية ${C.part}`; f.querySelector('.next').textContent = C.part2;
   f.querySelector('h2').textContent = C.ending; f.querySelector('.msg').textContent = C.finalMessage; f.querySelector('.sig').textContent = `${C.from} ♥ ${C.to}`;
   C.notes.forEach((n, i) => { if (!i) n = n.replace('قهوة', drinkName); const d = document.createElement('div'); d.className = 'kept'; d.textContent = n; f.querySelector('.list').appendChild(d); });
-  f.querySelector('button').addEventListener('click', () => location.reload());
+  f.querySelector('button').addEventListener('click', () => (BOT ? parent : window).location.reload());
   mount(f);
 }
 
@@ -2785,8 +2788,9 @@ async function run() {
     if (test === 'tilt' || test === 'sky') { if (test === 'tilt') { await liftScene(); await challenge('sky'); } await roofScene(); await challenge('lock'); await rescueScene(); await finale(GOAL); return; }      // ?test=tilt carries on through the lift, the lock and the ending
     objective('خلصت!'); $('#objective').style.visibility = 'visible'; return;
   }
-  if (q.has('try')) { net.on = true; net.role = 'host'; net.tx = () => {}; net.fake = true; meP = him; otP = her; }      // ?try : the whole game alone, a bot stands in for the partner
+  if (q.has('try')) { q.delete('try'); if (location.pathname.endsWith('dev.html')) q.set('p', 'dev.html'); location.replace('bot.html?' + q); return; }      // ?try : the whole game alone, with the bot
   await lobby();
+  if (BOT) { const s = document.createElement('script'); s.src = 'bot.js?v=1'; document.body.append(s); }
   if (net.on) {      // two players online: every leg has a challenge they solve together
     if (isHost()) $('#adm').hidden = false;
     const only = q.get('only');      // (testing) ?only=<game>&n=3 on both devices: just that game, n times in a row
@@ -2927,6 +2931,9 @@ function step(now) {
   BLINK.forEach((e, i) => { const k = (time + i * 1.37) % 3.9 < .11 ? .12 : 1; e[0].scale.y = e[1].scale.y = k * (e[0].userData.sy || 1); });
   for (const p of PUFF) if (p.t < 1) { p.t += dt * 2.6; p.m.scale.setScalar(1 + p.t * 2.4); p.m.material.opacity = (1 - p.t) * .8; if (p.t >= 1) p.m.visible = false; }
   if (window.__noRender) return;
+  if (BOT && parent.__me !== BOT) {      // the small screen of bot.html: fewer pixels and a third of the frames, so the phone draws one game and not two
+    if (!miniPR) { miniPR = renderer.getPixelRatio(); renderer.setPixelRatio(.5); resize(); } if (miniN++ % 3 === 0) renderer.render(scene, camera); return;
+  } else if (miniPR) { renderer.setPixelRatio(miniPR); miniPR = 0; resize(); }
   if (fancy) composer.render(); else renderer.render(scene, camera);
   fpsT += rawDt; fpsN++;
   if (fpsT > 3) { if (HQ) slow = 0; else if (fancy && fpsN / fpsT < 27 && rawDt < .3) { if (++slow >= 2) { fancy = false; slow = 0; sun.castShadow = false; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); resize(); } } else if (!fancy && !lite2 && fpsN / fpsT < 24 && rawDt < .3) { if (++slow >= 2) { lite2 = true; renderer.setPixelRatio(1.15); resize(); } } else slow = 0; fpsT = fpsN = 0; }
@@ -2935,7 +2942,7 @@ function frame(now) { step(now); requestAnimationFrame(frame); }
 walkPose(0, 0); applyDay(0);
 requestAnimationFrame(frame);
 $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 700);
-window.__trip = { pair, keys, ctrl, net, rem, emit, buildSky, GOAL, step, hostNow, ME, isHost, scene, camera, overhead, get chal() { return chal; }, audio: () => ({ song: song && { on: songOK, paused: song.paused, t: +song.currentTime.toFixed(1), vol: song.volume, gain: mix.get(song) ? +mix.get(song).gain.value.toFixed(2) : null }, theme: themeNow, quiet, routed: mix.size, ctx: snd.ctx && snd.ctx.state }) };
+window.__trip = { pair, keys, ctrl, net, rem, emit, buildSky, GOAL, step, hostNow, ME, isHost, scene, camera, overhead, get chal() { return chal; }, audio: () => ({ song: song && { on: songOK, paused: song.paused, t: +song.currentTime.toFixed(1), vol: song.volume, gain: mix.get(song) ? +mix.get(song).gain.value.toFixed(2) : null }, theme: themeNow, themes: Object.fromEntries(Object.entries(themes).map(([k, a]) => [k, { paused: a.paused, t: +a.currentTime.toFixed(1), gain: mix.get(a) ? +mix.get(a).gain.value.toFixed(3) : null }])), quiet, routed: mix.size, ctx: snd.ctx && snd.ctx.state }) };
 run();
 </script>
 </body>
