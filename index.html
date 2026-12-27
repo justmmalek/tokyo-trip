@@ -1259,7 +1259,7 @@ $('#admGo').addEventListener('click', () => { $('#admM').hidden = true; $('#admL
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
   if (tell) { send({ t: 'adm', d: DIFF, v: VOLG }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
-  if (DIFF !== old && net.on) splash('الصعوبة صارت', DNAME());
+  if (DIFF !== old && net.on && isHost()) splash('الصعوبة صارت', DNAME());      // only he is told: her screen never says which difficulty it is
   if (tell && DIFF !== old && chal && isHost() && chal.id !== 'sky') { const p = chal.peek ? chal.peek() : {}; hostBegin(chal.id, chal.id === 'boat' ? [66, 132, 198].filter(q => p.s >= q).length : chal.d.round || 0, false, chal.id === 'cars' ? { cp0: p.cp } : undefined); }      // the round starts over with the new numbers, on both phones; the street and the river go on from the last checkpoint
   { const hc = document.querySelector('.howc'); if (hc && hc.dataset.id) { const L = HOW(hc.dataset.id).slice(1).filter(t => t[0] !== '~'); hc.querySelectorAll('li').forEach((e, i) => { if (L[i]) e.textContent = L[i]; }); } }      // a how-to card that is open shows the new numbers too
 }
