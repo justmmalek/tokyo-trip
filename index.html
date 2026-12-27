@@ -1240,13 +1240,13 @@ async function resumeGate() {      // the host has the save and decides; both st
     pick = await Promise.race([clicked(go).then(() => sv), clicked(re).then(() => ({ s: 0 }))]); await unmount(c);
     if (!pick.s && !pick.n) saveGame(null);
   }
-  send({ t: 'adm', d: DIFF, v: VOLG }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
+  send({ t: 'adm', d: DIFF, v: VOL }); await gate('resume', Promise.resolve(JSON.stringify(pick))); return pick;
 }
 // ---- the host's panel (Malek only): difficulty for both players, and skipping a stage that turns out too hard
 let DIFF = 1.25; const TRYG = new URLSearchParams(location.search).get('as') === 'g', LIM = () => DIFF < 1 ? 8 : DIFF > 1 ? 5 : 6, DNAME = () => DIFF < 1 ? 'سهلة' : DIFF > 1 ? 'صعبة' : 'عادية';
 document.body.appendChild(h(`<button id="adm" hidden aria-label="لوحة التحكم">⚙</button>`));
 const volRow = (w, t) => `<div class="row vol" data-w="${w}"><button data-v="-1" aria-label="وطّي">−</button><span>${'<i></i>'.repeat(10)}</span><button data-v="1" aria-label="علّي">+</button><label>${t}</label></div>`;
-const admP = h(`<div id="admP" hidden><div class="hd"><b>لوحة ${A.from}</b><button class="x" aria-label="سكّر">✕</button></div><div id="admM"><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div>${volRow('h', 'صوتك')}${volRow('g', 'صوت ' + A.to)}<div class="row"><button class="btn" id="admGo">اختار مرحلة</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">العب بدال ${A.to}</button><button class="btn ghost">خلص التجربة</button></div></div><div id="admL" hidden></div></div>`), admB = h('<div id="admB" hidden></div>'); document.body.append(admB, admP);
+const admP = h(`<div id="admP" hidden><div class="hd"><b>لوحة ${A.from}</b><button class="x" aria-label="سكّر">✕</button></div><div id="admM"><div class="row"><button class="opt" data-d="0.75">سهلة</button><button class="opt" data-d="1">عادية</button><button class="opt" data-d="1.25">صعبة</button></div>${volRow('h', 'الصوت')}<div class="row"><button class="btn" id="admGo">اختار مرحلة</button></div><div class="row"><button class="btn ghost" id="admRe">إعادة المرحلة</button><button class="btn ghost" id="admSkip">تخطّي المرحلة</button></div><div class="row" id="admBot" hidden><button class="btn">العب بدال ${A.to}</button><button class="btn ghost">خلص التجربة</button></div></div><div id="admL" hidden></div></div>`), admB = h('<div id="admB" hidden></div>'); document.body.append(admB, admP);
 const admOpen = on => { admP.hidden = admB.hidden = !on; $('#admM').hidden = false; $('#admL').hidden = true; admP.classList.remove('wide'); };      // closes from the ✕, from the gear, and from a tap anywhere outside it
 // any stage, from his panel only: both phones open again at the one he picked. z: where the two of them stand when it starts
 const STG = [['الخيط الأحمر', { s: 0, d: 1, z: 6 }], ['الكافيه', { s: 0, n: 1, z: -14.5 }], ['ماكينة الألعاب', { s: 1, z: -19.5 }], ['الطبول', { s: 1, n: 1, z: -24.8 }], ['ترتيب الألوان', { s: 1, n: 2, z: -28.6 }], ['محل الورد', { s: 1, n: 3, z: -39 }], ['قطع الشارع', { s: 2, z: -59.5 }], ['قارب النهر', { s: 3, z: -87 }], ['كشك الرامن', { s: 3, n: 1, z: -87.2 }], ['سباق النجوم', { s: 4, z: -90 }], ['درون الحراسة', { s: 4, n: 1, z: -93.6 }], ['الممر المعتم', { s: 5, z: -96.5 }], ['كرة المصعد', { s: 5, n: 1, z: -96.5 }], ['طريق السطح', { s: 6, z: -96.5 }], ['قفل القفص', { s: 7, z: -96.5 }], ['الإنقاذ والعرس', { s: 8, z: -96.5 }]];
@@ -1258,25 +1258,25 @@ STG.forEach(([t, v]) => { const b = h('<button></button>'); b.textContent = t; b
 $('#admGo').addEventListener('click', () => { $('#admM').hidden = true; $('#admL').hidden = false; admP.classList.add('wide'); }); admP.querySelector('.x').addEventListener('click', () => admOpen(false)); admB.addEventListener('click', () => admOpen(false));
 function setDiff(v, tell) {
   const old = DIFF; DIFF = [.75, 1, 1.25].includes(v) ? v : 1.25; admP.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('sel', +b.dataset.d === DIFF));
-  if (tell) { send({ t: 'adm', d: DIFF, v: VOLG }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
+  if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-diff-v2', DIFF); } catch (e) {} }
   if (DIFF !== old && net.on && isHost()) splash('الصعوبة صارت', DNAME());      // only he is told: her screen never says which difficulty it is
   if (tell && DIFF !== old && chal && isHost() && chal.id !== 'sky') { const p = chal.peek ? chal.peek() : {}; hostBegin(chal.id, chal.id === 'boat' ? [66, 132, 198].filter(q => p.s >= q).length : chal.d.round || 0, false, chal.id === 'cars' ? { cp0: p.cp } : undefined); }      // the round starts over with the new numbers, on both phones; the street and the river go on from the last checkpoint
   { const hc = document.querySelector('.howc'); if (hc && hc.dataset.id) { const L = HOW(hc.dataset.id).slice(1).filter(t => t[0] !== '~'); hc.querySelectorAll('li').forEach((e, i) => { if (L[i]) e.textContent = L[i]; }); } }      // a how-to card that is open shows the new numbers too
 }
-// volume in steps, set from his panel: one row for his own phone, one for hers (her own sound button still mutes hers)
-let VOLG = 6; const bars = (w, v) => admP.querySelectorAll(`.vol[data-w="${w}"] i`).forEach((e, i) => { e.classList.toggle('on', i < v); e.style.height = 6 + i * 2.2 + 'px'; });
-function setVolG(v, tell) { VOLG = clamp(Math.round(v) || 0, 0, 10); bars('g', VOLG); if (tell) { send({ t: 'adm', d: DIFF, v: VOLG }); try { localStorage.setItem('tokyo-trip-volg', VOLG); } catch (e) {} } }
+// volume in steps, set from his panel: one row, and it sets both phones together (her own sound button still mutes hers)
+const bars = (w, v) => admP.querySelectorAll(`.vol[data-w="${w}"] i`).forEach((e, i) => { e.classList.toggle('on', i < v); e.style.height = 6 + i * 2.2 + 'px'; });
+
 function setVol(v, tell) {
   VOL = clamp(Math.round(v) || 0, 0, 10); bars('h', VOL);
   if (snd.out) snd.out.gain.setTargetAtTime(snd.muted ? 0 : SFX * vf(), snd.ctx.currentTime, .05);
   if (themes[themeNow]) level(themes[themeNow], MUSIC); if (song && songOK) songSync();
-  if (tell) { try { localStorage.setItem('tokyo-trip-vol3', VOL); } catch (e) {} sfx.tap(); }
+  if (tell) { send({ t: 'adm', d: DIFF, v: VOL }); try { localStorage.setItem('tokyo-trip-vol3', VOL); } catch (e) {} sfx.tap(); }
 }
-$('#adm').addEventListener('click', () => admOpen(admP.hidden)); $('#admBot').hidden = BOT !== 'h'; if (BOT) admP.querySelector('.vol[data-w="g"]').hidden = true; $('#admBot').firstChild.addEventListener('click', () => { admOpen(false); parent.__sw(); }); $('#admBot').lastChild.addEventListener('click', () => parent.__end());
+$('#adm').addEventListener('click', () => admOpen(admP.hidden)); $('#admBot').hidden = BOT !== 'h'; $('#admBot').firstChild.addEventListener('click', () => { admOpen(false); parent.__sw(); }); $('#admBot').lastChild.addEventListener('click', () => parent.__end());
 admP.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDiff(+b.dataset.d, true)));
-try { const sv = localStorage.getItem('tokyo-trip-vol3'), sg = localStorage.getItem('tokyo-trip-volg'); setVol(sv == null ? 6 : +sv); setVolG(sg == null ? 6 : +sg); } catch (e) { setVol(6); setVolG(6); }
+try { const sv = localStorage.getItem('tokyo-trip-vol3'); setVol(sv == null ? 6 : +sv); } catch (e) { setVol(6); }
 for (const row of admP.querySelectorAll('.vol')) {      // or slide a finger over the bars, from very quiet to loud
-  const his = row.dataset.w === 'h', cur = () => his ? VOL : VOLG, set = his ? setVol : setVolG; row.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => set(cur() + +b.dataset.v, true)));
+  const cur = () => VOL, set = setVol; row.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => set(cur() + +b.dataset.v, true)));
   const bar = row.querySelector('span'), at = e => { const r = bar.getBoundingClientRect(), v = clamp(Math.ceil((e.clientX - r.left) / r.width * 10), 0, 10); if (v !== cur()) set(v, true); }; let on = false;
   bar.addEventListener('pointerdown', e => { on = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} at(e); }); bar.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel']) bar.addEventListener(k, () => { on = false; });
 }
@@ -2511,7 +2511,7 @@ async function lobby() {
       const code = useBC ? 'local' : fixed ? q.get('malek') : okCode(q.get('room')) ? q.get('room') : okCode(stored()) ? stored() : 'tk' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
       if (!useBC) { try { localStorage.setItem('tokyo-trip-room', code); } catch (e) {} if (!fixed) { q.set('room', code); history.replaceState(null, '', location.pathname + '?' + q); } }
       let chosen = null, joined, seen = false; const herHere = () => { if (seen || !extra.isConnected) return; seen = true; st.textContent = `وصلت ${A.to}! عم نوصلكم ببعض…`; }, inRoom = new Promise(res => joined = res), hello = tx => tx({ t: 'hello', now: Date.now() });
-      const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOLG }); joined(); };
+      const take = (ch, tx) => { chosen = ch; net.tx = tx; tx({ t: 'adm', d: DIFF, v: VOL }); joined(); };
       if (useBC) { const bc = new BroadcastChannel('trip-' + (BOT ? parent.__id : code)), tx = o => bc.postMessage(o); bc.onmessage = e => onData(e.data); net.tx = tx; net.onHi = () => { net.onHi = null; hello(tx); take(bc, tx); }; }
       else {
         const viaPeer = lib.then(async () => {
